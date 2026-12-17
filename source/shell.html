@@ -2,7 +2,7 @@
 <a class="skip" id="skip" href="#overview">Skip to content</a>
 <noscript><p class="lead">EU Digital Policy needs JavaScript. The underlying data is available without it: <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, <a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a>. Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.</p></noscript>
 <header id="bar">
-  <a class="brand" href="#overview"><i aria-hidden="true"><b></b><b></b><b></b></i>EU Digital Policy</a>
+  <a class="brand" href="#overview">{{LOGO}}<span>EU Digital Policy</span></a>
   <nav id="views" aria-label="Views">
     <a href="#overview" data-view="overview">Overview</a>
     <a href="#laws" data-view="laws">Laws</a>
@@ -11,11 +11,12 @@
     <a href="#sources" data-view="sources">Sources &amp; method</a>
   </nav>
   <div id="searchBox" role="search">
+    <svg class="ic qIcon" aria-hidden="true"><use href="#i-search"/></svg>
     <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-expanded="false" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
     <kbd id="qHint" aria-hidden="true">Ctrl K</kbd>
     <div id="results" hidden></div>
   </div>
-  <button type="button" class="btn" id="share" title="Copy a link to this view">Share</button>
+  <button type="button" class="btn" id="share" aria-label="Share" title="Copy a link to this view"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span class="lab">Share</span></button>
 </header>
 <div id="stage">
   <main id="main" tabindex="-1">
@@ -24,11 +25,11 @@
         <div class="introMain">
           <p class="edition">Independent companion to the CEPS dataset, fifth edition, November 2026</p>
           <h1 id="ovTitle">EU digital laws and governance</h1>
-          <p class="byline"><span>Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Data as of 20 October 2026.</span><span>Made by Bo Yu (Futureproof Solutions). Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time>.</span></p>
+          <p class="byline"><span>Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Data as of 20 October 2026.</span><span>Made by {{MAKER_HTML}}. Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time>.</span></p>
         </div>
         <div class="introSide">
           <p class="lead">An interactive way to read the CEPS dataset of EU digital legislation: every law on the Green Wall, the bodies that govern it on the Governance Iceberg, and the impact-assessment and evaluation record for each. Start with a number below, search for a law or body, or open the Laws table.</p>
-          <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener">Open the policy overview (PDF) ↗</a>
+          <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener">Open the policy overview (PDF)<svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
       </header>
       <div class="stats">
@@ -61,7 +62,7 @@
       <h1 class="sr">Green Wall</h1>
       <div class="figBar">
         <div class="filters" data-filters></div>
-        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out">−</button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit width</button><a href="ceps/Figure-2-Green-Wall.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div>
+        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" data-z="fit" aria-label="Fit width" title="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button><a href="ceps/Figure-2-Green-Wall.pdf" target="_blank" rel="noopener">Original PDF<svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a></div>
       </div>
       <div class="figPort" tabindex="0" role="region" aria-label="Green Wall figure, scrollable"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
     </section>
@@ -70,7 +71,7 @@
       <p class="sr">Enter opens details. Arrow keys move between boxes.</p>
       <div class="figBar">
         <div class="segs" id="iceSectors" role="group" aria-label="Focus a sector"></div>
-        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out">−</button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit width</button><a href="ceps/Figure-3-Governance-Iceberg.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div>
+        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" data-z="fit" aria-label="Fit width" title="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button><a href="ceps/Figure-3-Governance-Iceberg.pdf" target="_blank" rel="noopener">Original PDF<svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a></div>
       </div>
       <div class="figPort" tabindex="0" role="region" aria-label="Governance Iceberg figure, scrollable"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
     </section>
@@ -83,17 +84,18 @@
     </section>
   </main>
   <aside id="panel" aria-label="Details" hidden>
-    <div class="pHead"><button type="button" id="pBack" hidden>← Back</button><div class="crumbs" id="pCrumbs"></div><button type="button" id="pClose" aria-label="Close details">Close</button></div>
+    <div class="pHead"><button type="button" id="pBack" aria-label="Back" title="Back" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="crumbs" id="pCrumbs"></div><button type="button" id="pClose" aria-label="Close details" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="pBody" id="pBody" tabindex="-1"></div>
   </aside>
 </div>
 <footer id="foot">
   <span class="cite">Source: Zenner, K. and Marcus, J.S. (2026), CEPS dataset, Fifth Edition. Not produced or endorsed by CEPS.</span>
-  <span>Made by Bo Yu (Futureproof Solutions)</span>
+  <span class="made">{{FP_SYMBOL}}<span>Made by {{MAKER_HTML}}</span></span>
   <span>Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time></span>
   <a href="#sources">About, sources and terms</a>
 </footer>
 </div>
 <div id="live" class="sr" role="status"></div>
 <div id="tip" role="tooltip" hidden></div>
-<dialog id="chartDetail" aria-labelledby="chartTitle"><header><h2 id="chartTitle"></h2><button type="button" class="btn" id="chartClose" autofocus>Close</button></header><div id="chartFull"></div></dialog>
+<dialog id="chartDetail" aria-labelledby="chartTitle"><header><h2 id="chartTitle"></h2><button type="button" class="iconBtn" id="chartClose" aria-label="Close" title="Close" autofocus><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="chartFull"></div></dialog>
+<template id="fpLogo">{{FP_LOGO}}</template>

@@ -10,21 +10,21 @@
 html, body { width: 1200px; height: 630px; overflow: hidden }
 body { display: flex; flex-direction: column; padding: 56px 64px 48px; background: #fdfefc; color: #152a25; font: 400 24px/1.35 "Instrument Sans", sans-serif; -webkit-font-smoothing: antialiased }
 .brand { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; letter-spacing: -.01em }
-.brand i { display: grid; grid-template-columns: repeat(3, 6px); gap: 6px; align-items: end; align-content: center; justify-content: center; width: 52px; height: 52px; background: #1c4238; border-radius: 11px }
-.brand i b { height: 14px; background: #d4e4cd } .brand i b:nth-child(2) { height: 22px } .brand i b:nth-child(3) { height: 30px }
+.brand img { display: block; width: 52px; height: 52px }
 h1 { margin-top: 38px; font-size: 76px; line-height: 1.04; letter-spacing: -.035em }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; background: #1c4238; border-radius: 22px; color: #fff }
 .stats div { padding: 26px 36px 28px } .stats div + div { border-left: 1px solid rgb(255 255 255 / 16%) }
 .stats b { display: block; font-size: 84px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums }
 .stats span { display: block; margin-top: 10px; font-size: 23px; font-weight: 700 }
+.by { display: inline-flex; align-items: center; gap: 9px } .by svg { width: 17px; height: 17px; fill: #40544b }
 .foot { display: flex; justify-content: space-between; gap: 32px; margin-top: 26px; color: #40544b; font-size: 19px; white-space: nowrap }
 </style>
-<div class="brand"><i><b></b><b></b><b></b></i>EU Digital Policy</div>
+<div class="brand"><img src="brand/logo-mark.svg" alt="">EU Digital Policy</div>
 <h1>EU digital laws and governance</h1>
 <div class="stats">
   <div><b>171</b><span>Applicable laws</span></div>
   <div><b>89</b><span>Marked for revision</span></div>
   <div><b>677</b><span>Governance mandates</span></div>
 </div>
-<div class="foot"><span>Independent guide to Zenner and Marcus (2026), CEPS dataset, Fifth Edition</span><span>Made by Bo Yu (Futureproof Solutions)</span></div>
+<div class="foot"><span>Independent guide to Zenner and Marcus (2026), CEPS dataset, Fifth Edition</span><span class="by"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 15V1H9.4L8 4H4V7H6.6L5.2 10H4V15Z"/><path opacity=".6" d="M7 15V10L8.4 7H11A1.5 1.5 0 0 0 11 4H9.8L11.2 1A4.5 4.5 0 0 1 11.2 10H10V15Z"/></svg>Made by Bo Yu (Futureproof Solutions)</span></div>
 </html>

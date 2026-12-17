@@ -16,9 +16,18 @@ function h(tag, props, ...kids) {
   for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) n.append(kid);
   return n;
 }
-const btn = (label, onclick, cls = 'pill') => h('button', { type: 'button', class: cls, onclick }, label);
+const SVGNS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs, ...kids) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) n.setAttribute(k, v);
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+// icons live in one sprite (source/brand/icons.svg) and take the surrounding text colour
+const icon = (name, cls) => s('svg', { class: 'ic' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, s('use', { href: '#i-' + name }));
+const btn = (label, onclick, cls = 'pill', ic) => h('button', { type: 'button', class: cls, onclick }, ic ? [icon(ic), h('span', { class: 'lab', text: label })] : label);
 function ext(url, label) {
-  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url, text: label }) : h('span', { text: label });
+  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, label, icon('external', 'ext')) : h('span', { text: label });
 }
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
 const PAPER = 'ceps/Dataset_112026-Policy-overview.pdf';
@@ -218,7 +227,7 @@ function Figure(o) {
   port.addEventListener('pointercancel', end);
   port.addEventListener('click', e => { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
   sec.querySelector('.zoomTools').addEventListener('click', e => {
-    const k = e.target.dataset?.z;
+    const k = e.target.closest('[data-z]')?.dataset.z;
     if (k) setZoom(k === 'fit' ? 1 : k === 'in' ? z * 1.4 : z / 1.4);
   });
   return {
@@ -256,7 +265,7 @@ for (const bar of document.querySelectorAll('[data-filters]')) {
       h('i', { class: 'dot' }), s, h('b', { text: String(statusCount[s]) }))),
     h('label', {}, 'Sector', h('select', { onchange: e => { F.sector = e.target.value; applyFilters(); } },
       h('option', { value: '', text: 'All 12 sectors' }), ...SECTORS.map(s => h('option', { value: s, text: s + ' · ' + sectorName(s) })))),
-    h('button', { type: 'button', class: 'clear', text: 'Clear filters', onclick: clearFilters }),
+    h('button', { type: 'button', class: 'clear', onclick: clearFilters }, icon('close'), 'Clear filters'),
     h('output', { 'aria-live': 'polite' }));
 }
 function applyFilters() {
@@ -377,7 +386,7 @@ function noteNode(text) {
       let before = line.slice(start, m.index), label = '';
       const lab = before.match(/\b(links?)\s*:\s*$/i);
       if (lab) { label = lab[1] + ' · '; before = before.slice(0, lab.index); }
-      li.append(before, ext(m[0], label + host(m[0]) + ' ↗'));
+      li.append(before, ext(m[0], label + host(m[0])));
       start = m.index + m[0].length;
     }
     li.append(line.slice(start));
@@ -387,7 +396,7 @@ function noteNode(text) {
 }
 function recordNodes(record, text) {
   const out = [h('p', { class: 'orig', text: text ?? record.text })];
-  if (record.url) out.push(h('p', { class: 'recLink' }, ext(record.url, 'Open linked source ↗'), h('small', { class: 'ref', text: host(record.url) })));
+  if (record.url) out.push(h('p', { class: 'recLink' }, ext(record.url, 'Open linked source'), h('small', { class: 'ref', text: host(record.url) })));
   for (const n of record.notes || []) out.push(noteNode(n));
   if (record.comparison) out.push(h('p', { class: 'quote', text: record.comparison }));
   return out;
@@ -404,9 +413,22 @@ const crumbBtn = (label, panel) => h('button', { type: 'button', text: label, on
 const sectorCrumb = s => crumbBtn('Sector ' + s + ' · ' + sectorName(s), 'sector/' + s);
 
 const PUBLIC_URL = '{{URL}}';
+const MAKER = JSON.parse('{{MAKER_JSON}}');   // [person, company], each { name, url }
+const nameLink = (m, rel) => m.url ? h('a', { class: 'quiet', href: m.url, target: '_blank', rel: rel || 'noopener', text: m.name }) : m.name;
+function fpLogo() {
+  const t = $('fpLogo');
+  if (!t?.content.firstElementChild || !MAKER[1].url) return null;
+  const a = h('a', { class: 'fpLogo', href: MAKER[1].url, target: '_blank', rel: 'noopener', title: MAKER[1].name });
+  a.append(t.content.cloneNode(true));
+  return a;
+}
 const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + (hash ?? location.hash);
 function copyLink(b, url, idle) {
-  const done = () => { b.textContent = 'Link copied'; $('live').textContent = 'Link copied'; setTimeout(() => { b.textContent = idle; }, 1600); };
+  const lab = b.querySelector('.lab') || b, mark = b.querySelector('use'), was = mark?.getAttribute('href');
+  const done = () => {
+    lab.textContent = 'Link copied'; mark?.setAttribute('href', '#i-check'); $('live').textContent = 'Link copied';
+    setTimeout(() => { lab.textContent = idle; if (was) mark.setAttribute('href', was); }, 1600);
+  };
   const legacy = () => {
     const t = h('textarea', { value: url, className: 'sr' });
     document.body.append(t); t.select();
@@ -416,7 +438,7 @@ function copyLink(b, url, idle) {
   };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
 }
-const copyBtn = (hash, label = 'Copy link', cls = 'btn') => btn(label, e => copyLink(e.currentTarget, shareUrl(hash), label), cls);
+const copyBtn = (hash, label = 'Copy link', cls = 'btn') => btn(label, e => copyLink(e.currentTarget, shareUrl(hash), label), cls, 'link');
 function lawPanel(i) {
   const r = rec(i), c = cells[i], s = sectorOf(i), iceLaw = iceLawOf.get(i), bodies = bodiesOfLaw(i);
   const ia = recBody(r.assessment, i), ev = recBody(r.evaluation, i);
@@ -461,10 +483,10 @@ function lawPanel(i) {
         fact('Governance records', r.governance ? String(govCount(i)) : 'None listed', r.governance && 'gov'),
         fact('Bodies on the Iceberg', iceLaw ? String(bodies.length) : 'Not shown separately', 'ice')),
       h('div', { class: 'pActions' },
-        /^https?:\/\//i.test(r.law.url || '') ? h('a', { class: 'btn', href: r.law.url, target: '_blank', rel: 'noopener noreferrer', title: r.law.url, text: host(r.law.url) + ' ↗' }) : null,
+        /^https?:\/\//i.test(r.law.url || '') ? h('a', { class: 'btn', href: r.law.url, target: '_blank', rel: 'noopener noreferrer', title: r.law.url }, host(r.law.url), icon('external', 'ext')) : null,
         copyBtn(),
-        R.view !== 'wall' ? btn('Show on the Green Wall', () => go({ view: 'wall', sub: '' }), 'btn') : null,
-        iceLaw && R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn') : null),
+        R.view !== 'wall' ? btn('Show on the Green Wall', () => go({ view: 'wall', sub: '' }), 'btn', 'wall') : null,
+        iceLaw && R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
       h('nav', { class: 'pNav', 'aria-label': 'Sections' }, secs.map(x => h('button', { type: 'button', text: x.dataset.title, onclick: () => x.scrollIntoView({ block: 'start' }) }))),
       ...secs]
   };
@@ -492,7 +514,7 @@ function bodyPanel(id) {
     body: [
       h('span', { class: 'badge', text: t.kind === 'body' ? 'Governance body' : 'Iceberg box' }), h('h2', { text: t.label, tabIndex: -1 }),
       h('div', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v })))),
-      h('div', { class: 'pActions' }, copyBtn(), R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn') : null),
+      h('div', { class: 'pActions' }, copyBtn(), R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
       ...secs]
   };
 }
@@ -508,8 +530,8 @@ function sectorPanel(s) {
         sec ? h('div', {}, h('span', { class: 'k', text: 'Laws (Figure 3)' }), h('span', { class: 'v', text: String(sec.laws) })) : null,
         sec ? h('div', {}, h('span', { class: 'k', text: 'Mandates (Figure 3)' }), h('span', { class: 'v', text: String(sec.mandates) })) : null),
       h('div', { class: 'pActions' },
-        btn('Show in Laws table', () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn'),
-        R.view !== 'iceberg' ? btn('Focus on the Iceberg', () => go({ view: 'iceberg', sub: s }), 'btn') : null),
+        btn('Show in Laws table', () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn', 'table'),
+        R.view !== 'iceberg' ? btn('Focus on the Iceberg', () => go({ view: 'iceberg', sub: s }), 'btn', 'iceberg') : null),
       sd ? sect('def', 'Sector definition', 'Workbook Table 1 · ' + sd.ref, sd.notes.map(noteNode)) : null,
       sect('wall', 'Green Wall entries', String(laws.length), h('div', { class: 'stack' }, laws.map(i =>
         h('button', { type: 'button', class: 'pill ' + SC[cells[i].status], title: cells[i].status, onclick: () => go({ panel: 'law/' + i }) }, h('i', { class: 'dot' }), lawName(i))))),
@@ -579,7 +601,7 @@ function refreshLaws() {
     ids.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
   }
   $('lawsTable').tBodies[0].replaceChildren(...ids.map(i => lawRows.get(i)));
-  if (!ids.length) $('lawsTable').tBodies[0].append(h('tr', { class: 'empty' }, h('td', { colSpan: lawCols.length }, 'No entries match these filters. ', btn('Clear filters', clearFilters))));
+  if (!ids.length) $('lawsTable').tBodies[0].append(h('tr', { class: 'empty' }, h('td', { colSpan: lawCols.length }, 'No entries match these filters. ', btn('Clear filters', clearFilters, 'pill', 'close'))));
   [...$('lawsTable').tHead.rows[0].cells].forEach((th, k) => {
     if (k === sortCol) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
   });
@@ -598,7 +620,9 @@ function lawsCsv() {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$('v-laws').querySelector('.figBar').append(btn('Download CSV', lawsCsv, 'btn csv'));
+const csvBtn = btn('CSV', lawsCsv, 'btn csv', 'download');
+csvBtn.title = 'Download this table as CSV'; csvBtn.setAttribute('aria-label', 'Download this table as CSV');
+$('v-laws').querySelector('.figBar').append(csvBtn);
 new ResizeObserver(([e]) => $('v-laws').style.setProperty('--barH', e.target.offsetHeight + 'px')).observe($('v-laws').querySelector('.figBar'));
 
 /* ---------- Overview: charts, tables, findings ---------- */
@@ -619,15 +643,78 @@ function openChart(id) {
   $('chartDetail').showModal();
 }
 $('chartClose').addEventListener('click', () => $('chartDetail').close());
+/* Figure 1, redrawn from the dataset's numbers. Sizes are in real pixels and it redraws on resize, so text never shrinks. */
+function drawFig1(host) {
+  const c = policy.charts['1'], yrs = c.series.years, cum = c.series.cumulative, n = yrs.length;
+  const W = Math.round(host.clientWidth);
+  if (W < 120) return;
+  const slim = W < 620, H = Math.round(Math.max(240, Math.min(440, W * 0.44)));
+  const m = { t: slim ? 22 : 36, r: slim ? 6 : 12, b: 30, l: 34 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / n, bw = Math.max(3, Math.min(26, band * 0.64));
+  const top = 180, y = v => m.t + ph - v / top * ph, x = i => m.l + band * i + (band - bw) / 2;
+  const i19 = yrs.indexOf(2019), i24 = yrs.indexOf(2024);
+  const svg = s('svg', { class: 'fig1', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: 0,
+    'aria-label': 'Bar chart. ' + c.title + '. The cumulative number of acts rises from ' + cum[0] + ' in ' + yrs[0] + ' to ' + cum[n - 1] + ' by 20 October ' + yrs[n - 1] + '. ' + cum[i19] + ' were in place by 2019, and ' + (cum[i24] - cum[i24 - 1]) + ' were enacted in 2024, the largest yearly increase. Use the left and right arrow keys to read each year.' });
+  svg.append(s('defs', {}, s('pattern', { id: 'fig1hatch', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+    s('rect', { width: 5, height: 5, class: 'hBg' }), s('rect', { width: 2.4, height: 5, class: 'hFg' }))));
+  for (let v = 0; v <= top; v += ph < 300 ? 40 : 20) svg.append(
+    s('line', { class: v ? 'grid' : 'axis', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }),
+    s('text', { class: 'tick', x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, String(v)));
+  const every = band * 5 > 46 ? 5 : 10;
+  const bars = yrs.map((yr, i) => {
+    const last = i === n - 1, bx = x(i), by = y(cum[i]), r = Math.min(2.5, bw / 2, m.t + ph - by);
+    const bar = s('path', { class: 'bar1' + (last ? ' part' : ''), d: 'M' + bx + ' ' + (m.t + ph) + 'V' + (by + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + (m.t + ph) + 'z' });
+    svg.append(bar);
+    if (last || (yr % every === 0 && yr !== 2025) || (i === 0 && band * 3 > 46)) svg.append(s('text', { class: 'tick', x: bx + bw / 2, y: H - 9, 'text-anchor': 'middle' }, yr + (last ? '*' : '')));
+    return bar;
+  });
+  const mid = i => x(i) + bw / 2;
+  if (slim) svg.append(s('text', { class: 'big', x: mid(i19), y: y(cum[i19]) - 6, 'text-anchor': 'middle' }, String(cum[i19])));
+  else {
+    const xa = m.l + pw * 0.22;
+    svg.append(s('line', { class: 'lead', x1: xa, x2: x(i19) - 3, y1: y(cum[i19]), y2: y(cum[i19]) }),
+      s('text', { class: 'note', x: xa, y: y(cum[i19]) - 8 }, s('tspan', { class: 'big' }, String(cum[i19])), ' — half the EU’s digital rulebook in place'),
+      s('line', { class: 'lead', x1: mid(i24), x2: mid(i24), y1: m.t - 14, y2: y(cum[i24]) - 3 }),
+      s('text', { class: 'note', x: mid(i24) - 7, y: m.t - 12, 'text-anchor': 'end' }, s('tspan', { class: 'big' }, String(cum[i24] - cum[i24 - 1])), ' acts in 2024 — the greatest increase per year on record'));
+  }
+  svg.append(s('text', { class: 'big', x: mid(n - 1), y: y(cum[n - 1]) - 6, 'text-anchor': 'middle' }, String(cum[n - 1])));
+  let cur = -1;
+  const show = (i, evt) => {
+    if (cur >= 0) bars[cur].classList.remove('on');
+    cur = i;
+    if (i < 0) return hideTip();
+    bars[i].classList.add('on');
+    const inc = i ? cum[i] - cum[i - 1] : cum[0];
+    const nodes = [h('b', { text: yrs[i] + (i === n - 1 ? ', to 20 October' : '') }), h('span', { text: cum[i] + (cum[i] === 1 ? ' act' : ' acts') + ', cumulative' }), h('small', { text: inc ? '+' + inc + ' enacted that year' : 'None enacted that year' })];
+    if (evt) return showTip(svg, nodes, evt);
+    const r = bars[i].getBoundingClientRect();
+    tip.replaceChildren(...nodes); tip.hidden = false; placeTip(r.right - 8, Math.max(8, r.top - 44));
+  };
+  const hit = s('rect', { class: 'hit', x: m.l, y: m.t - 10, width: pw, height: ph + 10 });
+  hit.addEventListener('mousemove', e => show(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left - m.l) / band))), e));
+  hit.addEventListener('mouseleave', () => show(-1));
+  svg.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    show(Math.max(0, Math.min(n - 1, cur < 0 ? (e.key === 'ArrowLeft' ? n - 1 : 0) : cur + (e.key === 'ArrowRight' ? 1 : -1))));
+  });
+  svg.addEventListener('blur', () => show(-1));
+  svg.append(hit);
+  host.replaceChildren(svg);
+}
 function buildCharts() {
   const c1 = policy.charts['1'], c4 = policy.charts['4'];
+  const fig1Host = h('div', { class: 'fig1Host' });
+  let fig1W = 0;
+  new ResizeObserver(() => { const w = Math.round(fig1Host.clientWidth); if (w !== fig1W) { fig1W = w; drawFig1(fig1Host); } }).observe(fig1Host);
   const head = (id, c, label) => h('header', {}, h('div', {}, h('small', { class: 'fig' }, 'Figure ' + id + ' · ', paperLink(c.pdfPage)), h('h3', { text: label }), h('p', { class: 'sub', text: c.title })),
     btn('View original figure', () => openChart(id), 'btn'));
   $('charts').append(
     h('article', { class: 'card chartCard', id: 'chart-1' }, head('1', c1, 'Growth of the digital rulebook'),
-      h('div', { class: 'tiles3' }, c1.tables[0].rows.map(r => h('div', {}, h('b', { text: String(r[2]) }), h('span', { text: r[0] + ' · ' + r[1] })))),
-      h('button', { type: 'button', class: 'chartImg', title: 'View original figure', onclick: () => openChart('1') }, h('span', { class: 'sr', text: 'View original Figure 1. ' }), chartImg(c1)),
-      c1.notes.map(n => h('p', { class: 'noteLine', text: n }))),
+      fig1Host,
+      h('p', { class: 'noteLine' }, h('i', { class: 'swatch' }), c1.footnote),
+      h('p', { class: 'noteLine', text: c1.notes[0] }),
+      h('p', { class: 'noteLine', text: c1.redrawn })),
     h('article', { class: 'card chartCard', id: 'chart-4' }, head('4', c4, 'Impact assessments and evaluations'),
       h('div', { class: 'bars' }, c4.tables.map(t => {
         const total = t.rows.reduce((a, r) => a + r[1], 0);
@@ -719,17 +806,17 @@ function buildSources() {
     h('p', { class: 'plain' }, 'The views in the dataset are the authors’ own and do not represent the position of the European Parliament or the EPP Group. The authors have endeavoured to ensure the material is correct but give no warranty as to its accuracy, and neither does this guide. The summaries, cross-references and discrepancy notes are this guide’s own and should be checked against the original publication before being cited.'),
     h('dl', { class: 'credits' },
       h('dt', { text: 'Source' }), h('dd', { text: CITATION }),
-      h('dt', { text: 'Made by' }), h('dd', { text: '{{MAKER}}' }),
+      h('dt', { text: 'Made by' }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), ' (', nameLink(MAKER[1]), ')', fpLogo()),
       h('dt', { text: 'Last updated' }), h('dd', { text: '{{UPDATED}}' }),
       h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
       h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset’s own terms, reproduced below.')));
   add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', { text: SDEF[s] || '' })])),
     h('p', { class: 'plain' }, 'The Green Wall shows ' + lawIds.length + ' entries. One entry can cover several acts, which is why the source counts 171 applicable laws.'));
   add('files', 'Source files', h('ul', { class: 'fileList' },
-    h('li', {}, h('a', { href: PAPER, target: '_blank', rel: 'noopener', text: 'Policy overview (PDF) · November 2026' })),
-    h('li', {}, h('a', { href: 'ceps/Figure-2-Green-Wall.pdf', target: '_blank', rel: 'noopener', text: 'Figure 2 · Green Wall' })),
-    h('li', {}, h('a', { href: 'ceps/Figure-3-Governance-Iceberg.pdf', target: '_blank', rel: 'noopener', text: 'Figure 3 · Governance Iceberg' })),
-    h('li', {}, h('a', { href: 'ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx', download: '', text: 'Dataset of EU Digital Laws · Excel workbook' }))));
+    h('li', {}, h('a', { href: PAPER, target: '_blank', rel: 'noopener' }, icon('file'), 'Policy overview (PDF) · November 2026')),
+    h('li', {}, h('a', { href: 'ceps/Figure-2-Green-Wall.pdf', target: '_blank', rel: 'noopener' }, icon('file'), 'Figure 2 · Green Wall')),
+    h('li', {}, h('a', { href: 'ceps/Figure-3-Governance-Iceberg.pdf', target: '_blank', rel: 'noopener' }, icon('file'), 'Figure 3 · Governance Iceberg')),
+    h('li', {}, h('a', { href: 'ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx', download: '' }, icon('download'), 'Dataset of EU Digital Laws · Excel workbook'))));
   add('count', 'How the authors count',
     h('p', { class: 'quote', text: iceData.countDifference }),
     h('p', { class: 'plain' }, 'The policy overview’s footnote to Table 2 gives 341 responsibility-holders when Commission services count separately and 242 legal entities when the Commission counts once. ', paperLink(10)),

@@ -40,15 +40,15 @@ a:hover { color: var(--brand) }
 #bar { display: flex; align-items: center; gap: .5rem 1.25rem; flex-wrap: wrap; padding: .75rem 0 }
 .brand { display: inline-flex; align-items: center; gap: .625rem; color: var(--ink); font-size: var(--fs-4); font-weight: var(--bold); letter-spacing: -.01em; text-decoration: none; white-space: nowrap }
 .brand:hover { color: var(--ink) }
-.brand i { display: grid; grid-template-columns: repeat(3, 3px); gap: 3px; align-items: end; align-content: center; justify-content: center; width: 1.75rem; height: 1.75rem; background: var(--brand); border-radius: var(--r-sm) }
-.brand i b { height: 7px; background: #d4e4cd } .brand i b:nth-child(2) { height: 11px } .brand i b:nth-child(3) { height: 15px }
+.brand .mark { flex: none; width: 1.75rem; height: 1.75rem }
 #views { display: flex; gap: .125rem; flex-wrap: wrap }
 #views a { padding: .5rem .75rem; border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--ease), color var(--ease) }
 #views a:hover { background: var(--tint-2); color: var(--ink) }
 #views a[aria-current=page] { background: var(--tint-3); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
 #searchBox { position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 36rem; margin-left: auto }
-#q { width: 100%; height: 2.5rem; padding: 0 .875rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) }
+#q { width: 100%; height: 2.5rem; padding: 0 .875rem 0 2.375rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) }
 #q::placeholder { color: var(--ink-3); opacity: 1 }
+.qIcon { position: absolute; top: 50%; left: .75rem; transform: translateY(-50%); color: var(--ink-3) }
 #q:focus-visible { outline-offset: 0 }
 #qHint { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .0625rem .375rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--tint); color: var(--ink-3); font: 400 var(--fs-1)/1.5 var(--font); pointer-events: none }
 #q:focus ~ #qHint, #q:not(:placeholder-shown) ~ #qHint { display: none }
@@ -64,6 +64,14 @@ a:hover { color: var(--brand) }
 #foot { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1.5rem; padding: 0 .125rem .625rem; color: var(--ink-3); font-size: var(--fs-1) }
 #foot .cite { flex: 1 1 26rem; min-width: 0 }
 #foot a { white-space: nowrap }
+#foot .made { display: inline-flex; align-items: center; gap: .4rem }
+/* the maker's links and marks stay quiet: text colour and a hairline underline, full strength on hover */
+a.quiet { color: inherit; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); transition: color var(--ease), text-decoration-color var(--ease) }
+a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor }
+.fpMark { flex: none; width: .75rem; height: .75rem; fill: currentColor; opacity: .6 }
+.madeBy .fpLogo { display: block; width: max-content; margin-top: .5rem; opacity: .5; transition: opacity var(--ease) }
+.madeBy .fpLogo:hover, .madeBy .fpLogo:focus-visible { opacity: 1 }
+.madeBy .fpLogo svg { display: block; width: auto; height: 1.125rem }
 
 /* ---------- stage ---------- */
 #stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding-bottom: .625rem; position: relative }
@@ -82,6 +90,12 @@ a:hover { color: var(--brand) }
 .btn, .chip, .pill, .segs button, .zoomTools :is(button, a) { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: .375rem .75rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: var(--fs-2); line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease) }
 :is(.btn, .chip, .pill, .segs button, .zoomTools :is(button, a)):hover { background: var(--tint-2); border-color: var(--line-3); color: var(--ink) }
 :is(.btn, .chip, .pill, .segs button):active { transform: translateY(1px) }
+/* icons: one sprite, drawn in the current text colour */
+.ic { flex: none; width: 1.125em; height: 1.125em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
+.ic.ext { width: .875em; height: .875em; margin-left: .25em; vertical-align: -.06em; opacity: .8 }
+.iconBtn, .pHead > button, .zoomTools button { display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; min-height: 2.25rem; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color var(--ease), border-color var(--ease) }
+.iconBtn:hover, .pHead > button:hover { border-color: var(--line-3); background: var(--tint-2) }
+.iconBtn .ic, .pHead > button .ic, .zoomTools button .ic { width: 1.125rem; height: 1.125rem }
 .btn { font-size: var(--fs-3) }
 .pills { display: flex; flex-wrap: wrap; gap: .375rem; margin: .5rem 0 }
 .pill { min-height: 2rem; padding: .25rem .625rem; border-color: var(--line); background: var(--tint); color: var(--accent) }
@@ -99,7 +113,8 @@ a:hover { color: var(--brand) }
 .ref { margin-left: .5rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap }
 .ref.flush { margin-left: 0 }
 .lbl { margin: .875rem 0 0; color: var(--ink-3); font-size: var(--fs-1) }
-.linkBtn { padding: 0; border: 0; background: none; color: var(--ink-3); font-size: var(--fs-2); text-decoration: underline; text-underline-offset: .2em; cursor: pointer }
+.linkBtn { display: inline-flex; align-items: center; gap: .3rem; padding: 0; border: 0; background: none; color: var(--ink-3); font-size: var(--fs-2); cursor: pointer }
+.linkBtn .lab { text-decoration: underline; text-underline-offset: .2em }
 .linkBtn:hover { color: var(--accent) }
 .dot { display: inline-block; flex: none; width: .625rem; height: .625rem; border-radius: var(--r-xs); background: var(--s-app) }
 .s-upd .dot { background: var(--s-mark); box-shadow: inset 0 0 0 2px var(--s-app) }
@@ -145,12 +160,17 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .chartCard small.fig { display: block; color: var(--ink-3); font-size: var(--fs-2) }
 .chartCard h3 { margin-top: .25rem; font-size: var(--fs-6); letter-spacing: -.02em }
 .chartCard .sub { max-width: 70ch; margin: .375rem 0 0; color: var(--ink-2) }
-.tiles3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .625rem; margin-bottom: 1rem }
-.tiles3 div { padding: .875rem 1rem; background: var(--tint); border-radius: var(--r-md) }
-.tiles3 b { display: block; font-size: var(--fs-6); line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums }
-.tiles3 span { color: var(--ink-2); font-size: var(--fs-2) }
-.chartImg { display: block; width: 100%; padding: 0; border: 0; background: var(--surface); cursor: zoom-in }
-.chartImg img { display: block; width: 100%; max-width: 72rem; height: auto; margin: auto }
+.fig1Host { min-height: 15rem }
+.fig1 { display: block; overflow: visible }
+.fig1:focus-visible { outline-offset: 4px }
+.fig1 .grid { stroke: var(--line) } .fig1 .axis { stroke: var(--line-2) } .fig1 .lead { stroke: var(--line-3) }
+.fig1 .tick { fill: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums }
+.fig1 .bar1 { fill: var(--c1); transition: fill var(--ease) } .fig1 .bar1.part { fill: url(#fig1hatch) }
+.fig1 .hBg { fill: #cfe6df } .fig1 .hFg { fill: var(--c1) }
+.fig1 .bar1.on, .fig1 .bar1.part.on { fill: var(--brand) }
+.fig1 .note { fill: var(--ink-2); font-size: 13px } .fig1 .big { fill: var(--ink); font-size: 14px; font-weight: var(--bold) }
+.fig1 .hit { fill: transparent; cursor: crosshair }
+.swatch { display: inline-block; width: .8em; height: .8em; margin-right: .5em; border-radius: 2px; background: repeating-linear-gradient(45deg, var(--c1) 0 2px, #cfe6df 2px 4.5px); vertical-align: -.05em }
 .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem 2rem }
 .barBlock h4 { min-height: 2.8em; margin: 0 0 .625rem; font-size: var(--fs-3); line-height: 1.4; letter-spacing: 0 }
 .bar { display: flex; gap: 2px; height: 1.5rem }
@@ -186,7 +206,8 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .filters select { height: 2.25rem; max-width: 15rem; padding: 0 1.75rem 0 .625rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2340544b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .5rem center / .75rem; font-size: var(--fs-2); appearance: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease) }
 .filters select.on { border-color: var(--brand); background-color: var(--brand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: #fff }
 .filters select option { background: var(--surface); color: var(--ink) }
-.filters .clear { padding: 0 .25rem; border: 0; background: none; color: var(--accent); font-size: var(--fs-2); text-decoration: underline; cursor: pointer }
+.filters .clear { display: inline-flex; align-items: center; gap: .25rem; padding: 0 .25rem; border: 0; background: none; color: var(--accent); font-size: var(--fs-2); cursor: pointer }
+.filters .clear:hover { text-decoration: underline }
 .filters output { color: var(--ink-3); font-size: var(--fs-2); font-variant-numeric: tabular-nums }
 .filters output.none { color: var(--warn); font-weight: var(--bold) }
 .figBar .csv { margin-left: auto }
@@ -200,8 +221,10 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 #lawsTable thead th { position: sticky; top: var(--barH, 3.5rem); z-index: 2; padding: 0 }
 #lawsTable th.n { text-align: right }
 #lawsTable thead button { width: 100%; padding: .625rem .75rem; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--bold); text-align: inherit; white-space: nowrap; cursor: pointer; transition: background-color var(--ease) }
-#lawsTable thead button::after { content: " ↕"; font-size: .8em; opacity: .45 }
-#lawsTable th[aria-sort=ascending] button::after { content: " ▲"; opacity: 1 } #lawsTable th[aria-sort=descending] button::after { content: " ▼"; opacity: 1 }
+#lawsTable thead button::after { content: ""; display: inline-block; width: .875em; height: .875em; margin-left: .25em; background: currentColor; opacity: .45; vertical-align: -.12em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat }
+#lawsTable th[aria-sort] button::after { opacity: 1 }
+#lawsTable th[aria-sort=ascending] button::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14.5l5-5 5 5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14.5l5-5 5 5'/%3E%3C/svg%3E") }
+#lawsTable th[aria-sort=descending] button::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5 5 5-5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5 5 5-5'/%3E%3C/svg%3E") }
 #lawsTable thead button:hover { background: var(--tint-2) }
 #lawsTable thead button:focus-visible { outline-offset: -3px }
 #lawsTable tbody tr { cursor: pointer; transition: background-color var(--ease) }
@@ -217,7 +240,6 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .zoomTools { display: flex; align-items: center; gap: .375rem; margin-left: auto }
 .zoomTools output { min-width: 3.2em; color: var(--ink-2); font-size: var(--fs-2); font-variant-numeric: tabular-nums; text-align: center }
 .zoomTools small { margin-right: .5rem; color: var(--ink-3); font-size: var(--fs-1) }
-.zoomTools button[data-z=out], .zoomTools button[data-z=in] { justify-content: center; min-width: 2.25rem; padding-inline: 0; font-size: var(--fs-4) }
 .zoomTools :is(button, a) { white-space: nowrap }
 .zoomTools button:disabled { opacity: .4; pointer-events: none }
 #iceSectors { margin: 0 }
@@ -252,7 +274,7 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 .notice { max-width: 96ch; white-space: pre-line }
 .subnav { position: sticky; top: calc(-1 * var(--page-pad)); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
 .fileList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .625rem; margin: 0; padding: 0; list-style: none }
-.fileList a { display: block; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-3); line-height: var(--lh-ui); text-decoration: none; transition: background-color var(--ease), border-color var(--ease) }
+.fileList a { display: flex; align-items: center; gap: .625rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-3); line-height: var(--lh-ui); text-decoration: none; transition: background-color var(--ease), border-color var(--ease) }
 .fileList a:hover { border-color: var(--line-3); background: var(--tint) }
 .plain { max-width: 72ch; text-wrap: pretty }
 .statusKey, .credits { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .625rem 1.25rem; align-items: baseline; max-width: 80ch; margin: 0 0 1rem }
@@ -274,13 +296,13 @@ ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
 .pHead { flex: none; display: flex; align-items: center; gap: .5rem; padding: .5rem .625rem .5rem .875rem; border-bottom: 1px solid var(--line); background: var(--tint) }
 .pHead .crumbs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .375rem; color: var(--ink-3); font-size: var(--fs-2) }
 .pHead .crumbs button { padding: 0; border: 0; background: none; color: var(--accent); font-size: inherit; text-align: left; text-decoration: underline; text-underline-offset: .2em; cursor: pointer }
-.pHead > button { flex: none; min-height: 2rem; padding: .25rem .625rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-2); cursor: pointer; transition: background-color var(--ease) }
-.pHead > button:hover { background: var(--tint-2) }
+.pHead > button { flex: none }
 .pBody { flex: 1; min-height: 0; overflow: auto; padding: 1.125rem clamp(1rem, 1.5vw, 1.375rem) 2.5rem; scroll-padding-top: 3.25rem; line-height: 1.55; scrollbar-color: var(--line-2) transparent }
 .pBody h2 { margin: .625rem 0 .25rem; font-size: var(--fs-6); line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere }
 .pBody .refs { margin: 0 0 .75rem; color: var(--ink-2); font-variant-numeric: tabular-nums }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: .875rem 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--line); overflow: hidden }
 .facts > * { min-width: 0; padding: .625rem .75rem; border: 0; background: var(--surface); line-height: 1.4; text-align: left }
+.facts > :last-child:nth-child(odd) { grid-column: 1 / -1 }
 .facts button { cursor: pointer; transition: background-color var(--ease) } .facts button:hover { background: var(--tint) }
 .facts button:focus-visible { outline-offset: -3px }
 .facts .k { display: block; margin-bottom: .2rem; color: var(--ink-3); font-size: var(--fs-1) }
@@ -291,6 +313,7 @@ ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
 .pNav button { padding: .2rem .625rem; border: 0; border-radius: 999px; background: var(--tint-2); color: var(--ink-2); font-size: var(--fs-1); cursor: pointer; transition: background-color var(--ease), color var(--ease) }
 .pNav button:hover { background: var(--tint-3); color: var(--ink) }
 .pSec { margin-top: 1.125rem; padding: 1.125rem 0 .25rem; border-top: 1px solid var(--line); scroll-margin-top: 3.25rem }
+.pNav + .pSec { margin-top: 0; border-top: 0 }
 .pSec > h3 { margin-bottom: .5rem; font-size: var(--fs-4); letter-spacing: -.005em }
 .orig { margin: .375rem 0 .5rem; white-space: pre-wrap; overflow-wrap: anywhere }
 .recLink { margin: .375rem 0 .625rem; font-size: var(--fs-2) }
@@ -347,7 +370,7 @@ dialog h2 { font-size: var(--fs-5) }
 @keyframes slideUp { from { transform: translateY(1.5rem); opacity: 0 } }
 @media (max-width: 760px) {
   #bar { gap: .5rem .75rem; padding: .625rem 0 }
-  #share { order: 1; margin-left: auto }
+  #share { order: 1; margin-left: auto } #share .lab { display: none }
   #views { order: 2; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent) }
   #searchBox { order: 3; flex-basis: 100%; max-width: none; margin-left: 0 }
   #qHint { display: none }
@@ -383,6 +406,7 @@ dialog h2 { font-size: var(--fs-5) }
   .figBar { display: block; position: static !important; border: 0 }
   .finding, .note { content-visibility: visible; break-inside: avoid }
   .readGrid, .finding, #srcBody, #charts, .intro, #tableBody { display: block }
+  .fig1 .hit, .qIcon { display: none }
   #lawsTable { min-width: 0; font-size: .7rem } #lawsTable thead th { position: static }
   .facts .v, #lawsTable td.clip > div { display: block; -webkit-line-clamp: none; overflow: visible }
   .view.fig, .figPort { display: block; overflow: visible } .figPage { width: 100% !important; box-shadow: none }

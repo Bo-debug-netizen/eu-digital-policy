@@ -8,5 +8,13 @@
     "ceps/Figure-2-Green-Wall.pdf",
     "ceps/Figure-3-Governance-Iceberg.pdf",
     "ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx"
-  ]
+  ],
+  "person": {
+    "name": "Bo Yu",
+    "url": "https://www.linkedin.com/in/bycsr/"
+  },
+  "company": {
+    "name": "Futureproof Solutions",
+    "url": "https://www.futureproofsolutions.fr/"
+  }
 }

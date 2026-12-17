@@ -33,7 +33,7 @@ Every view, law, body, finding and filter has its own address. Use **Share** in 
 ## Credits
 
 - **Source of the data, figures and policy overview:** Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Copyright CEPS 2026. Data as of 20 October 2026.
-- **EU Digital Policy (this guide):** made by Bo Yu (Futureproof Solutions).
+- **EU Digital Policy (this guide):** made by [Bo Yu](https://www.linkedin.com/in/bycsr/) ([Futureproof Solutions](https://www.futureproofsolutions.fr/)).
 - **Typeface:** Instrument Sans, © The Instrument Sans Project Authors, under the SIL Open Font License 1.1 ([licence](source/fonts/OFL.txt)).
 
 When you cite the data, use the citation the dataset asks for:
@@ -52,8 +52,20 @@ Different terms apply to different parts of this repository.
 | This guide's own text: the summaries of the policy overview, the discrepancy notes and the cross-references between laws, bodies and passages | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "Bo Yu (Futureproof Solutions), EU Digital Policy" and link to the site |
 | The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | Copyright CEPS 2026. All components of the dataset are intended for public use: free to use for any purpose, unchanged or modified, and to distribute, provided the source is properly attributed and nothing suggests that CEPS endorses the use. No warranty as to accuracy. The notice is reproduced in full in the guide under Sources & method |
 | Instrument Sans | [SIL Open Font License 1.1](source/fonts/OFL.txt) |
+| The EU Digital Policy logo | © 2026 Bo Yu (Futureproof Solutions). Use it to refer or link to this guide. The icon set is part of the code (MIT) |
+| The Futureproof Solutions name, symbol and wordmark | © Futureproof Solutions. Not covered by the licences above |
 
 The CC BY 4.0 licence covers Bo Yu's own contribution only. The CEPS terms continue to apply to the underlying CEPS material.
+
+## Logo and icons
+
+<img src="assets/logo-lockup.png" alt="EU Digital Policy logo" width="440">
+
+The mark shows the rulebook above the waterline and the larger governance machinery below it, after the dataset's Green Wall and Governance Iceberg. The icons share one 24 px grid and a 1.75 px stroke, and take the colour of the text around them.
+
+![The 18 icons: close, back, search, share, link, check, download, external, plus, minus, fit, file, table, wall, iceberg, sort, up, down](assets/icons.png)
+
+Files are in [`assets/`](assets/): `logo-mark.svg`, `logo-mark-512.png`, `logo-lockup.png`, the icon sprite `icons.svg`, and `brand.html`, a sheet that shows them all. Their sources are in `source/brand/`.
 
 ## Use it offline
 
@@ -74,5 +86,6 @@ node source/publish.js "what changed"    stamp today's date, rebuild, commit and
 | `source/data/` | The four data blocks: Green Wall cells, workbook records, Iceberg boxes, policy overview |
 | `source/figures/` | Figures 2 and 3 as inline SVG, and the source's status definitions |
 | `source/fonts/` | Instrument Sans and its licence |
-| `source/meta.json` | Name, public address, maker and update date |
+| `source/brand/` | The logo mark, the icon sprite, and the Futureproof Solutions symbol and wordmark |
+| `source/meta.json` | Name, public address, maker (with links) and update date |
 | `source/social-card.html` | Source of `social-card.png`, the link-preview image |
