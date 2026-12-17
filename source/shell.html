@@ -1,0 +1,97 @@
+<div id="wrap">
+<a class="skip" id="skip" href="#overview">Skip to content</a>
+<noscript><p class="lead">EU Digital Policy needs JavaScript. The underlying data is available without it: <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, <a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a>. Source: Zenner, K. and Marcus, J. S. (2026), CEPS.</p></noscript>
+<header id="bar">
+  <a class="brand" href="#overview"><i aria-hidden="true"><b></b><b></b><b></b></i>EU Digital Policy</a>
+  <nav id="views" aria-label="Views">
+    <a href="#overview" data-view="overview">Overview</a>
+    <a href="#laws" data-view="laws">Laws</a>
+    <a href="#wall" data-view="wall">Green Wall</a>
+    <a href="#iceberg" data-view="iceberg">Governance Iceberg</a>
+    <a href="#sources" data-view="sources">Sources &amp; method</a>
+  </nav>
+  <div id="searchBox" role="search">
+    <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-expanded="false" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
+    <kbd id="qHint" aria-hidden="true">Ctrl K</kbd>
+    <div id="results" hidden></div>
+  </div>
+  <button type="button" class="btn" id="share" title="Copy a link to this view">Share</button>
+</header>
+<div id="stage">
+  <main id="main" tabindex="-1">
+    <section id="v-overview" class="view page" aria-labelledby="ovTitle">
+      <header class="intro">
+        <div>
+          <p class="edition">Independent companion to the CEPS dataset, fifth edition, November 2026</p>
+          <h1 id="ovTitle">EU digital laws and governance</h1>
+          <p class="byline"><span>Data by Kai Zenner and J. Scott Marcus, CEPS, as of 20 October 2026.</span><span>Made by Bo Yu (Futureproof Solutions). Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time>.</span></p>
+        </div>
+        <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener">Open the policy overview (PDF) ↗</a>
+      </header>
+      <p class="lead">An interactive way to read the CEPS dataset of EU digital legislation: every law on the Green Wall, the bodies that govern it on the Governance Iceberg, and the impact-assessment and evaluation record for each. Start with a number below, search for a law or body, or open the Laws table.</p>
+      <div class="stats">
+        <a href="#wall"><strong>171</strong><span>Applicable laws</span><small>158 Green Wall entries; one can cover several acts</small></a>
+        <a href="#overview/figures/c4"><strong>89</strong><span>Of those laws marked for revision</span><small>See the evidence in Figure 4</small></a>
+        <a href="#iceberg"><strong>677</strong><span>Governance mandates</span><small>Explore the Governance Iceberg</small></a>
+      </div>
+      <nav class="tabs" aria-label="Overview sections">
+        <a href="#overview/figures" data-tab="figures">Figures &amp; tables</a>
+        <a href="#overview/findings" data-tab="findings">Findings &amp; context</a>
+      </nav>
+      <div id="ovFigures">
+        <div id="charts"></div>
+        <h2 id="tablesHeading">Tables from the policy overview</h2>
+        <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="Choose a table"></div><div id="tableBody"></div></div>
+      </div>
+      <div id="ovFindings" class="readGrid" hidden>
+        <p class="lead wide">These passages are summaries written for this guide, not the authors’ wording. Each links to the page it summarises; quote from the original.</p>
+        <nav class="rail" id="rail" aria-label="Findings index"></nav>
+        <div id="findings"></div>
+      </div>
+    </section>
+
+    <section id="v-laws" class="view page" aria-labelledby="lawsTitle" hidden>
+      <div class="figBar"><h1 id="lawsTitle">Laws and initiatives</h1><div class="filters" data-filters></div></div>
+      <div class="tableWrap"><table class="data" id="lawsTable"><thead><tr></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="v-wall" class="view fig" aria-label="Green Wall, Figure 2" hidden>
+      <h1 class="sr">Green Wall</h1>
+      <div class="figBar">
+        <div class="filters" data-filters></div>
+        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out">−</button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit width</button><a href="ceps/Figure-2-Green-Wall.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div>
+      </div>
+      <div class="figPort" tabindex="0" role="region" aria-label="Green Wall figure, scrollable"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
+    </section>
+
+    <section id="v-iceberg" class="view fig" aria-label="Governance Iceberg, Figure 3" hidden>
+      <p class="sr">Enter opens details. Arrow keys move between boxes.</p>
+      <div class="figBar">
+        <div class="segs" id="iceSectors" role="group" aria-label="Focus a sector"></div>
+        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out">−</button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit width</button><a href="ceps/Figure-3-Governance-Iceberg.pdf" target="_blank" rel="noopener">Original PDF ↗</a></div>
+      </div>
+      <div class="figPort" tabindex="0" role="region" aria-label="Governance Iceberg figure, scrollable"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
+    </section>
+
+    <section id="v-sources" class="view page" aria-labelledby="srcTitle" hidden>
+      <h1 id="srcTitle">Sources &amp; method</h1>
+      <p class="lead">“Paper p.” references use the page numbers printed in the policy overview. Each link opens that page of the PDF.</p>
+      <div class="subnav" id="srcNav"></div>
+      <div id="srcBody"></div>
+    </section>
+  </main>
+  <aside id="panel" aria-label="Details" hidden>
+    <div class="pHead"><button type="button" id="pBack" hidden>← Back</button><div class="crumbs" id="pCrumbs"></div><button type="button" id="pClose" aria-label="Close details">Close</button></div>
+    <div class="pBody" id="pBody" tabindex="-1"></div>
+  </aside>
+</div>
+<footer id="foot">
+  <span class="cite">Independent companion to the CEPS dataset by Zenner and Marcus. Not produced or endorsed by CEPS or the authors.</span>
+  <span>Made by Bo Yu (Futureproof Solutions)</span>
+  <span>Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time></span>
+  <a href="#sources">About, sources and terms</a>
+</footer>
+</div>
+<div id="live" class="sr" role="status"></div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="chartDetail" aria-labelledby="chartTitle"><header><h2 id="chartTitle"></h2><button type="button" class="btn" id="chartClose" autofocus>Close</button></header><div id="chartFull"></div></dialog>

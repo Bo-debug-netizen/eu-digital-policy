@@ -1,0 +1,12 @@
+{
+  "name": "EU Digital Policy",
+  "url": "https://bo-debug-netizen.github.io/eu-digital-policy/",
+  "maker": "Bo Yu (Futureproof Solutions)",
+  "updated": "2026-12-17",
+  "companions": [
+    "ceps/Dataset_112026-Policy-overview.pdf",
+    "ceps/Figure-2-Green-Wall.pdf",
+    "ceps/Figure-3-Governance-Iceberg.pdf",
+    "ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx"
+  ]
+}

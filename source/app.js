@@ -1,0 +1,846 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const load = id => JSON.parse($(id).textContent);
+const cells = load('d-cells'), workbook = load('d-workbook'), iceData = load('d-ice'), policy = load('d-policy');
+
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k.includes('-') || k === 'role' || k === 'style' || k === 'for') n.setAttribute(k, v);
+    else n[k] = v;
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+const btn = (label, onclick, cls = 'pill') => h('button', { type: 'button', class: cls, onclick }, label);
+function ext(url, label) {
+  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url, text: label }) : h('span', { text: label });
+}
+const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
+const PAPER = 'ceps/Dataset_112026-Policy-overview.pdf';
+function paperLink(page, endPage) {
+  let label = page > 2 ? 'Paper p. ' + (page - 2) : page === 1 ? 'Cover' : 'Edition statement';
+  if (endPage && endPage > page && page > 2) label = 'Paper pp. ' + (page - 2) + '–' + (endPage - 2);
+  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: 'Open the policy overview PDF at this page', target: '_blank', rel: 'noopener', text: label });
+}
+
+/* ---------- data model ---------- */
+const PW = 566.929, PH = 728.504, IW = 595.276, IH = 841.89;
+const clean = s => s.replace(/\s+/g, ' ').trim();
+const nameOf = c => clean(c.lines.join(' '));
+const norm = v => v.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const headings = cells.filter(c => !c.status).sort((a, b) => a.x - b.x);
+const lawIds = cells.map((c, i) => c.status ? i : -1).filter(i => i >= 0);
+const rec = i => workbook.tiles[i];
+const lawName = i => rec(i).law.text.split('\n')[0].trim();
+const lawRefs = i => rec(i).law.text.split('\n').slice(1).join(' ').trim();
+const sectorOf = i => rec(i).law.ref.match(/^[A-Z]+/)[0];
+const SECTORS = iceData.sectors.map(s => s.sector);
+const sectorName = s => workbook.sectors[s]?.text || iceData.sectors.find(x => x.sector === s)?.label || s;
+const STATUSES = ['Applicable law', 'Updated law', 'In process', 'Planned initiative'];
+const SC = { 'Applicable law': 's-app', 'Updated law': 's-upd', 'In process': 's-proc', 'Planned initiative': 's-plan' };
+const SDEF = Object.fromEntries([...document.querySelectorAll('#statusDefs dt')].map(d => [d.textContent.trim(), d.nextElementSibling.textContent.trim()]));
+const badge = status => h('span', { class: 'badge ' + SC[status], title: SDEF[status] }, h('i', { class: 'dot' }), status);
+
+const iceItems = [...iceData.tiles, ...iceData.sectors];
+const iceById = new Map(iceItems.map(t => [t.id, t]));
+const join = id => iceData.joins[id] || {};
+const groupForLaw = new Map(iceData.tiles.filter(t => t.kind === 'group').map(t => [t.law, t]));
+const iceLawOf = new Map();
+for (const t of iceData.tiles) if (t.kind === 'law' && join(t.id).law != null) iceLawOf.set(join(t.id).law, t);
+const groupOfIce = t => t.kind === 'body' ? iceById.get(t.group) : t.kind === 'law' ? groupForLaw.get(t.id) : t;
+const bodiesOfGroup = g => g ? iceData.tiles.filter(t => t.group === g.id) : [];
+const bodiesOfLaw = i => { const l = iceLawOf.get(i); return l ? bodiesOfGroup(groupForLaw.get(l.id)) : []; };
+const recordsByRef = new Map();
+for (const t of Object.values(workbook.tiles)) for (const r of t.governance || []) recordsByRef.set(r.ref, r);
+const iceByRef = new Map();
+for (const t of iceData.tiles) if (t.kind === 'body') for (const r of join(t.id).refs || []) iceByRef.set(r, t);
+const govCount = i => Math.max(0, (rec(i).governance || []).length - 1);
+const mark = t => t.label + (t.countMark ? ' · ' + t.countMark : '');
+const panelFor = t => t.kind === 'sector' ? 'sector/' + t.sector : t.kind === 'body' ? 'body/' + t.id : join(t.id).law != null ? 'law/' + join(t.id).law : 'body/' + t.id;
+function recBody(record, i) {
+  if (!record) return '';
+  const parts = record.text.split(/\n\n+/);
+  if (parts.length > 1) parts.shift();
+  return parts.join('\n\n').trim();
+}
+const passagesFor = (law, body) => policy.sections.map((r, i) => i).filter(i =>
+  (law != null && policy.sections[i].laws.includes(law)) || (body && policy.sections[i].bodies.includes(body)));
+const headline = r => r.number ? r.number + '. ' + r.title : r.title;
+
+/* ---------- routing ---------- */
+const VIEWS = ['overview', 'laws', 'wall', 'iceberg', 'sources'];
+let R = { view: 'overview', sub: '', panel: '' };
+function parse() {
+  let raw = location.hash.slice(1);
+  try { raw = decodeURIComponent(raw); } catch {}
+  const [v, p = ''] = raw.split('~');
+  const [view, ...rest] = v.split('/');
+  return { view: VIEWS.includes(view) ? view : 'overview', sub: rest.join('/'), panel: p };
+}
+const hrefFor = o => { const n = { ...R, ...o }; return '#' + n.view + (n.sub ? '/' + n.sub : '') + (n.panel ? '~' + n.panel : ''); };
+function go(o) {
+  const next = hrefFor(o);
+  if (location.hash === next) render(); else location.hash = next;
+}
+const narrow = () => matchMedia('(max-width: 1099px)').matches;
+const lawIdx = () => /^law\/\d+$/.test(R.panel) && cells[+R.panel.slice(4)]?.status ? +R.panel.slice(4) : -1;
+function nav(href) { if (location.hash === href) { lastKey = ''; render(); } else location.hash = href; }
+const sameHash = e => { const a = e.currentTarget; if (location.hash === a.getAttribute('href')) { e.preventDefault(); nav(location.hash); } };
+
+/* ---------- tooltip ---------- */
+const tip = $('tip');
+function placeTip(x, y) {
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = Math.max(6, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y + 20 + ht > innerHeight ? Math.max(6, y - ht - 12) : y + 20) + 'px';
+}
+function showTip(target, nodes, event) {
+  tip.replaceChildren(...nodes);
+  tip.hidden = false;
+  if (event) placeTip(event.clientX, event.clientY);
+  else { const r = target.getBoundingClientRect(); placeTip(r.left, r.bottom - 12); }
+}
+const hideTip = () => { tip.hidden = true; };
+
+/* ---------- figures: zoom, pan, sticky headers, hover preview ---------- */
+function Figure(o) {
+  const sec = $('v-' + o.view), port = sec.querySelector('.figPort'), page = sec.querySelector('.figPage');
+  const stickyRow = sec.querySelector('.stickyRow'), out = sec.querySelector('.zoomTools output');
+  let z = 1, built = false, btns = [], cur = -1, roving = null, drag = null, dragging = false, suppress = false;
+  const clamp = v => Math.max(1, Math.min(8, v));
+  let stuck = false, pend = null;
+  const zOut = sec.querySelector('[data-z=out]'), zIn = sec.querySelector('[data-z=in]');
+  function upd() {
+    const v = port.scrollTop > o.stickyY / o.H * page.clientHeight;
+    if (v !== stuck) stickyRow.classList.toggle('on', stuck = v);
+  }
+  function sized() {
+    out.textContent = Math.round(z * 100) + '%';
+    zOut.disabled = z <= 1; zIn.disabled = z >= 8;
+    stickyRow.style.fontSize = Math.max(9, Math.min(13, o.sticky[0].w / o.W * page.clientWidth / 8.5)) + 'px';
+    upd();
+  }
+  addEventListener('resize', () => { if (built && !sec.hidden) sized(); });
+  function setZoom(nz, cx, cy) {
+    const r = port.getBoundingClientRect();
+    const ax = cx == null ? r.width / 2 : cx - r.left, ay = cy == null ? r.height / 2 : cy - r.top;
+    const fx = (port.scrollLeft + ax) / page.clientWidth, fy = (port.scrollTop + ay) / page.clientHeight;
+    z = clamp(nz);
+    page.style.width = z * 100 + '%';
+    port.scrollLeft = fx * page.clientWidth - ax;
+    port.scrollTop = fy * page.clientHeight - ay;
+    sized();
+  }
+  function center(it, top) {
+    port.scrollLeft = (it.x + it.w / 2) / o.W * page.clientWidth - port.clientWidth / 2;
+    port.scrollTop = top ? it.y / o.H * page.clientHeight - 8 : (it.y + it.h / 2) / o.H * page.clientHeight - port.clientHeight / 2;
+    upd();
+  }
+  function zoomTo(it, px, top) {
+    z = clamp(px / (it.w / o.W * port.clientWidth));
+    page.style.width = z * 100 + '%';
+    center(it, top);
+    sized();
+  }
+  function build() {
+    if (built) return;
+    built = true;
+    page.append($(o.tpl).content);
+    const layer = page.querySelector(o.cells);
+    layer.classList.add('cellsLayer');
+    btns = o.items.map((it, i) => {
+      const live = o.live(it);
+      const b = document.createElement(live ? 'button' : 'span');
+      b.className = 'tile';
+      b.style.cssText = `left:${it.x / o.W * 100}%;top:${it.y / o.H * 100}%;width:${it.w / o.W * 100}%;height:${it.h / o.H * 100}%`;
+      b.dataset.i = i;
+      if (live) {
+        b.type = 'button';
+        b.setAttribute('aria-label', o.aria(it, i));
+        b.tabIndex = roving ? -1 : 0;
+        roving ??= b;
+      } else b.setAttribute('aria-hidden', 'true');
+      layer.append(b);
+      return b;
+    });
+    const tileOf = e => e.target.closest?.('button.tile');
+    layer.addEventListener('click', e => { const b = tileOf(e); if (b) o.open(+b.dataset.i); });
+    layer.addEventListener('dblclick', e => { const b = tileOf(e); if (b) zoomTo(o.items[+b.dataset.i], 300); });
+    layer.addEventListener('focusin', e => {
+      const b = tileOf(e); if (!b) return;
+      roving.tabIndex = -1; b.tabIndex = 0; roving = b;
+      if (b.matches(':focus-visible')) showTip(b, o.tip(+b.dataset.i));
+    });
+    layer.addEventListener('focusout', hideTip);
+    layer.addEventListener('keydown', e => {
+      const b = tileOf(e);
+      if (!b || !e.key.startsWith('Arrow')) return;
+      e.preventDefault();
+      const t = o.nav(+b.dataset.i, e.key);
+      if (t >= 0) btns[t].focus();
+    });
+    layer.addEventListener('mouseover', e => { const b = tileOf(e); if (b && !dragging) showTip(b, o.tip(+b.dataset.i), e); });
+    layer.addEventListener('mousemove', e => { if (!tip.hidden && !dragging) placeTip(e.clientX, e.clientY); });
+    layer.addEventListener('mouseout', e => { if (!e.relatedTarget?.closest?.('button.tile')) hideTip(); });
+    for (const s of o.sticky) stickyRow.append(h('span', { style: `left:${s.x / o.W * 100}%;width:${s.w / o.W * 100}%`, text: s.label }));
+  }
+  port.addEventListener('scroll', () => { upd(); hideTip(); }, { passive: true });
+  port.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const f = Math.exp(-e.deltaY * 0.002);
+    if (pend) { pend.f *= f; pend.x = e.clientX; pend.y = e.clientY; return; }
+    pend = { f, x: e.clientX, y: e.clientY };
+    requestAnimationFrame(() => { const p = pend; pend = null; setZoom(z * p.f, p.x, p.y); });
+  }, { passive: false });
+  port.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target === port) return;
+    drag = { x: e.clientX, y: e.clientY, l: port.scrollLeft, t: port.scrollTop, id: e.pointerId };
+  });
+  port.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragging && Math.hypot(dx, dy) > 5) { dragging = true; port.setPointerCapture(drag.id); port.classList.add('grabbing'); hideTip(); }
+    if (dragging) { port.scrollLeft = drag.l - dx; port.scrollTop = drag.t - dy; }
+  });
+  const end = () => {
+    if (dragging) { suppress = true; setTimeout(() => { suppress = false; }, 0); }
+    drag = null; dragging = false; port.classList.remove('grabbing');
+  };
+  port.addEventListener('pointerup', end);
+  port.addEventListener('pointercancel', end);
+  port.addEventListener('click', e => { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+  sec.querySelector('.zoomTools').addEventListener('click', e => {
+    const k = e.target.dataset?.z;
+    if (k) setZoom(k === 'fit' ? 1 : k === 'in' ? z * 1.4 : z / 1.4);
+  });
+  return {
+    show() { build(); sized(); },
+    get built() { return built; },
+    select(i) {
+      if (cur >= 0) btns[cur]?.classList.remove('current');
+      cur = i;
+      if (i < 0 || !btns[i]) return;
+      const b = btns[i];
+      b.classList.add('current');
+      const r = b.getBoundingClientRect(), p = port.getBoundingClientRect();
+      if (r.top < p.top + 34 || r.bottom > p.bottom || r.left < p.left || r.right > p.right) center(o.items[i]);
+    },
+    mark(term) {
+      if (!built) return;
+      btns.forEach((b, i) => b.classList.toggle('match', !!term && o.search[i].includes(term)));
+    },
+    dim(fn) { if (built) btns.forEach((b, i) => b.classList.toggle('dim', fn(i))); },
+    zoomTo, setZoom
+  };
+}
+
+/* ---------- filters shared by the Laws table and the Green Wall ---------- */
+const F = { status: new Set(), sector: '' };
+const pass = i => (!F.status.size || F.status.has(cells[i].status)) && (!F.sector || sectorOf(i) === F.sector);
+const clearFilters = () => { F.status.clear(); F.sector = ''; applyFilters(); };
+const statusCount = Object.fromEntries(STATUSES.map(s => [s, lawIds.filter(i => cells[i].status === s).length]));
+for (const bar of document.querySelectorAll('[data-filters]')) {
+  bar.append(
+    ...STATUSES.map(s => h('button', { type: 'button', class: 'chip ' + SC[s], 'data-status': s, title: SDEF[s], 'aria-pressed': 'false',
+      onclick: () => { F.status.has(s) ? F.status.delete(s) : F.status.add(s); applyFilters(); } },
+      h('i', { class: 'dot' }), s, h('b', { text: String(statusCount[s]) }))),
+    h('label', {}, 'Sector', h('select', { onchange: e => { F.sector = e.target.value; applyFilters(); } },
+      h('option', { value: '', text: 'All 12 sectors' }), ...SECTORS.map(s => h('option', { value: s, text: s + ' · ' + sectorName(s) })))),
+    h('button', { type: 'button', class: 'clear', text: 'Clear filters', onclick: clearFilters }),
+    h('output', { 'aria-live': 'polite' }));
+}
+function applyFilters() {
+  const shown = lawIds.filter(pass).length, active = F.status.size || F.sector;
+  for (const bar of document.querySelectorAll('[data-filters]')) {
+    for (const c of bar.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(F.status.has(c.dataset.status)));
+    bar.querySelector('select').value = F.sector;
+    bar.querySelector('.clear').hidden = !active;
+    bar.querySelector('output').textContent = active ? shown + ' of ' + lawIds.length + ' entries' : lawIds.length + ' entries';
+    bar.querySelector('output').classList.toggle('none', !shown);
+  }
+  wall.dim(i => cells[i].status ? !pass(i) : !!F.sector && SECTORS[headings.indexOf(cells[i])] !== F.sector);
+  refreshLaws();
+  syncFilterUrl();
+}
+/* filters live in the URL so a filtered Laws or Green Wall view can be shared */
+const fSub = () => [F.sector, ...STATUSES.filter(s => F.status.has(s)).map(s => SC[s].slice(2))].filter(Boolean).join('+');
+function readF(sub) {
+  const p = sub.split('+');
+  F.sector = p.find(x => SECTORS.includes(x)) || '';
+  F.status = new Set(STATUSES.filter(s => p.includes(SC[s].slice(2))));
+}
+function syncFilterUrl() {
+  if ((R.view !== 'laws' && R.view !== 'wall') || R.sub === fSub()) return;
+  R.sub = fSub();
+  lastKey = R.view + '/' + R.sub;
+  history.replaceState(null, '', hrefFor({}));
+}
+
+/* ---------- Green Wall ---------- */
+const wallSearch = cells.map((c, i) => norm(nameOf(c) + ' ' + (c.status ? rec(i).law.text : '')).replace(/- /g, '-'));
+const wall = Figure({
+  view: 'wall', tpl: 'wallTpl', cells: '#cells', W: PW, H: PH, items: cells, search: wallSearch,
+  sticky: headings.map(c => ({ x: c.x, w: c.w, label: nameOf(c) })), stickyY: headings[0].y + headings[0].h,
+  live: () => true,
+  aria: (c, i) => c.status ? [nameOf(c), c.status, sectorName(sectorOf(i))].join(' · ') : 'Filter by sector: ' + nameOf(c),
+  open(i) {
+    if (cells[i].status) return go({ panel: 'law/' + i });
+    const s = SECTORS[headings.indexOf(cells[i])];
+    F.sector = F.sector === s ? '' : s;
+    applyFilters();
+  },
+  tip(i) {
+    const c = cells[i];
+    if (!c.status) return [h('b', { text: nameOf(c) }), h('small', { text: 'Sector heading · click to filter the wall' })];
+    return [h('b', { text: lawName(i) }), lawRefs(i) ? h('span', { text: lawRefs(i) }) : '', h('small', { text: c.status + ' · ' + sectorOf(i) + ' · ' + sectorName(sectorOf(i)) })];
+  },
+  nav(i, key) {
+    const c = cells[i], horiz = key === 'ArrowLeft' || key === 'ArrowRight';
+    const line = cells.filter(x => horiz ? x.y === c.y : x.x === c.x);
+    const t = line[line.indexOf(c) + (key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1)];
+    return t ? cells.indexOf(t) : -1;
+  }
+});
+
+/* ---------- Governance Iceberg ---------- */
+const iceSearch = iceItems.map(t => {
+  const j = join(t.id), extra = (j.refs || []).map(r => r + ' ' + (recordsByRef.get(r)?.text || ''));
+  if ((t.kind === 'law' || t.kind === 'group') && j.law != null) extra.push(nameOf(cells[j.law]), rec(j.law).law.text);
+  return norm([t.label, t.category || '', ...extra].join(' ')).replace(/- /g, '-');
+});
+const ice = Figure({
+  view: 'iceberg', tpl: 'iceTpl', cells: '#iceCells', W: IW, H: IH, items: iceItems, search: iceSearch,
+  sticky: iceData.sectors.map(s => ({ x: s.x, w: s.w, label: s.sector + ' · ' + s.label })), stickyY: iceData.sectors[0].y + iceData.sectors[0].h,
+  live: () => true,
+  aria: t => [t.label, t.countMark, t.kind === 'body' ? groupOfIce(t).label : '', 'Sector ' + t.sector].filter(Boolean).join(' · '),
+  open(i) {
+    const t = iceItems[i];
+    go(t.kind === 'sector' ? { sub: t.sector, panel: narrow() ? '' : 'sector/' + t.sector } : { panel: panelFor(t) });
+  },
+  tip(i) {
+    const t = iceItems[i];
+    if (t.kind === 'sector') return [h('b', { text: 'Sector ' + t.sector + ' · ' + t.label }), h('small', { text: t.laws + ' laws · ' + t.mandates + ' mandates · click to focus' })];
+    if (t.kind === 'body') return [h('b', { text: mark(t) }), h('span', { text: t.category || '' }), h('small', { text: groupOfIce(t).label + ' · Sector ' + t.sector + (t.classification ? ' · ' + t.classification : '') })];
+    const li = join(t.id).law;
+    return [h('b', { text: li != null ? lawName(li) : t.label }), h('span', { text: li != null ? lawRefs(li) : '' }), h('small', { text: (t.kind === 'law' ? 'Law box' : 'Law group') + ' · Sector ' + t.sector })];
+  },
+  nav(i, key) {
+    const t = iceItems[i], vert = key === 'ArrowUp' || key === 'ArrowDown', dir = key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1;
+    const s = String.fromCharCode(t.sector.charCodeAt(0) + (vert ? 0 : dir));
+    const c = iceItems.filter(x => x.sector === s && (!vert || dir * (x.y - t.y) > 0.05)).sort((a, b) => Math.abs(a.y - t.y) - Math.abs(b.y - t.y));
+    return c.length ? iceItems.indexOf(c[0]) : -1;
+  }
+});
+$('iceSectors').append(
+  h('button', { type: 'button', 'data-s': '', 'aria-pressed': 'true', text: 'All sectors', onclick: () => go({ sub: '', panel: R.panel.startsWith('sector/') ? '' : R.panel }) }),
+  ...iceData.sectors.map(s => h('button', { type: 'button', 'data-s': s.sector, 'aria-pressed': 'false', title: s.label, 'aria-label': 'Sector ' + s.sector + ' · ' + s.label, text: s.sector, onclick: () => go({ sub: s.sector, panel: narrow() ? '' : 'sector/' + s.sector }) })));
+$('iceSectors').after(h('output', { id: 'iceName', class: 'loc' }));
+let iceFocus = null;
+function focusSector(s) {
+  $('iceName').textContent = s ? s + ' · ' + sectorName(s) : '';
+  for (const b of $('iceSectors').children) b.setAttribute('aria-pressed', String(b.dataset.s === s));
+  ice.dim(i => !!s && iceItems[i].sector !== s);
+  if (s === iceFocus) return;
+  iceFocus = s;
+  const sec = iceData.sectors.find(x => x.sector === s);
+  if (sec) ice.zoomTo(sec, $('v-iceberg').querySelector('.figPort').clientWidth * 0.42, true);
+  else ice.setZoom(1);
+}
+
+/* ---------- record rendering ---------- */
+function noteNode(text) {
+  const ul = h('ul', { class: 'notes' });
+  for (const raw of text.split(/\n+/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const li = h('li', { class: /^(updates?|udate)\b/i.test(line) ? 'upd' : null });
+    let start = 0;
+    for (const m of line.matchAll(/https?:\/\/[^\s<>]+/g)) {
+      let before = line.slice(start, m.index), label = '';
+      const lab = before.match(/\b(links?)\s*:\s*$/i);
+      if (lab) { label = lab[1] + ' · '; before = before.slice(0, lab.index); }
+      li.append(before, ext(m[0], label + host(m[0]) + ' ↗'));
+      start = m.index + m[0].length;
+    }
+    li.append(line.slice(start));
+    ul.append(li);
+  }
+  return ul;
+}
+function recordNodes(record, text) {
+  const out = [h('p', { class: 'orig', text: text ?? record.text })];
+  if (record.url) out.push(h('p', { class: 'recLink' }, ext(record.url, 'Open linked source ↗'), h('small', { class: 'ref', text: host(record.url) })));
+  for (const n of record.notes || []) out.push(noteNode(n));
+  if (record.comparison) out.push(h('p', { class: 'quote', text: record.comparison }));
+  return out;
+}
+const flagNodes = notes => [...new Set(notes.filter(Boolean))].map(n => h('p', { class: 'quote', text: n }));
+const sect = (id, title, ref, ...kids) => h('section', { class: 'pSec', id: 'ps-' + id, 'data-title': title },
+  h('h3', {}, title, ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
+function passageSect(ids) {
+  if (!ids.length) return null;
+  return sect('passages', 'In the policy overview', ids.length + (ids.length === 1 ? ' passage' : ' passages'),
+    h('div', { class: 'stack' }, ids.map(i => btn(headline(policy.sections[i]), () => go({ view: 'overview', sub: 'findings/p' + i, panel: narrow() ? '' : R.panel })))));
+}
+const crumbBtn = (label, panel) => h('button', { type: 'button', text: label, onclick: () => go({ panel }) });
+const sectorCrumb = s => crumbBtn('Sector ' + s + ' · ' + sectorName(s), 'sector/' + s);
+
+const PUBLIC_URL = '{{URL}}';
+const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + (hash ?? location.hash);
+function copyLink(b, url, idle) {
+  const done = () => { b.textContent = 'Link copied'; $('live').textContent = 'Link copied'; setTimeout(() => { b.textContent = idle; }, 1600); };
+  const legacy = () => {
+    const t = h('textarea', { value: url, className: 'sr' });
+    document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    t.remove();
+    if (ok) done(); else prompt('Copy this link', url);
+  };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
+}
+const copyBtn = (hash, label = 'Copy link', cls = 'btn') => btn(label, e => copyLink(e.currentTarget, shareUrl(hash), label), cls);
+function lawPanel(i) {
+  const r = rec(i), c = cells[i], s = sectorOf(i), iceLaw = iceLawOf.get(i), bodies = bodiesOfLaw(i);
+  const ia = recBody(r.assessment, i), ev = recBody(r.evaluation, i);
+  const jump = id => () => $('ps-' + id)?.scrollIntoView({ block: 'start' });
+  const fact = (k, v, id) => h(id ? 'button' : 'div', { type: id ? 'button' : null, onclick: id ? jump(id) : null }, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v }));
+  const secs = [sect('entry', 'Workbook entry', 'Workbook Table 1 · ' + r.law.ref, recordNodes(r.law))];
+  if (r.assessment) secs.push(sect('ia', 'Impact assessment', 'Workbook Table 2 · ' + r.assessment.ref, recordNodes(r.assessment, ia)));
+  if (r.evaluation) secs.push(sect('eval', 'Evaluation', 'Workbook Table 3 · ' + r.evaluation.ref, recordNodes(r.evaluation, ev)));
+  if (r.governance) {
+    const [group, ...mech] = r.governance;
+    secs.push(sect('gov', 'Governance', 'Workbook Table 4 · ' + group.ref, recordNodes(group),
+      h('ul', { class: 'mand' }, mech.map(m => {
+        const box = iceByRef.get(m.ref);
+        return h('li', {}, h('small', { class: 'ref', text: m.ref }), recordNodes(m),
+          box ? btn('On the Iceberg: ' + mark(box), () => go({ panel: 'body/' + box.id })) : flagNodes(iceData.flags.filter(f => f.ref === m.ref).map(f => f.note)));
+      }))));
+  }
+  const iceKids = [];
+  if (iceLaw) {
+    const g = groupForLaw.get(iceLaw.id);
+    iceKids.push(h('p', {}, 'Shown on the Iceberg as ', h('b', { text: iceLaw.label }), ' · ' + bodies.length + (bodies.length === 1 ? ' body' : ' bodies')));
+    if (bodies.length) iceKids.push(h('div', { class: 'stack' }, bodies.map(b => btn(mark(b), () => go({ panel: 'body/' + b.id })))));
+    iceKids.push(...flagNodes([join(iceLaw.id).note, g && join(g.id).note, ...iceData.flags.filter(f => f.law === i).map(f => f.note)]));
+  } else {
+    iceKids.push(h('p', { text: 'The Governance Iceberg does not show this entry as a separate box.' }));
+    const mentions = iceData.bodyMentions[i] || [];
+    if (mentions.length) iceKids.push(h('p', { class: 'lbl', text: 'Named bodies in other law groups' }),
+      h('div', { class: 'stack' }, mentions.map(id => { const t = iceById.get(id); return btn(groupOfIce(t).label + ' · ' + t.label, () => go({ panel: 'body/' + id })); })));
+  }
+  secs.push(sect('ice', 'Governance Iceberg', 'Figure 3', iceKids));
+  const pas = passageSect(passagesFor(i, null));
+  if (pas) secs.push(pas);
+  const sd = workbook.sectors[s];
+  if (sd) secs.push(sect('sector', 'Sector definition', 'Workbook Table 1 · ' + sd.ref, h('p', {}, h('b', { text: s + ' · ' + sd.text })), sd.notes.map(noteNode)));
+  return {
+    crumbs: [sectorCrumb(s)],
+    body: [
+      badge(c.status), h('h2', { text: lawName(i), tabIndex: -1 }), lawRefs(i) ? h('p', { class: 'refs', text: lawRefs(i) }) : null,
+      h('div', { class: 'facts' },
+        fact('Impact assessment', ia || 'No record in the workbook', r.assessment && 'ia'),
+        fact('Evaluation', ev || 'No record in the workbook', r.evaluation && 'eval'),
+        fact('Governance records', r.governance ? String(govCount(i)) : 'None listed', r.governance && 'gov'),
+        fact('Bodies on the Iceberg', iceLaw ? String(bodies.length) : 'Not shown separately', 'ice')),
+      h('div', { class: 'pActions' },
+        /^https?:\/\//i.test(r.law.url || '') ? h('a', { class: 'btn', href: r.law.url, target: '_blank', rel: 'noopener noreferrer', title: r.law.url, text: host(r.law.url) + ' ↗' }) : null,
+        copyBtn(),
+        R.view !== 'wall' ? btn('Show on the Green Wall', () => go({ view: 'wall', sub: '' }), 'btn') : null,
+        iceLaw && R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn') : null),
+      h('nav', { class: 'pNav', 'aria-label': 'Sections' }, secs.map(x => h('button', { type: 'button', text: x.dataset.title, onclick: () => x.scrollIntoView({ block: 'start' }) }))),
+      ...secs]
+  };
+}
+function bodyPanel(id) {
+  const t = iceById.get(id);
+  if (!t) return null;
+  const g = groupOfIce(t), j = join(t.id), li = j.law, twins = iceData.tiles.filter(x => x.kind === 'body' && x.label === t.label && x !== t);
+  const facts = [['Institutional type', t.category], ['Figure shading', t.classification], ['Printed count', t.countMark], ['Law group', g?.label]].filter(x => x[1]);
+  const secs = [];
+  if (j.refs?.length) secs.push(sect('rec', 'Matched governance record' + (j.refs.length > 1 ? 's' : ''), 'Workbook Table 4',
+    j.refs.map(ref => [h('small', { class: 'ref flush', text: ref }), recordNodes(recordsByRef.get(ref))])));
+  else secs.push(sect('rec', 'Matched governance record', 'Workbook Table 4', h('p', { class: 'quote', text: 'The workbook has no individual governance record for this box.' })));
+  const flags = flagNodes([j.note, ...iceData.flags.filter(f => f.tile === t.id).map(f => f.note)]);
+  if (flags.length) secs.push(sect('diff', 'Differences between sources', null, flags));
+  if (li != null) secs.push(sect('law', 'Law', 'Green Wall', h('p', { class: 'orig', text: rec(li).law.text }), btn('Open ' + lawName(li), () => go({ panel: 'law/' + li }))));
+  const fw = Object.entries(iceData.bodyMentions).find(([, ids]) => ids.includes(t.id));
+  if (fw) secs.push(sect('fw', 'Green Wall entry for the undertaking', null, btn(lawName(+fw[0]), () => go({ panel: 'law/' + fw[0] }))));
+  if (twins.length) secs.push(sect('twins', 'Same body in other law groups', String(twins.length),
+    h('div', { class: 'stack' }, twins.map(x => btn(x.sector + ' · ' + groupOfIce(x).label + (x.countMark ? ' · ' + x.countMark : ''), () => go({ panel: 'body/' + x.id }))))));
+  const pas = passageSect(passagesFor(null, t.id));
+  if (pas) secs.push(pas);
+  return {
+    crumbs: [sectorCrumb(t.sector), li != null ? crumbBtn(g.label, 'law/' + li) : null],
+    body: [
+      h('span', { class: 'badge', text: t.kind === 'body' ? 'Governance body' : 'Iceberg box' }), h('h2', { text: t.label, tabIndex: -1 }),
+      h('div', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v })))),
+      h('div', { class: 'pActions' }, copyBtn(), R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn') : null),
+      ...secs]
+  };
+}
+function sectorPanel(s) {
+  if (!SECTORS.includes(s)) return null;
+  const sec = iceData.sectors.find(x => x.sector === s), sd = workbook.sectors[s];
+  const laws = lawIds.filter(i => sectorOf(i) === s), boxes = iceData.tiles.filter(t => t.kind === 'law' && t.sector === s);
+  return {
+    crumbs: [],
+    body: [
+      h('span', { class: 'badge', text: 'Sector ' + s }), h('h2', { text: sectorName(s), tabIndex: -1 }),
+      h('div', { class: 'facts' },
+        sec ? h('div', {}, h('span', { class: 'k', text: 'Laws (Figure 3)' }), h('span', { class: 'v', text: String(sec.laws) })) : null,
+        sec ? h('div', {}, h('span', { class: 'k', text: 'Mandates (Figure 3)' }), h('span', { class: 'v', text: String(sec.mandates) })) : null),
+      h('div', { class: 'pActions' },
+        btn('Show in Laws table', () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn'),
+        R.view !== 'iceberg' ? btn('Focus on the Iceberg', () => go({ view: 'iceberg', sub: s }), 'btn') : null),
+      sd ? sect('def', 'Sector definition', 'Workbook Table 1 · ' + sd.ref, sd.notes.map(noteNode)) : null,
+      sect('wall', 'Green Wall entries', String(laws.length), h('div', { class: 'stack' }, laws.map(i =>
+        h('button', { type: 'button', class: 'pill ' + SC[cells[i].status], title: cells[i].status, onclick: () => go({ panel: 'law/' + i }) }, h('i', { class: 'dot' }), lawName(i))))),
+      sect('boxes', 'Laws on the Governance Iceberg', String(boxes.length), h('div', { class: 'stack' }, boxes.map(t => {
+        const n = bodiesOfGroup(groupForLaw.get(t.id)).length;
+        return btn(t.label + ' · ' + n + (n === 1 ? ' body' : ' bodies'), () => go({ panel: panelFor(t) }));
+      })))]
+  };
+}
+let lastPanel = '', lastPanelView = '', trail = [], opener = null;
+function renderPanel() {
+  const panel = $('panel');
+  if (R.panel === lastPanel && R.view === lastPanelView) return;
+  const samePanel = R.panel === lastPanel, keep = $('pBody').scrollTop;
+  lastPanelView = R.view;
+  const viaPanel = panel.contains(document.activeElement);
+  if (panel.hidden) opener = document.activeElement;
+  lastPanel = R.panel;
+  const [kind, ...rest] = R.panel.split('/'), id = rest.join('/');
+  const li = lawIdx();
+  const made = li >= 0 ? lawPanel(li) : kind === 'body' ? bodyPanel(id) : kind === 'sector' ? sectorPanel(id) : null;
+  if (!made) {
+    panel.hidden = true; trail = []; lastPanel = '';
+    if (viaPanel) (opener?.isConnected && !opener.closest('[hidden]') ? opener : $('main')).focus({ preventScroll: true });
+    return;
+  }
+  if (trail[trail.length - 2] === R.panel) trail.pop(); else if (trail[trail.length - 1] !== R.panel) trail.push(R.panel);
+  $('pBack').hidden = trail.length < 2;
+  const crumbs = made.crumbs.filter(Boolean);
+  $('pCrumbs').replaceChildren(...crumbs.flatMap((c, i) => i ? [' › ', c] : [c]));
+  $('pBody').replaceChildren(...made.body.filter(Boolean));
+  panel.hidden = false;
+  $('pBody').scrollTop = samePanel ? keep : 0;
+  const h2 = $('pBody').querySelector('h2');
+  if (viaPanel || (!samePanel && (narrow() || !opener?.closest?.('.cellsLayer')))) h2.focus({ preventScroll: true });
+  else if (!samePanel) $('live').textContent = 'Details: ' + h2.textContent;
+}
+$('pBack').addEventListener('click', () => go({ panel: trail[trail.length - 2] || '' }));
+$('pClose').addEventListener('click', () => go({ panel: '' }));
+
+/* ---------- Laws table ---------- */
+const lawCols = [
+  ['Law', i => lawName(i).toLowerCase()], ['Sector', i => sectorOf(i)], ['Status', i => STATUSES.indexOf(cells[i].status)],
+  ['Impact assessment', i => recBody(rec(i).assessment, i).toLowerCase() || '~'], ['Evaluation', i => recBody(rec(i).evaluation, i).toLowerCase() || '~'],
+  ['Governance records', i => govCount(i), 1], ['Iceberg bodies', i => bodiesOfLaw(i).length, 1]];
+let sortCol = -1, sortDir = 1;
+const lawRows = new Map();
+function buildLaws() {
+  const head = $('lawsTable').tHead.rows[0];
+  lawCols.forEach(([label, , num], k) => head.append(h('th', { scope: 'col', class: num ? 'n' : null },
+    h('button', { type: 'button', text: label, onclick: () => { sortDir = sortCol === k ? -sortDir : 1; sortCol = k; refreshLaws(); } }))));
+  for (const i of lawIds) {
+    const r = rec(i), clip = t => h('td', { class: 'clip' }, h('div', { title: t, text: t || '—' }));
+    lawRows.set(i, h('tr', { onclick: () => go({ panel: 'law/' + i }) },
+      h('td', { class: 'law' }, h('button', { type: 'button', text: lawName(i) }), lawRefs(i) ? h('small', { text: lawRefs(i) }) : null),
+      h('td', { title: sectorName(sectorOf(i)), text: sectorOf(i) + ' · ' + sectorName(sectorOf(i)) }),
+      h('td', {}, badge(cells[i].status)),
+      clip(recBody(r.assessment, i)), clip(recBody(r.evaluation, i)),
+      h('td', { class: 'n', text: r.governance ? String(govCount(i)) : '—' }),
+      h('td', { class: 'n', text: iceLawOf.has(i) ? String(bodiesOfLaw(i).length) : '—' })));
+  }
+}
+function refreshLaws() {
+  const ids = lawIds.filter(pass);
+  if (sortCol >= 0) {
+    const f = lawCols[sortCol][1];
+    ids.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
+  }
+  $('lawsTable').tBodies[0].replaceChildren(...ids.map(i => lawRows.get(i)));
+  if (!ids.length) $('lawsTable').tBodies[0].append(h('tr', { class: 'empty' }, h('td', { colSpan: lawCols.length }, 'No entries match these filters. ', btn('Clear filters', clearFilters))));
+  [...$('lawsTable').tHead.rows[0].cells].forEach((th, k) => {
+    if (k === sortCol) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+  });
+  markLawRow();
+}
+function markLawRow() {
+  const li = lawIdx();
+  for (const [i, tr] of lawRows) tr.classList.toggle('current', li === i);
+}
+function lawsCsv() {
+  const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [['Law', 'References', 'Sector', 'Status', 'Impact assessment', 'Evaluation', 'Governance records', 'Iceberg bodies', 'Source link']];
+  for (const i of lawIds.filter(pass)) rows.push([lawName(i), lawRefs(i), sectorOf(i) + ' · ' + sectorName(sectorOf(i)), cells[i].status, recBody(rec(i).assessment, i), recBody(rec(i).evaluation, i), rec(i).governance ? govCount(i) : '', iceLawOf.has(i) ? bodiesOfLaw(i).length : '', rec(i).law.url || '']);
+  rows.push([], ['Source: Zenner, K. and Marcus, J. S. (2026), A dataset of EU legal and policy instruments for the digital world, Fifth Edition, CEPS. Data as of 20 October 2026.']);
+  const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'eu-digital-laws-ceps-2026.csv' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('v-laws').querySelector('.figBar').append(btn('Download CSV', lawsCsv, 'btn csv'));
+new ResizeObserver(([e]) => $('v-laws').style.setProperty('--barH', e.target.offsetHeight + 'px')).observe($('v-laws').querySelector('.figBar'));
+
+/* ---------- Overview: charts, tables, findings ---------- */
+function tableNode(t) {
+  const node = h('table', { class: 'data num' }), head = node.createTHead().insertRow();
+  for (const c of t.columns) head.append(h('th', { scope: 'col', text: c }));
+  const body = node.createTBody();
+  for (const row of t.rows) body.append(h('tr', {}, row.map((v, k) => h(k ? 'td' : 'th', { scope: k ? null : 'row', text: String(v) }))));
+  return h('div', { class: 'tableWrap' }, node);
+}
+const chartImg = c => h('img', { src: c.image, alt: c.alt, width: c.width, height: c.height, decoding: 'async' });
+function openChart(id) {
+  const c = policy.charts[id], art = h('div', { class: 'chartScroll', tabIndex: 0, role: 'region', 'aria-label': 'Figure ' + id + ' artwork' }, chartImg(c));
+  const size = btn('Actual size', () => { const a = art.classList.toggle('actual'); size.textContent = a ? 'Fit to width' : 'Actual size'; }, 'btn');
+  $('chartTitle').textContent = c.caption;
+  $('chartFull').replaceChildren(h('div', { class: 'pActions' }, size, paperLink(c.pdfPage)), art,
+    ...c.notes.map(n => h('p', { class: 'noteLine', text: n })), ...c.tables.flatMap(t => [h('h3', { class: 'partTitle', text: t.title }), tableNode(t)]));
+  $('chartDetail').showModal();
+}
+$('chartClose').addEventListener('click', () => $('chartDetail').close());
+function buildCharts() {
+  const c1 = policy.charts['1'], c4 = policy.charts['4'];
+  const head = (id, c, label) => h('header', {}, h('div', {}, h('small', { class: 'fig' }, 'Figure ' + id + ' · ', paperLink(c.pdfPage)), h('h3', { text: label }), h('p', { class: 'sub', text: c.title })),
+    btn('View original figure', () => openChart(id), 'btn'));
+  $('charts').append(
+    h('article', { class: 'card chartCard', id: 'chart-1' }, head('1', c1, 'Growth of the digital rulebook'),
+      h('div', { class: 'tiles3' }, c1.tables[0].rows.map(r => h('div', {}, h('b', { text: String(r[2]) }), h('span', { text: r[0] + ' · ' + r[1] })))),
+      h('button', { type: 'button', class: 'chartImg', title: 'View original figure', onclick: () => openChart('1') }, h('span', { class: 'sr', text: 'View original Figure 1. ' }), chartImg(c1)),
+      c1.notes.map(n => h('p', { class: 'noteLine', text: n }))),
+    h('article', { class: 'card chartCard', id: 'chart-4' }, head('4', c4, 'Impact assessments and evaluations'),
+      h('div', { class: 'bars' }, c4.tables.map(t => {
+        const total = t.rows.reduce((a, r) => a + r[1], 0);
+        return h('div', { class: 'barBlock' }, h('h4', { text: t.title }),
+          h('div', { class: 'bar', role: 'img', 'aria-label': t.rows.map(r => r[0] + ': ' + r[1]).join('; ') }, t.rows.map((r, k) => {
+            const seg = h('span', { class: 'k' + k, style: 'flex:' + r[1] + ' 0 0' });
+            seg.addEventListener('mousemove', e => showTip(seg, [h('b', { text: String(r[1]) + ' of ' + total }), h('small', { text: r[0] })], e));
+            seg.addEventListener('mouseleave', hideTip);
+            return seg;
+          })),
+          h('ul', { class: 'legend' }, t.rows.map((r, k) => h('li', {}, h('i', { class: 'k' + k }), h('span', { text: r[0] }), h('b', { text: String(r[1]) })))));
+      })),
+      c4.notes.map(n => h('p', { class: 'noteLine', text: n }))));
+}
+let tableIdx = 0;
+function showTable(k) {
+  tableIdx = k;
+  const t = policy.tables[k];
+  [...$('tableSegs').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+  $('tableBody').replaceChildren(...[h('p', { class: 'tableLoc' }, paperLink(t.page)),
+    ...t.parts.flatMap(p => [p.title ? h('h3', { class: 'partTitle', text: p.title }) : null, tableNode(p)]),
+    t.note ? h('p', { class: 'noteLine', text: t.note }) : null,
+    t.comparison ? h('p', {}, h('a', { class: 'pill', href: '#sources/n' + (t.comparison - 1), text: 'Discrepancy note: ' + policy.comparisons[t.comparison - 1].title })) : null].filter(Boolean));
+}
+function buildOverview() {
+  buildCharts();
+  policy.tables.forEach((t, k) => $('tableSegs').append(h('button', { type: 'button', 'aria-pressed': 'false', text: t.title, onclick: () => showTable(k) })));
+  showTable(0);
+  let group = null;
+  policy.sections.forEach((r, i) => {
+    if (r.group !== group) { group = r.group; $('rail').append(h('h4', { text: group })); }
+    $('rail').append(h('a', { href: '#overview/findings/p' + i, 'data-p': i, text: headline(r), onclick: sameHash }));
+    const bodyNames = new Map();
+    for (const id of r.bodies) { const t = iceById.get(id); if (!bodyNames.has(t.label)) bodyNames.set(t.label, []); bodyNames.get(t.label).push(t); }
+    const notes = policy.comparisons.map((n, j) => j).filter(j => r.number && policy.comparisons[j].findings?.includes(r.number));
+    $('findings').append(h('article', { class: 'finding', id: 'p-' + i },
+      r.number ? null : h('small', { class: 'grp', text: r.group }),
+      h('h3', { text: headline(r), tabIndex: -1 }), h('p', { class: 'txt', text: r.text }),
+      h('p', { class: 'meta' }, paperLink(r.page, r.endPage), copyBtn('#overview/findings/p' + i, 'Copy link', 'linkBtn')),
+      r.laws.length ? [h('p', { class: 'lbl', text: 'On the Green Wall' }), h('div', { class: 'pills' }, r.laws.map(li => btn(lawName(li), () => go({ panel: 'law/' + li }))))] : null,
+      bodyNames.size ? [h('p', { class: 'lbl', text: 'Named bodies in the Iceberg' }), h('div', { class: 'pills' }, [...bodyNames].map(([label, items]) =>
+        btn(label + (items.length > 1 ? ' · ' + items.length + ' boxes' : ''), () => go({ panel: 'body/' + items[0].id }))))] : null,
+      notes.length ? [h('p', { class: 'lbl', text: 'Discrepancy notes' }), h('div', { class: 'pills' }, notes.map(j => h('a', { class: 'pill', href: '#sources/n' + j, text: policy.comparisons[j].title })))] : null));
+  });
+  const spy = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) {
+      const p = e.target.id.slice(2);
+      const rail = $('rail');
+      for (const a of rail.querySelectorAll('a')) {
+        const on = a.dataset.p === p;
+        a.classList.toggle('on', on);
+        if (on && rail.scrollHeight > rail.clientHeight) rail.scrollTop = a.offsetTop - rail.clientHeight / 2;
+      }
+    }
+  }, { root: $('v-overview'), rootMargin: '-5% 0px -75% 0px' });
+  for (const a of $('findings').children) spy.observe(a);
+}
+function flash(node) { node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); }
+function showOverview(sub, changed) {
+  const [tab = 'figures', arg] = (sub || 'figures').split('/');
+  const findings = tab === 'findings';
+  $('ovFigures').hidden = findings; $('ovFindings').hidden = !findings;
+  for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', String(a.dataset.tab === (findings ? 'findings' : 'figures')));
+  if (!changed) return;
+  const n = arg ? +arg.slice(1) : NaN;
+  if (arg?.[0] === 'p' && $('p-' + n)) { $('p-' + n).scrollIntoView({ block: 'start' }); flash($('p-' + n)); $('p-' + n).querySelector('h3').focus({ preventScroll: true }); }
+  else if (arg?.[0] === 't' && policy.tables[n]) { showTable(n); $('tablesHeading').scrollIntoView({ block: 'start' }); }
+  else if (arg?.[0] === 'c' && $('chart-' + n)) $('chart-' + n).scrollIntoView({ block: 'start' });
+  else if (!arg) $('v-overview').scrollTop = 0;
+}
+
+/* ---------- Sources & method ---------- */
+function buildSources() {
+  const body = $('srcBody'), add = (id, title, ...kids) => {
+    const head = h('h2', { id: 'src-' + id, text: title });
+    body.append(head, ...kids.flat().filter(Boolean));
+    $('srcNav').append(btn(title, () => head.scrollIntoView({ block: 'start' })));
+  };
+  add('about', 'About this guide',
+    h('p', { class: 'plain' }, 'EU Digital Policy is an independent, unofficial companion to Zenner, K. and Marcus, J. S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS (data as of 20 October 2026; © CEPS 2026). It reproduces the dataset’s two figures and workbook records and summarises its policy overview, under the dataset’s terms, which allow free use, modification and distribution with attribution.'),
+    h('p', { class: 'plain' }, 'It is not produced, reviewed or endorsed by CEPS or the authors. The summaries, cross-references and discrepancy notes are this guide’s own, are provided without warranty, and should be checked against the original publication before being cited.'),
+    h('dl', { class: 'credits' },
+      h('dt', { text: 'Data, figures and policy overview' }), h('dd', { text: 'Kai Zenner and J. Scott Marcus, CEPS (fifth edition, November 2026)' }),
+      h('dt', { text: 'Made by' }), h('dd', { text: '{{MAKER}}' }),
+      h('dt', { text: 'Last updated' }), h('dd', { text: '{{UPDATED}}' }),
+      h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' })));
+  add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', { text: SDEF[s] || '' })])),
+    h('p', { class: 'plain' }, 'The Green Wall shows ' + lawIds.length + ' entries. One entry can cover several acts, which is why the source counts 171 applicable laws.'));
+  add('files', 'Source files', h('ul', { class: 'fileList' },
+    h('li', {}, h('a', { href: PAPER, target: '_blank', rel: 'noopener', text: 'Policy overview (PDF) · November 2026' })),
+    h('li', {}, h('a', { href: 'ceps/Figure-2-Green-Wall.pdf', target: '_blank', rel: 'noopener', text: 'Figure 2 · Green Wall' })),
+    h('li', {}, h('a', { href: 'ceps/Figure-3-Governance-Iceberg.pdf', target: '_blank', rel: 'noopener', text: 'Figure 3 · Governance Iceberg' })),
+    h('li', {}, h('a', { href: 'ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx', download: '', text: 'Dataset of EU Digital Laws · Excel workbook' }))));
+  add('count', 'How the authors count',
+    h('p', { class: 'quote', text: iceData.countDifference }),
+    h('p', { class: 'plain' }, 'The policy overview’s footnote to Table 2 gives 341 responsibility-holders when Commission services count separately and 242 legal entities when the Commission counts once. ', paperLink(10)),
+    h('p', { class: 'plain', text: iceData.counting }), h('p', { class: 'plain', text: iceData.reading }));
+  add('sectors', 'Laws and mandates by sector', h('div', { class: 'card' }, h('div', { class: 'tableWrap' }, h('table', { class: 'data num' },
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: 'Figure 3 sector' }), h('th', { scope: 'col', text: 'Laws' }), h('th', { scope: 'col', text: 'Mandates' }))),
+    h('tbody', {}, iceData.sectors.map(s => h('tr', {}, h('th', { scope: 'row' }, h('a', { href: '#iceberg/' + s.sector + '~sector/' + s.sector, text: s.sector + ' · ' + s.label })), h('td', { text: String(s.laws) }), h('td', { text: String(s.mandates) }))))))));
+  add('compare', 'Where the paper, workbook and figures differ', h('div', { class: 'notesGrid' }, policy.comparisons.map((n, j) => h('article', { class: 'card note', id: 'n-' + j },
+    h('h3', { text: n.title, tabIndex: -1 }), h('p', { text: n.text }),
+    h('p', {}, n.pages.flatMap((p, k) => k ? [' · ', paperLink(p)] : [paperLink(p)])),
+    n.workbook ? h('p', { class: 'wbRef', text: 'Workbook: ' + n.workbook }) : null,
+    n.fig ? h('a', { class: 'pill', href: n.fig === 2 ? '#wall' : '#iceberg', text: n.fig === 2 ? 'Open Green Wall' : 'Open Governance Iceberg' }) : null))));
+  add('diff', 'Where the Iceberg and the workbook differ',
+    h('p', { class: 'plain', text: 'Figure 3 displays 131 green law or law-cluster boxes. Its sector totals count individual laws. EuroHPC and Chips & SNS Joint Undertakings appear in the Green Wall as law entries and in the Iceberg under Horizon governance.' }),
+    h('ul', { class: 'flags' }, iceData.flags.filter(f => f.tile || f.law != null).map(f => h('li', {}, f.note + ' ',
+      f.ref ? h('small', { class: 'ref flush', text: 'Workbook Table 4 · ' + f.ref }) : null,
+      f.tile ? btn('View figure box', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('View entry', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
+  add('listed', 'General sources listed in the workbook', h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, ext(g.url, g.text), h('small', { class: 'ref', text: g.ref })))));
+  add('terms', 'Dataset terms (verbatim)', h('p', { class: 'plain orig', text: workbook.credit }));
+}
+
+/* ---------- global search ---------- */
+let index = null;
+function buildIndex() {
+  index = [
+    ['Laws and initiatives', lawIds.map(i => ({ t: lawName(i), s: [lawRefs(i), cells[i].status].filter(Boolean).join(' · '), k: norm(lawName(i) + ' ' + rec(i).law.text + ' ' + (iceLawOf.get(i)?.label || '')), href: () => hrefFor({ panel: 'law/' + i }) }))],
+    ['Governance bodies', iceData.tiles.filter(t => t.kind === 'body').map(t => ({ t: t.label, s: 'Sector ' + t.sector + ' · ' + groupOfIce(t).label + (t.category ? ' · ' + t.category : ''), k: norm(t.label + ' ' + (t.category || '') + ' ' + (join(t.id).refs || []).map(r => recordsByRef.get(r)?.text || '').join(' ')), href: () => hrefFor({ panel: 'body/' + t.id }) }))],
+    ['Findings & context', policy.sections.map((r, i) => ({ t: headline(r), s: r.group, k: norm(r.title + ' ' + r.text), href: () => '#overview/findings/p' + i }))],
+    ['Data tables', policy.tables.map((t, i) => ({ t: t.title, s: t.note || '', k: norm(t.title + ' ' + t.parts.map(p => (p.title || '') + ' ' + p.rows.flat().join(' ')).join(' ') + ' ' + (t.note || '')), href: () => '#overview/figures/t' + i }))],
+    ['Discrepancy notes', policy.comparisons.map((n, i) => ({ t: n.title, s: n.text, k: norm(n.title + ' ' + n.text), href: () => '#sources/n' + i }))]
+  ];
+  for (const [, items] of index) for (const it of items) it.tk = norm(it.t);
+}
+const q = $('q'), results = $('results');
+const openGroups = new Set();
+function runSearch() {
+  if (!index) buildIndex();
+  const term = norm(q.value);
+  wall.mark(term.replace(/- /g, '-')); ice.mark(term.replace(/- /g, '-'));
+  if (!term) { closeSearch(); return; }
+  const out = [];
+  for (const [label, items] of index) {
+    const hits = items.filter(it => it.k.includes(term)).sort((a, b) => (b.tk.startsWith(term) - a.tk.startsWith(term)) || (b.tk.includes(term) - a.tk.includes(term)));
+    if (!hits.length) continue;
+    const all = openGroups.has(label);
+    out.push(h('h4', {}, label, hits.length > 6
+      ? h('button', { type: 'button', text: all ? 'Show fewer' : 'Show all ' + hits.length, onclick: e => { e.stopPropagation(); all ? openGroups.delete(label) : openGroups.add(label); runSearch(); q.focus(); } })
+      : h('span', { text: String(hits.length) })));
+    for (const it of all ? hits : hits.slice(0, 6)) out.push(h('a', { href: it.href(), onclick: e => { sameHash(e); pickResult(); } }, it.t, h('small', { text: it.s.length > 110 ? it.s.slice(0, 110) + '…' : it.s })));
+  }
+  results.replaceChildren(...(out.length ? out : [h('p', { text: 'No matches.' })]));
+  results.hidden = false;
+  q.setAttribute('aria-expanded', 'true');
+  $('live').textContent = out.length ? results.querySelectorAll('a').length + ' results shown' : 'No matches';
+}
+function closeSearch() { results.hidden = true; q.setAttribute('aria-expanded', 'false'); }
+function pickResult() { q.value = ''; wall.mark(''); ice.mark(''); closeSearch(); }
+q.addEventListener('input', () => { openGroups.clear(); runSearch(); });
+q.addEventListener('focus', () => { if (q.value) runSearch(); });
+q.addEventListener('keydown', e => {
+  const links = [...results.querySelectorAll('a')];
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (!results.hidden) links[0]?.focus();
+  } else if (e.key === 'Enter') {
+    const a = links[0];
+    if (a && !results.hidden) { nav(a.getAttribute('href')); pickResult(); }
+  } else if (e.key === 'Escape') { if (results.hidden) { q.value = ''; runSearch(); } closeSearch(); }
+});
+results.addEventListener('keydown', e => {
+  const links = [...results.querySelectorAll('a')], i = links.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); (links[i + (e.key === 'ArrowDown' ? 1 : -1)] || q).focus(); }
+  else if (e.key === 'Escape') { e.stopPropagation(); closeSearch(); q.focus(); }
+});
+document.addEventListener('click', e => { if (!$('searchBox').contains(e.target)) closeSearch(); });
+$('skip').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
+$('share').addEventListener('click', e => {
+  const url = shareUrl();
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: document.title, url }).catch(() => {});
+  else copyLink(e.currentTarget, url, 'Share');
+});
+if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('qHint').textContent = '⌘K';
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); q.select(); }
+  else if (e.key === 'Escape' && !typing && !document.querySelector('dialog[open]') && R.panel) go({ panel: '' });
+});
+
+/* ---------- render ---------- */
+let lastKey = '';
+function render() {
+  R = parse();
+  const key = R.view + '/' + R.sub, changed = key !== lastKey, viewChanged = R.view !== lastKey.split('/')[0];
+  lastKey = key;
+  hideTip();
+  for (const v of VIEWS) $('v-' + v).hidden = v !== R.view;
+  for (const a of $('views').children) {
+    if (a.dataset.view === R.view) { a.setAttribute('aria-current', 'page'); if (viewChanged) a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+    else a.removeAttribute('aria-current');
+  }
+  try { renderPanel(); } catch (err) { console.error(err); $('panel').hidden = true; lastPanel = ''; }
+  const li = lawIdx(), term = norm(q.value).replace(/- /g, '-');
+  if (R.view === 'laws' || R.view === 'wall') { if (R.sub && R.sub !== fSub()) { readF(R.sub); applyFilters(); } else syncFilterUrl(); }
+  if (R.view === 'overview') showOverview(R.sub, changed);
+  if (R.view === 'laws') {
+    markLawRow();
+    if (li >= 0 && viewChanged) lawRows.get(li)?.scrollIntoView({ block: 'center' });
+  }
+  if (R.view === 'wall') {
+    const first = !wall.built;
+    wall.show();
+    if (first) applyFilters();
+    wall.mark(term);
+    wall.select(li);
+  }
+  if (R.view === 'iceberg') {
+    ice.show();
+    ice.mark(term);
+    focusSector(SECTORS.includes(R.sub) ? R.sub : '');
+    const body = R.panel.match(/^body\/(.+)/);
+    const t = li >= 0 ? iceLawOf.get(li) : body ? iceById.get(body[1]) : null;
+    ice.select(t ? iceItems.indexOf(t) : -1);
+  }
+  if (R.view === 'sources' && changed) {
+    const n = $('n-' + R.sub.slice(1));
+    if (R.sub[0] === 'n' && n) { n.scrollIntoView({ block: 'start' }); flash(n); n.querySelector('h3').focus({ preventScroll: true }); } else $('v-sources').scrollTop = 0;
+  }
+  document.title = ({ overview: 'Overview', laws: 'Laws', wall: 'Green Wall', iceberg: 'Governance Iceberg', sources: 'Sources & method' })[R.view] + ' · EU Digital Policy';
+}
+buildOverview();
+buildLaws();
+buildSources();
+applyFilters();
+addEventListener('hashchange', render);
+render();
