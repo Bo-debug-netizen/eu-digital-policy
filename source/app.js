@@ -22,6 +22,8 @@ function ext(url, label) {
 }
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
 const PAPER = 'ceps/Dataset_112026-Policy-overview.pdf';
+// the citation the dataset itself asks for (policy overview, edition statement)
+const CITATION = 'Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.';
 function paperLink(page, endPage) {
   let label = page > 2 ? 'Paper p. ' + (page - 2) : page === 1 ? 'Cover' : 'Edition statement';
   if (endPage && endPage > page && page > 2) label = 'Paper pp. ' + (page - 2) + '–' + (endPage - 2);
@@ -591,7 +593,7 @@ function lawsCsv() {
   const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
   const rows = [['Law', 'References', 'Sector', 'Status', 'Impact assessment', 'Evaluation', 'Governance records', 'Iceberg bodies', 'Source link']];
   for (const i of lawIds.filter(pass)) rows.push([lawName(i), lawRefs(i), sectorOf(i) + ' · ' + sectorName(sectorOf(i)), cells[i].status, recBody(rec(i).assessment, i), recBody(rec(i).evaluation, i), rec(i).governance ? govCount(i) : '', iceLawOf.has(i) ? bodiesOfLaw(i).length : '', rec(i).law.url || '']);
-  rows.push([], ['Source: Zenner, K. and Marcus, J. S. (2026), A dataset of EU legal and policy instruments for the digital world, Fifth Edition, CEPS. Data as of 20 October 2026.']);
+  rows.push([], ['Source: ' + CITATION + ' Data as of 20 October 2026.']);
   const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'eu-digital-laws-ceps-2026.csv' });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -645,10 +647,12 @@ function showTable(k) {
   tableIdx = k;
   const t = policy.tables[k];
   [...$('tableSegs').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
-  $('tableBody').replaceChildren(...[h('p', { class: 'tableLoc' }, paperLink(t.page)),
-    ...t.parts.flatMap(p => [p.title ? h('h3', { class: 'partTitle', text: p.title }) : null, tableNode(p)]),
-    t.note ? h('p', { class: 'noteLine', text: t.note }) : null,
-    t.comparison ? h('p', {}, h('a', { class: 'pill', href: '#sources/n' + (t.comparison - 1), text: 'Discrepancy note: ' + policy.comparisons[t.comparison - 1].title })) : null].filter(Boolean));
+  $('tableBody').replaceChildren(
+    h('div', { class: 'tableMain' }, h('p', { class: 'tableLoc' }, paperLink(t.page)),
+      t.parts.map(p => [p.title ? h('h3', { class: 'partTitle', text: p.title }) : null, tableNode(p)])),
+    t.note || t.comparison ? h('aside', { class: 'tableSide' },
+      t.note ? h('p', { class: 'noteLine', text: t.note }) : null,
+      t.comparison ? h('p', {}, h('a', { class: 'pill', href: '#sources/n' + (t.comparison - 1), text: 'Discrepancy note: ' + policy.comparisons[t.comparison - 1].title })) : null) : '');
 }
 function buildOverview() {
   buildCharts();
@@ -661,14 +665,19 @@ function buildOverview() {
     const bodyNames = new Map();
     for (const id of r.bodies) { const t = iceById.get(id); if (!bodyNames.has(t.label)) bodyNames.set(t.label, []); bodyNames.get(t.label).push(t); }
     const notes = policy.comparisons.map((n, j) => j).filter(j => r.number && policy.comparisons[j].findings?.includes(r.number));
-    $('findings').append(h('article', { class: 'finding', id: 'p-' + i },
-      r.number ? null : h('small', { class: 'grp', text: r.group }),
-      h('h3', { text: headline(r), tabIndex: -1 }), h('p', { class: 'txt', text: r.text }),
-      h('p', { class: 'meta' }, paperLink(r.page, r.endPage), copyBtn('#overview/findings/p' + i, 'Copy link', 'linkBtn')),
+    const related = [
       r.laws.length ? [h('p', { class: 'lbl', text: 'On the Green Wall' }), h('div', { class: 'pills' }, r.laws.map(li => btn(lawName(li), () => go({ panel: 'law/' + li }))))] : null,
       bodyNames.size ? [h('p', { class: 'lbl', text: 'Named bodies in the Iceberg' }), h('div', { class: 'pills' }, [...bodyNames].map(([label, items]) =>
         btn(label + (items.length > 1 ? ' · ' + items.length + ' boxes' : ''), () => go({ panel: 'body/' + items[0].id }))))] : null,
-      notes.length ? [h('p', { class: 'lbl', text: 'Discrepancy notes' }), h('div', { class: 'pills' }, notes.map(j => h('a', { class: 'pill', href: '#sources/n' + j, text: policy.comparisons[j].title })))] : null));
+      notes.length ? [h('p', { class: 'lbl', text: 'Discrepancy notes' }), h('div', { class: 'pills' }, notes.map(j => h('a', { class: 'pill', href: '#sources/n' + j, text: policy.comparisons[j].title })))] : null
+    ].filter(Boolean);
+    $('findings').append(h('article', { class: 'finding', id: 'p-' + i },
+      h('div', { class: 'fHead' },
+        r.number ? null : h('small', { class: 'grp', text: r.group }),
+        h('h3', { text: headline(r), tabIndex: -1 }),
+        h('p', { class: 'meta' }, paperLink(r.page, r.endPage), copyBtn('#overview/findings/p' + i, 'Copy link', 'linkBtn'))),
+      h('p', { class: 'txt', text: r.text }),
+      related.length ? h('div', { class: 'fRel' }, related) : null));
   });
   const spy = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) {
@@ -700,15 +709,16 @@ function showOverview(sub, changed) {
 /* ---------- Sources & method ---------- */
 function buildSources() {
   const body = $('srcBody'), add = (id, title, ...kids) => {
-    const head = h('h2', { id: 'src-' + id, text: title });
-    body.append(head, ...kids.flat().filter(Boolean));
-    $('srcNav').append(btn(title, () => head.scrollIntoView({ block: 'start' })));
+    const sec = h('section', { class: 'srcSec', id: 'src-' + id }, h('h2', { text: title }), kids);
+    body.append(sec);
+    $('srcNav').append(btn(title, () => sec.scrollIntoView({ block: 'start' })));
   };
   add('about', 'About this guide',
-    h('p', { class: 'plain' }, 'EU Digital Policy is an independent, unofficial companion to Zenner, K. and Marcus, J. S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS (data as of 20 October 2026; © CEPS 2026). It reproduces the dataset’s two figures and workbook records and summarises its policy overview, under the dataset’s terms, which allow free use, modification and distribution with attribution.'),
-    h('p', { class: 'plain' }, 'It is not produced, reviewed or endorsed by CEPS or the authors. The summaries, cross-references and discrepancy notes are this guide’s own, are provided without warranty, and should be checked against the original publication before being cited.'),
+    h('p', { class: 'plain' }, 'EU Digital Policy is an independent, unofficial companion to the CEPS dataset of EU digital legislation. Source: ' + CITATION + ' Copyright CEPS 2026. Data as of 20 October 2026.'),
+    h('p', { class: 'plain' }, 'All components of the CEPS dataset are intended for public use. They may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use. This guide reproduces the dataset’s figures and workbook records and summarises its policy overview on that basis. It is not produced, reviewed or endorsed by CEPS or the authors.'),
+    h('p', { class: 'plain' }, 'The views in the dataset are the authors’ own and do not represent the position of the European Parliament or the EPP Group. The authors have endeavoured to ensure the material is correct but give no warranty as to its accuracy, and neither does this guide. The summaries, cross-references and discrepancy notes are this guide’s own and should be checked against the original publication before being cited.'),
     h('dl', { class: 'credits' },
-      h('dt', { text: 'Data, figures and policy overview' }), h('dd', { text: 'Kai Zenner and J. Scott Marcus, CEPS (fifth edition, November 2026)' }),
+      h('dt', { text: 'Source' }), h('dd', { text: CITATION }),
       h('dt', { text: 'Made by' }), h('dd', { text: '{{MAKER}}' }),
       h('dt', { text: 'Last updated' }), h('dd', { text: '{{UPDATED}}' }),
       h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
@@ -738,7 +748,9 @@ function buildSources() {
       f.ref ? h('small', { class: 'ref flush', text: 'Workbook Table 4 · ' + f.ref }) : null,
       f.tile ? btn('View figure box', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('View entry', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
   add('listed', 'General sources listed in the workbook', h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, ext(g.url, g.text), h('small', { class: 'ref', text: g.ref })))));
-  add('terms', 'Dataset terms (verbatim)', h('p', { class: 'plain orig', text: workbook.credit }));
+  add('terms', 'Dataset terms',
+    h('p', { class: 'plain' }, 'The notice below is reproduced as printed in the policy overview (', paperLink(policy.notice.page), '). The workbook carries a shorter version of it.'),
+    h('blockquote', { class: 'quote notice', text: policy.notice.text }));
 }
 
 /* ---------- global search ---------- */

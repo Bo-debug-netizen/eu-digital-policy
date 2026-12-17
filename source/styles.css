@@ -36,7 +36,7 @@ a:hover { color: var(--brand) }
 .skip { position: absolute; left: -999px } .skip:focus { left: 8px; top: 8px; z-index: 60; padding: .5rem .75rem; background: var(--surface); border-radius: var(--r-sm) }
 
 /* ---------- shell ---------- */
-#wrap { max-width: min(1680px, 96vw); margin: 0 auto; padding: 0 clamp(16px, 2.4vw, 40px); height: 100%; display: flex; flex-direction: column }
+#wrap { max-width: min(2400px, 98vw); margin: 0 auto; padding: 0 clamp(12px, 1.4vw, 32px); height: 100%; display: flex; flex-direction: column }
 #bar { display: flex; align-items: center; gap: .5rem 1.25rem; flex-wrap: wrap; padding: .75rem 0 }
 .brand { display: inline-flex; align-items: center; gap: .625rem; color: var(--ink); font-size: var(--fs-4); font-weight: var(--bold); letter-spacing: -.01em; text-decoration: none; white-space: nowrap }
 .brand:hover { color: var(--ink) }
@@ -46,7 +46,7 @@ a:hover { color: var(--brand) }
 #views a { padding: .5rem .75rem; border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--ease), color var(--ease) }
 #views a:hover { background: var(--tint-2); color: var(--ink) }
 #views a[aria-current=page] { background: var(--tint-3); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
-#searchBox { position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 30rem; margin-left: auto }
+#searchBox { position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 36rem; margin-left: auto }
 #q { width: 100%; height: 2.5rem; padding: 0 .875rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) }
 #q::placeholder { color: var(--ink-3); opacity: 1 }
 #q:focus-visible { outline-offset: 0 }
@@ -115,16 +115,18 @@ table.data tbody th { font-weight: 400 }
 table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums lining-nums }
 .tableWrap { overflow-x: auto }
 .tableLoc { margin: 0 0 .25rem }
+#tableBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem clamp(2rem, 4vw, 4rem); align-items: start }
+.tableMain, .tableSide { min-width: 0 } .tableSide .noteLine { margin-top: 0 }
 .partTitle { margin: 1.25rem 0 .25rem; font-size: var(--fs-3); letter-spacing: 0 }
 .noteLine { max-width: 76ch; margin: .75rem 0 0; color: var(--ink-2); line-height: 1.55; text-wrap: pretty }
 
 /* ---------- overview ---------- */
-.intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.25rem 2rem; flex-wrap: wrap; padding-bottom: 1rem }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem clamp(2rem, 4vw, 5rem); padding-bottom: 1.5rem }
+.introSide .lead { margin: 0 0 1rem }
 .intro .edition { margin: 0 0 .625rem; color: var(--ink-3); font-size: var(--fs-2) }
 .intro h1 { font-size: var(--fs-7); line-height: 1.06; letter-spacing: -.035em }
-.intro .byline { margin: .75rem 0 0; color: var(--ink-2) }
+.intro .byline { max-width: 88ch; margin: .75rem 0 0; color: var(--ink-2); text-wrap: pretty }
 .intro .byline span { display: block }
-.intro + .lead { margin: 0 0 1.5rem }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--brand); border-radius: var(--r-lg); overflow: hidden }
 .stats a { display: grid; align-content: start; gap: .25rem; padding: 1.375rem clamp(1rem, 2vw, 2rem) 1.5rem; color: #fff; text-decoration: none; transition: background-color var(--ease) }
 .stats a + a { border-left: 1px solid rgb(255 255 255 / 16%) }
@@ -137,7 +139,8 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .tabs a { margin-bottom: -1px; padding: .75rem 0; border-bottom: 2px solid transparent; color: var(--ink-2); font-size: var(--fs-4); text-decoration: none; transition: color var(--ease) }
 .tabs a:hover { color: var(--ink) }
 .tabs a[aria-current=true] { border-bottom-color: var(--accent); color: var(--ink) }
-.chartCard { margin-bottom: 1.25rem; scroll-margin-top: 1rem }
+#charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 44rem), 1fr)); gap: 1.25rem; align-items: start; margin-bottom: 1.25rem }
+.chartCard { scroll-margin-top: 1rem }
 .chartCard > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.125rem }
 .chartCard small.fig { display: block; color: var(--ink-3); font-size: var(--fs-2) }
 .chartCard h3 { margin-top: .25rem; font-size: var(--fs-6); letter-spacing: -.02em }
@@ -167,12 +170,14 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .rail a:hover { background: var(--tint); color: var(--ink) }
 .rail a.on { border-left-color: var(--accent); background: var(--tint-2); color: var(--ink) }
 .rail a:focus-visible { outline-offset: -3px }
-.finding { padding: 1.5rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: .75rem; content-visibility: auto; contain-intrinsic-size: auto 16rem }
+#findings { container: findings / inline-size }
+.finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem clamp(1.5rem, 3vw, 3rem); align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: .75rem; content-visibility: auto; contain-intrinsic-size: auto 16rem }
+.fHead, .fRel { min-width: 0 }
 .finding:first-child { padding-top: 0 }
 .finding .grp { display: block; margin-bottom: .375rem; color: var(--ink-3); font-size: var(--fs-1) }
 .finding h3 { font-size: var(--fs-5) }
 .finding p.txt { max-width: 68ch; margin: .625rem 0; font-size: var(--fs-4); line-height: var(--lh-read); text-wrap: pretty }
-.finding .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: 0 }
+.finding .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: .5rem 0 0 }
 
 /* ---------- laws table ---------- */
 .figBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .875rem; padding: .625rem clamp(.75rem, 1.4vw, 1.25rem); border-bottom: 1px solid var(--line); background: var(--surface) }
@@ -241,7 +246,10 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 #tip b { display: block; font-size: var(--fs-3) } #tip small { display: block; color: rgb(255 255 255 / 74%); font-size: var(--fs-1) }
 
 /* ---------- sources ---------- */
-#srcBody { font-size: var(--fs-4); line-height: var(--lh-read) }
+#srcBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem clamp(2rem, 4vw, 5rem); align-items: start; padding-top: 1.5rem; font-size: var(--fs-4); line-height: var(--lh-read) }
+.srcSec { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 4.5rem }
+.view.page .srcSec > h2 { margin-top: 0 }
+.notice { max-width: 96ch; white-space: pre-line }
 .subnav { position: sticky; top: calc(-1 * var(--page-pad)); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
 .fileList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .625rem; margin: 0; padding: 0; list-style: none }
 .fileList a { display: block; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-3); line-height: var(--lh-ui); text-decoration: none; transition: background-color var(--ease), border-color var(--ease) }
@@ -262,7 +270,7 @@ ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
 #v-sources { scroll-padding-top: 4.5rem }
 
 /* ---------- detail panel ---------- */
-#panel { display: flex; flex-direction: column; width: clamp(22rem, 31vw, 33rem); min-height: 0; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden }
+#panel { display: flex; flex-direction: column; width: clamp(22rem, 30vw, 40rem); min-height: 0; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden }
 .pHead { flex: none; display: flex; align-items: center; gap: .5rem; padding: .5rem .625rem .5rem .875rem; border-bottom: 1px solid var(--line); background: var(--tint) }
 .pHead .crumbs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .375rem; color: var(--ink-3); font-size: var(--fs-2) }
 .pHead .crumbs button { padding: 0; border: 0; background: none; color: var(--accent); font-size: inherit; text-align: left; text-decoration: underline; text-underline-offset: .2em; cursor: pointer }
@@ -302,6 +310,24 @@ dialog h2 { font-size: var(--fs-5) }
 .chartScroll { overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff } .chartScroll img { display: block; width: 100%; height: auto }
 .chartScroll.actual { max-height: 65dvh } .chartScroll.actual img { width: auto; max-width: none }
 
+/* ---------- wide main column: use the width with columns, never with longer lines ---------- */
+@container (min-width: 64rem) {
+  .intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end }
+  #tableBody:has(.tableSide) { grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr) }
+}
+@container (min-width: 72rem) {
+  #srcBody { grid-template-columns: repeat(12, minmax(0, 1fr)) }
+  #src-about, #src-diff { grid-column: span 7 } #src-status, #src-listed { grid-column: span 5 }
+  #src-count, #src-sectors { grid-column: span 6 }
+}
+@container findings (min-width: 46rem) {
+  .finding { grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) }
+  .finding p.txt { margin: 0 } .finding .fRel { grid-column: 2 }
+}
+@container findings (min-width: 78rem) {
+  .finding { grid-template-columns: minmax(14rem, 20rem) minmax(0, 68ch) minmax(16rem, 1fr) }
+  .finding .fRel { grid-column: 3; grid-row: 1 } .fRel > .lbl:first-child { margin-top: 0 }
+}
 /* ---------- narrower main column: drop table columns the panel already shows ---------- */
 @container (max-width: 56rem) {
   #lawsTable { min-width: 0 }
@@ -334,7 +360,7 @@ dialog h2 { font-size: var(--fs-5) }
   .readGrid { grid-template-columns: minmax(0, 1fr) }
   .rail { position: static; max-height: 12rem; padding: .5rem; border: 1px solid var(--line); border-radius: var(--r-md) }
   .zoomTools { max-width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none } .zoomTools small { display: none }
-  .intro + .lead { font-size: var(--fs-3); line-height: 1.55 }
+  .introSide .lead { font-size: var(--fs-3); line-height: 1.55 }
   .figBar .csv { margin-left: 0 }
   .facts { grid-template-columns: minmax(0, 1fr) }
   #panel { top: auto; left: 0; bottom: .625rem; width: 100%; height: 62%; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
@@ -356,7 +382,7 @@ dialog h2 { font-size: var(--fs-5) }
   #bar, .figBar .filters, .figBar .segs, .figBar .csv, #iceName, .zoomTools, .stickyRow, .subnav, .rail, #tip, .tabs, .skip, .pHead, .pNav, .pActions, .linkBtn { display: none !important }
   .figBar { display: block; position: static !important; border: 0 }
   .finding, .note { content-visibility: visible; break-inside: avoid }
-  .readGrid { display: block }
+  .readGrid, .finding, #srcBody, #charts, .intro, #tableBody { display: block }
   #lawsTable { min-width: 0; font-size: .7rem } #lawsTable thead th { position: static }
   .facts .v, #lawsTable td.clip > div { display: block; -webkit-line-clamp: none; overflow: visible }
   .view.fig, .figPort { display: block; overflow: visible } .figPage { width: 100% !important; box-shadow: none }

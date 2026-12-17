@@ -21,7 +21,7 @@ const fill = s => s.split('{{UPDATED_ISO}}').join(meta.updated).split('{{UPDATED
 const face = (file, weight) => `@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: ${weight}; font-display: swap; src: url(data:font/ttf;base64,${fs.readFileSync(path.join(here, 'fonts', file)).toString('base64')}) format("truetype") }`;
 
 const title = meta.name + ' · Independent guide to the CEPS dataset of EU digital laws';
-const desc = 'An independent interactive guide to the CEPS dataset of EU digital laws (fifth edition, November 2026): 171 applicable laws and 677 governance mandates, searchable by law, sector and body.';
+const desc = 'An independent interactive guide to the CEPS dataset of EU digital laws (Zenner and Marcus, 2026, Fifth Edition): 171 applicable laws and 677 governance mandates, searchable by law, sector and body.';
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c4238'/%3E%3Cpath d='M4 12V8h2v4zm3 0V6h2v6zm3 0V4h2v8z' fill='%23d4e4cd'/%3E%3C/svg%3E";
 const out = `<!doctype html>
 <html lang="en">

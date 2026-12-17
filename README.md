@@ -1,6 +1,6 @@
 # EU Digital Policy
 
-An independent, interactive guide to EU digital legislation and the bodies that govern it, built on the CEPS dataset by Kai Zenner and J. Scott Marcus (fifth edition, November 2026).
+An independent, interactive guide to EU digital legislation and the bodies that govern it, built on the CEPS dataset by Kai Zenner and J. Scott Marcus (Fifth Edition, 2026).
 
 **[Open EU Digital Policy](https://bo-debug-netizen.github.io/eu-digital-policy/)**
 
@@ -32,13 +32,15 @@ Every view, law, body, finding and filter has its own address. Use **Share** in 
 
 ## Credits
 
-- **Data, figures and policy overview:** Kai Zenner and J. Scott Marcus, *A dataset of EU legal and policy instruments for the digital world*, Fifth Edition, CEPS, November 2026. © CEPS 2026. Data as of 20 October 2026.
+- **Source of the data, figures and policy overview:** Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Copyright CEPS 2026. Data as of 20 October 2026.
 - **EU Digital Policy (this guide):** made by Bo Yu (Futureproof Solutions).
 - **Typeface:** Instrument Sans, © The Instrument Sans Project Authors, under the SIL Open Font License 1.1 ([licence](source/fonts/OFL.txt)).
 
-Suggested citation for the dataset: Zenner, K. and Marcus, J. S. (2026), 'A dataset of EU legal and policy instruments for the digital world', CEPS.
+When you cite the data, use the citation the dataset asks for:
 
-EU Digital Policy is an independent, unofficial companion. It is not produced, reviewed or endorsed by CEPS or the authors. The summaries, cross-references and discrepancy notes are its own, come without warranty, and should be checked against the original publication before being cited.
+> Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.
+
+EU Digital Policy is an independent, unofficial companion. It is not produced, reviewed or endorsed by CEPS or the authors. The views in the dataset are the authors' own and do not represent the position of the European Parliament or the EPP Group. The authors give no warranty as to the accuracy of the content, and neither does this guide. Its summaries, cross-references and discrepancy notes are its own and should be checked against the original publication before being cited.
 
 ## Licences
 
@@ -48,7 +50,7 @@ Different terms apply to different parts of this repository.
 |---|---|
 | The code: `source/app.js`, `styles.css`, `shell.html`, `build.js`, `publish.js`, `social-card.html`, `404.html`, and the same code inside `index.html` | [MIT](LICENSE), © 2026 Bo Yu (Futureproof Solutions) |
 | This guide's own text: the summaries of the policy overview, the discrepancy notes and the cross-references between laws, bodies and passages | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "Bo Yu (Futureproof Solutions), EU Digital Policy" and link to the site |
-| The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | © CEPS 2026, under the dataset's own terms: free to use, modify and distribute, provided the source is properly attributed and no endorsement by CEPS is implied. The full terms are reproduced verbatim in the guide under Sources & method |
+| The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | Copyright CEPS 2026. All components of the dataset are intended for public use: free to use for any purpose, unchanged or modified, and to distribute, provided the source is properly attributed and nothing suggests that CEPS endorses the use. No warranty as to accuracy. The notice is reproduced in full in the guide under Sources & method |
 | Instrument Sans | [SIL Open Font License 1.1](source/fonts/OFL.txt) |
 
 The CC BY 4.0 licence covers Bo Yu's own contribution only. The CEPS terms continue to apply to the underlying CEPS material.
