@@ -40,11 +40,18 @@ Suggested citation for the dataset: Zenner, K. and Marcus, J. S. (2026), 'A data
 
 EU Digital Policy is an independent, unofficial companion. It is not produced, reviewed or endorsed by CEPS or the authors. The summaries, cross-references and discrepancy notes are its own, come without warranty, and should be checked against the original publication before being cited.
 
-## Terms
+## Licences
 
-The CEPS dataset may be used, modified and distributed freely, provided the source is properly attributed and no endorsement by CEPS is implied. The full terms are reproduced verbatim in the guide under Sources & method, and the original CEPS files are in [`ceps/`](ceps/).
+Different terms apply to different parts of this repository.
 
-The code in `source/` is © 2026 Bo Yu (Futureproof Solutions).
+| Part | Terms |
+|---|---|
+| The code: `source/app.js`, `styles.css`, `shell.html`, `build.js`, `publish.js`, `social-card.html`, `404.html`, and the same code inside `index.html` | [MIT](LICENSE), © 2026 Bo Yu (Futureproof Solutions) |
+| This guide's own text: the summaries of the policy overview, the discrepancy notes and the cross-references between laws, bodies and passages | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "Bo Yu (Futureproof Solutions), EU Digital Policy" and link to the site |
+| The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | © CEPS 2026, under the dataset's own terms: free to use, modify and distribute, provided the source is properly attributed and no endorsement by CEPS is implied. The full terms are reproduced verbatim in the guide under Sources & method |
+| Instrument Sans | [SIL Open Font License 1.1](source/fonts/OFL.txt) |
+
+The CC BY 4.0 licence covers Bo Yu's own contribution only. The CEPS terms continue to apply to the underlying CEPS material.
 
 ## Use it offline
 

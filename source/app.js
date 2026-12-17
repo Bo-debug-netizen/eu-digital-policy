@@ -233,8 +233,10 @@ function Figure(o) {
     },
     mark(term) {
       if (!built) return;
-      btns.forEach((b, i) => b.classList.toggle('match', !!term && o.search[i].includes(term)));
+      const hits = term ? o.search.map(s => s.includes(term)) : null, any = !!hits && hits.includes(true);
+      btns.forEach((b, i) => { b.classList.toggle('match', any && hits[i]); b.classList.toggle('miss', any && !hits[i]); });
     },
+    relate(set) { if (built) btns.forEach((b, i) => b.classList.toggle('rel', set.has(i))); },
     dim(fn) { if (built) btns.forEach((b, i) => b.classList.toggle('dim', fn(i))); },
     zoomTo, setZoom
   };
@@ -258,8 +260,15 @@ for (const bar of document.querySelectorAll('[data-filters]')) {
 function applyFilters() {
   const shown = lawIds.filter(pass).length, active = F.status.size || F.sector;
   for (const bar of document.querySelectorAll('[data-filters]')) {
-    for (const c of bar.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(F.status.has(c.dataset.status)));
+    bar.classList.toggle('has-sel', F.status.size > 0);
+    for (const c of bar.querySelectorAll('.chip')) {
+      const n = lawIds.filter(i => cells[i].status === c.dataset.status && (!F.sector || sectorOf(i) === F.sector)).length;
+      c.setAttribute('aria-pressed', String(F.status.has(c.dataset.status)));
+      c.classList.toggle('zero', !n);
+      c.querySelector('b').textContent = String(n);
+    }
     bar.querySelector('select').value = F.sector;
+    bar.querySelector('select').classList.toggle('on', !!F.sector);
     bar.querySelector('.clear').hidden = !active;
     bar.querySelector('output').textContent = active ? shown + ' of ' + lawIds.length + ' entries' : lawIds.length + ' entries';
     bar.querySelector('output').classList.toggle('none', !shown);
@@ -344,6 +353,7 @@ $('iceSectors').after(h('output', { id: 'iceName', class: 'loc' }));
 let iceFocus = null;
 function focusSector(s) {
   $('iceName').textContent = s ? s + ' · ' + sectorName(s) : '';
+  $('iceSectors').classList.toggle('has-sel', !!s);
   for (const b of $('iceSectors').children) b.setAttribute('aria-pressed', String(b.dataset.s === s));
   ice.dim(i => !!s && iceItems[i].sector !== s);
   if (s === iceFocus) return;
@@ -701,7 +711,8 @@ function buildSources() {
       h('dt', { text: 'Data, figures and policy overview' }), h('dd', { text: 'Kai Zenner and J. Scott Marcus, CEPS (fifth edition, November 2026)' }),
       h('dt', { text: 'Made by' }), h('dd', { text: '{{MAKER}}' }),
       h('dt', { text: 'Last updated' }), h('dd', { text: '{{UPDATED}}' }),
-      h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' })));
+      h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
+      h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset’s own terms, reproduced below.')));
   add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', { text: SDEF[s] || '' })])),
     h('p', { class: 'plain' }, 'The Green Wall shows ' + lawIds.length + ' entries. One entry can cover several acts, which is why the source counts 171 applicable laws.'));
   add('files', 'Source files', h('ul', { class: 'fileList' },
@@ -822,14 +833,23 @@ function render() {
     wall.show();
     if (first) applyFilters();
     wall.mark(term);
-    wall.select(li);
+    const wsec = R.panel.match(/^sector\/([A-L])$/);
+    wall.select(li >= 0 ? li : wsec ? cells.indexOf(headings[SECTORS.indexOf(wsec[1])]) : -1);
   }
   if (R.view === 'iceberg') {
     ice.show();
     ice.mark(term);
     focusSector(SECTORS.includes(R.sub) ? R.sub : '');
     const body = R.panel.match(/^body\/(.+)/);
-    const t = li >= 0 ? iceLawOf.get(li) : body ? iceById.get(body[1]) : null;
+    const isec = R.panel.match(/^sector\/([A-L])$/);
+    const t = li >= 0 ? iceLawOf.get(li) : body ? iceById.get(body[1]) : isec ? iceData.sectors.find(x => x.sector === isec[1]) : null;
+    const rel = new Set();
+    if (t && t.kind !== 'sector') {
+      const group = t.kind === 'body' ? iceById.get(t.group) : groupForLaw.get(t.id);
+      const lawTile = t.kind === 'body' ? iceById.get(group?.law) : t;
+      for (const x of [lawTile, group, ...(t.kind === 'body' ? [] : bodiesOfGroup(group))]) if (x && x !== t) rel.add(iceItems.indexOf(x));
+    }
+    ice.relate(rel);
     ice.select(t ? iceItems.indexOf(t) : -1);
   }
   if (R.view === 'sources' && changed) {

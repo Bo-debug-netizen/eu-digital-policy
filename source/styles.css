@@ -90,6 +90,11 @@ a:hover { color: var(--brand) }
 .chip b { color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums }
 .chip[aria-pressed=true] b { color: rgb(255 255 255 / 76%) }
 .chip[aria-pressed=true] .dot { outline: 1.5px solid #fff; outline-offset: 1px }
+/* the chips are the figure's legend: once something is selected, the rest reads as grey, like the figure */
+.filters.has-sel .chip[aria-pressed=false], .chip.zero[aria-pressed=false], #iceSectors.has-sel button[aria-pressed=false]:not([data-s=""]) { border-color: var(--line); background: var(--tint); color: var(--ink-3) }
+.filters.has-sel .chip[aria-pressed=false] .dot, .chip.zero[aria-pressed=false] .dot { opacity: .4; filter: grayscale(1) }
+.filters .chip[aria-pressed=false]:hover, #iceSectors button[aria-pressed=false]:hover { border-color: var(--line-3); background: var(--tint-2); color: var(--ink) }
+.filters .chip[aria-pressed=false]:hover .dot { opacity: 1; filter: none }
 .loc { color: var(--accent); font-size: var(--fs-2); font-variant-numeric: tabular-nums }
 .ref { margin-left: .5rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap }
 .ref.flush { margin-left: 0 }
@@ -173,7 +178,9 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .figBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .875rem; padding: .625rem clamp(.75rem, 1.4vw, 1.25rem); border-bottom: 1px solid var(--line); background: var(--surface) }
 .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .375rem }
 .filters label { display: inline-flex; align-items: center; gap: .375rem; margin-left: .25rem; color: var(--ink-2); font-size: var(--fs-2) }
-.filters select { height: 2.25rem; max-width: 15rem; padding: 0 .5rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-2) }
+.filters select { height: 2.25rem; max-width: 15rem; padding: 0 1.75rem 0 .625rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2340544b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .5rem center / .75rem; font-size: var(--fs-2); appearance: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease) }
+.filters select.on { border-color: var(--brand); background-color: var(--brand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: #fff }
+.filters select option { background: var(--surface); color: var(--ink) }
 .filters .clear { padding: 0 .25rem; border: 0; background: none; color: var(--accent); font-size: var(--fs-2); text-decoration: underline; cursor: pointer }
 .filters output { color: var(--ink-3); font-size: var(--fs-2); font-variant-numeric: tabular-nums }
 .filters output.none { color: var(--warn); font-weight: var(--bold) }
@@ -220,7 +227,11 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .tile { display: block; position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none }
 button.tile { cursor: pointer; pointer-events: auto }
 button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow: inset 0 0 0 2px #fff9e6 }
-.tile.dim { background: rgb(255 255 255 / 80%) }
+/* One rule for "not selected": anything outside the current filter, sector or search goes grey.
+   The item whose details are open (.current) and what belongs to it (.rel) never does. */
+.tile:is(.dim, .miss):not(.current, .rel) { background: rgb(255 255 255 / 80%) }
+.tile:is(.dim, .miss):not(.current, .rel):hover { background: rgb(255 255 255 / 45%) }
+.tile.rel { z-index: 1; outline: 1px solid #112c27; outline-offset: -1px; background: rgb(255 226 161 / 38%); box-shadow: inset 0 0 0 2px var(--hi) }
 .tile.match { background: rgb(255 214 110 / 28%); box-shadow: inset 0 0 0 2px #ffb92e }
 .tile.current, .tile:focus-visible { z-index: 1; outline: 2px solid #112c27; outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--hi) }
 .stickyRow { position: sticky; top: 0; z-index: 4; height: 0; visibility: hidden }
