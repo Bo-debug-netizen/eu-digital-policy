@@ -271,7 +271,6 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 #srcBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem clamp(2rem, 4vw, 5rem); align-items: start; padding-top: 1.5rem; font-size: var(--fs-4); line-height: var(--lh-read) }
 .srcSec { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 4.5rem }
 .view.page .srcSec > h2 { margin-top: 0 }
-.notice { max-width: 96ch; white-space: pre-line }
 .subnav { position: sticky; top: calc(-1 * var(--page-pad)); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
 .fileList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .625rem; margin: 0; padding: 0; list-style: none }
 .fileList a { display: flex; align-items: center; gap: .625rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-3); line-height: var(--lh-ui); text-decoration: none; transition: background-color var(--ease), border-color var(--ease) }

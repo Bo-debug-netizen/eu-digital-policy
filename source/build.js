@@ -112,7 +112,7 @@ h1 { margin: 40px 0 16px; font-size: 20px }
 .lockup svg { flex: none; width: 150px; height: 150px }
 .grid { display: grid; grid-template-columns: repeat(6, 176px); gap: 12px }
 .grid div { display: grid; justify-items: center; gap: 14px; padding: 26px 8px 18px; border: 1px solid #d8e0d9; border-radius: 10px; background: #fff; color: #40544b; font-size: 15px }
-.ic { width: 44px; height: 44px; fill: none; stroke: #152a25; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
+.ic { width: 44px; height: 44px; color: #152a25; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
 :root[data-only] body { padding: 0 } :root[data-only] h1 { display: none }
 :root[data-only=mark] :is(.lockup span, .icons), :root[data-only=lockup] .icons, :root[data-only=icons] .lockup { display: none }
 :root[data-only=mark] .lockup svg { width: 512px; height: 512px }

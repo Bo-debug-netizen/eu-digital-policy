@@ -801,15 +801,14 @@ function buildSources() {
     $('srcNav').append(btn(title, () => sec.scrollIntoView({ block: 'start' })));
   };
   add('about', 'About this guide',
-    h('p', { class: 'plain' }, 'EU Digital Policy is an independent, unofficial companion to the CEPS dataset of EU digital legislation. Source: ' + CITATION + ' Copyright CEPS 2026. Data as of 20 October 2026.'),
-    h('p', { class: 'plain' }, 'All components of the CEPS dataset are intended for public use. They may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use. This guide reproduces the dataset’s figures and workbook records and summarises its policy overview on that basis. It is not produced, reviewed or endorsed by CEPS or the authors.'),
-    h('p', { class: 'plain' }, 'The views in the dataset are the authors’ own and do not represent the position of the European Parliament or the EPP Group. The authors have endeavoured to ensure the material is correct but give no warranty as to its accuracy, and neither does this guide. The summaries, cross-references and discrepancy notes are this guide’s own and should be checked against the original publication before being cited.'),
+    h('p', { class: 'plain' }, 'EU Digital Policy is an independent, unofficial companion to the CEPS dataset of EU digital legislation. It reproduces the dataset’s figures and workbook records and summarises its policy overview. It is not produced, reviewed or endorsed by CEPS or the authors.'),
+    h('p', { class: 'plain' }, 'The summaries, cross-references and discrepancy notes are this guide’s own and come without warranty. Check them against the original publication before citing them.'),
     h('dl', { class: 'credits' },
-      h('dt', { text: 'Source' }), h('dd', { text: CITATION }),
+      h('dt', { text: 'Source' }), h('dd', { text: CITATION + ' Data as of 20 October 2026.' }),
       h('dt', { text: 'Made by' }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), ' (', nameLink(MAKER[1]), ')', fpLogo()),
       h('dt', { text: 'Last updated' }), h('dd', { text: '{{UPDATED}}' }),
       h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
-      h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset’s own terms, reproduced below.')));
+      h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset terms below.')));
   add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', { text: SDEF[s] || '' })])),
     h('p', { class: 'plain' }, 'The Green Wall shows ' + lawIds.length + ' entries. One entry can cover several acts, which is why the source counts 171 applicable laws.'));
   add('files', 'Source files', h('ul', { class: 'fileList' },
@@ -836,8 +835,9 @@ function buildSources() {
       f.tile ? btn('View figure box', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('View entry', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
   add('listed', 'General sources listed in the workbook', h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, ext(g.url, g.text), h('small', { class: 'ref', text: g.ref })))));
   add('terms', 'Dataset terms',
-    h('p', { class: 'plain' }, 'The notice below is reproduced as printed in the policy overview (', paperLink(policy.notice.page), '). The workbook carries a shorter version of it.'),
-    h('blockquote', { class: 'quote notice', text: policy.notice.text }));
+    h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use. The views expressed are the authors’ own and do not represent the position of the European Parliament or the EPP Group. No warranty, express or implied, is given as to the accuracy of the content.'),
+    h('p', { class: 'plain' }, 'Cite as: ' + CITATION),
+    h('p', { class: 'plain' }, 'Full notice: ', paperLink(policy.notice.page), ' of the policy overview.'));
 }
 
 /* ---------- global search ---------- */
