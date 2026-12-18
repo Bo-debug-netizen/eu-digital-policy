@@ -1,105 +1,106 @@
 <div id="wrap">
 <p id="printHead" aria-hidden="true"></p>
-<a class="skip" id="skip" href="#overview">Skip to content</a>
+<a class="skip" id="skip" href="#overview" data-t="skip">{{t:skip}}</a>
 <noscript><p class="lead">EU Digital Policy needs JavaScript. The underlying data is available without it: <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, <a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a>. Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.</p></noscript>
 <header id="bar">
   <a class="brand" href="#overview">{{LOGO}}<span>EU Digital Policy</span></a>
-  <nav id="views" aria-label="Views">
-    <a href="#overview" data-view="overview">Overview</a>
-    <a href="#laws" data-view="laws">Laws</a>
-    <a href="#wall" data-view="wall">Green Wall</a>
-    <a href="#iceberg" data-view="iceberg">Governance Iceberg</a>
-    <a href="#sources" data-view="sources">Sources &amp; method</a>
+  <nav id="views" aria-label="{{t:nav.label}}" data-ta="aria-label:nav.label">
+    <a href="#overview" data-view="overview" data-t="view.overview">{{t:view.overview}}</a>
+    <a href="#laws" data-view="laws" data-t="view.laws">{{t:view.laws}}</a>
+    <a href="#wall" data-view="wall" data-t="view.wall">{{t:view.wall}}</a>
+    <a href="#iceberg" data-view="iceberg" data-t="view.iceberg">{{t:view.iceberg}}</a>
+    <a href="#sources" data-view="sources" data-t="view.sources">{{t:view.sources}}</a>
   </nav>
   <div id="searchBox" role="search">
     <svg class="ic qIcon" aria-hidden="true"><use href="#i-search"/></svg>
-    <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" aria-label="{{t:search.label}}" aria-controls="results" placeholder="{{t:search.placeholder}}" data-ta="aria-label:search.label;placeholder:search.placeholder" autocomplete="off" spellcheck="false">
     <kbd id="qHint" aria-hidden="true">Ctrl K</kbd>
     <div id="results" hidden></div>
   </div>
-  <button type="button" class="btn" id="share" aria-label="Share" title="Copy a link to this view"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span class="lab">Share</span></button>
+  {{LANG_PICK}}
+  <button type="button" class="btn" id="share" aria-label="{{t:share}}" title="{{t:share.title}}" data-ta="aria-label:share;title:share.title"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span class="lab" data-t="share">{{t:share}}</span></button>
 </header>
 <div id="stage">
   <main id="main" tabindex="-1">
     <section id="v-overview" class="view page" aria-labelledby="ovTitle">
       <header class="intro">
         <div class="introMain">
-          <p class="edition">Independent companion to the CEPS dataset, fifth edition, November 2026</p>
-          <h1 id="ovTitle">EU digital laws and governance</h1>
-          <p class="byline"><span>Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Data as of 20 October 2026.</span><span>Made by {{MAKER_HTML}}. Guide updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time>.</span></p>
+          <p class="edition" data-t="ov.edition">{{t:ov.edition}}</p>
+          <h1 id="ovTitle" data-t="ov.title">{{t:ov.title}}</h1>
+          <p class="byline"><span data-t="ov.source">{{t:ov.source}}</span><span data-t="ov.made">{{t:ov.made}}</span></p>
         </div>
         <div class="introSide">
-          <p class="lead">An interactive way to read the CEPS dataset of EU digital legislation: every law on the Green Wall, the bodies that govern it on the Governance Iceberg, and the impact-assessment and evaluation record for each. Start with a number below, search for a law or body, or open the Laws table.</p>
-          <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener">Open the policy overview (PDF)<svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <p class="lead" data-t="ov.lead">{{t:ov.lead}}</p>
+          <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener"><span data-t="ov.pdf">{{t:ov.pdf}}</span><svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
       </header>
       <div class="stats">
-        <a href="#wall"><strong>171</strong><span>Applicable laws</span><small>158 Green Wall entries; one can cover several acts</small></a>
-        <a href="#overview/figures/c4"><strong>89</strong><span>Marked for revision</span><small>Of the 171 applicable laws · see Figure 4</small></a>
-        <a href="#iceberg"><strong>677</strong><span>Governance mandates</span><small>Explore the Governance Iceberg</small></a>
+        <a href="#wall"><strong>171</strong><span data-t="stat.laws">{{t:stat.laws}}</span><small data-t="stat.lawsNote">{{t:stat.lawsNote}}</small></a>
+        <a href="#overview/figures/c4"><strong>89</strong><span data-t="stat.revision">{{t:stat.revision}}</span><small data-t="stat.revisionNote">{{t:stat.revisionNote}}</small></a>
+        <a href="#iceberg"><strong>677</strong><span data-t="stat.mandates">{{t:stat.mandates}}</span><small data-t="stat.mandatesNote">{{t:stat.mandatesNote}}</small></a>
       </div>
-      <nav class="tabs" aria-label="Overview sections">
-        <a href="#overview/figures" data-tab="figures">Figures &amp; tables</a>
-        <a href="#overview/findings" data-tab="findings">Findings &amp; context</a>
+      <nav class="tabs" aria-label="{{t:ov.tabs}}" data-ta="aria-label:ov.tabs">
+        <a href="#overview/figures" data-tab="figures" data-t="ov.figures">{{t:ov.figures}}</a>
+        <a href="#overview/findings" data-tab="findings" data-t="ov.findings">{{t:ov.findings}}</a>
       </nav>
       <div id="ovFigures">
-        <h2 class="sr">Figures from the policy overview</h2>
+        <h2 class="sr" data-t="ov.figuresH">{{t:ov.figuresH}}</h2>
         <div id="charts"></div>
-        <h2 id="tablesHeading">Tables from the policy overview</h2>
-        <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="Choose a table"></div><div id="tableBody"></div></div>
+        <h2 id="tablesHeading" data-t="ov.tablesH">{{t:ov.tablesH}}</h2>
+        <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="{{t:ov.chooseTable}}" data-ta="aria-label:ov.chooseTable"></div><div id="tableBody"></div></div>
       </div>
       <div id="ovFindings" class="readGrid" hidden>
-        <h2 class="sr">Findings and context</h2>
-        <p class="lead wide">These passages are summaries written for this guide, not the authors’ wording. Each links to the page it summarises; quote from the original.</p>
-        <nav class="rail" id="rail" aria-label="Findings index"></nav>
+        <h2 class="sr" data-t="ov.findingsH">{{t:ov.findingsH}}</h2>
+        <p class="lead wide" data-t="ov.findingsLead">{{t:ov.findingsLead}}</p>
+        <nav class="rail" id="rail" aria-label="{{t:ov.rail}}" data-ta="aria-label:ov.rail"></nav>
         <div id="findings"></div>
       </div>
     </section>
 
     <section id="v-laws" class="view page" aria-labelledby="lawsTitle" hidden>
-      <div class="figBar"><div class="lawsHead"><h1 id="lawsTitle">Laws and initiatives</h1><span class="asof">CEPS data as of 20 October 2026</span></div><div class="filters" data-filters></div></div>
+      <div class="figBar"><div class="lawsHead"><h1 id="lawsTitle" data-t="laws.title">{{t:laws.title}}</h1><span class="asof" data-t="laws.asof">{{t:laws.asof}}</span></div><div class="filters" data-filters></div></div>
       <div class="tableWrap"><table class="data" id="lawsTable"><thead><tr></tr></thead><tbody></tbody></table></div>
     </section>
 
-    <section id="v-wall" class="view fig" aria-label="Green Wall, Figure 2" hidden>
-      <h1 class="sr">Green Wall</h1>
+    <section id="v-wall" class="view fig" aria-label="{{t:wall.label}}" data-ta="aria-label:wall.label" hidden>
+      <h1 class="sr" data-t="view.wall">{{t:view.wall}}</h1>
       <div class="figBar">
         <div class="filters" data-filters></div>
-        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" data-z="fit" aria-label="Fit width" title="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button><a href="ceps/Figure-2-Green-Wall.pdf" target="_blank" rel="noopener">Original PDF<svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+        <div class="zoomTools"><small data-t="zoom.hint">{{t:zoom.hint}}</small><button type="button" data-z="out" aria-label="{{t:zoom.out}}" title="{{t:zoom.out}}" data-ta="aria-label:zoom.out;title:zoom.out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output>100%</output><button type="button" data-z="in" aria-label="{{t:zoom.in}}" title="{{t:zoom.in}}" data-ta="aria-label:zoom.in;title:zoom.in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" data-z="fit" aria-label="{{t:zoom.fit}}" title="{{t:zoom.fit}}" data-ta="aria-label:zoom.fit;title:zoom.fit"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button><a href="ceps/Figure-2-Green-Wall.pdf" target="_blank" rel="noopener"><span data-t="zoom.pdf">{{t:zoom.pdf}}</span><svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a></div>
       </div>
-      <div class="figPort" tabindex="0" role="region" aria-label="Green Wall figure, scrollable"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
+      <div class="figPort" tabindex="0" role="region" aria-label="{{t:wall.region}}" data-ta="aria-label:wall.region"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
     </section>
 
-    <section id="v-iceberg" class="view fig" aria-label="Governance Iceberg, Figure 3" hidden>
-      <p class="sr">Enter opens details. Arrow keys move between boxes.</p>
+    <section id="v-iceberg" class="view fig" aria-label="{{t:ice.label}}" data-ta="aria-label:ice.label" hidden>
+      <p class="sr" data-t="ice.keys">{{t:ice.keys}}</p>
       <div class="figBar">
-        <div class="segs" id="iceSectors" role="group" aria-label="Show one sector"></div>
-        <div class="zoomTools"><small>Click a box for details. Ctrl/⌘ + scroll zooms, drag pans.</small><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output>100%</output><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" data-z="fit" aria-label="Fit width" title="Fit width"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button><a href="ceps/Figure-3-Governance-Iceberg.pdf" target="_blank" rel="noopener">Original PDF<svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+        <div class="segs" id="iceSectors" role="group" aria-label="{{t:ice.oneSector}}" data-ta="aria-label:ice.oneSector"></div>
+        <div class="zoomTools"><small data-t="zoom.hint">{{t:zoom.hint}}</small><button type="button" data-z="out" aria-label="{{t:zoom.out}}" title="{{t:zoom.out}}" data-ta="aria-label:zoom.out;title:zoom.out"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><output>100%</output><button type="button" data-z="in" aria-label="{{t:zoom.in}}" title="{{t:zoom.in}}" data-ta="aria-label:zoom.in;title:zoom.in"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" data-z="fit" aria-label="{{t:zoom.fit}}" title="{{t:zoom.fit}}" data-ta="aria-label:zoom.fit;title:zoom.fit"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button><a href="ceps/Figure-3-Governance-Iceberg.pdf" target="_blank" rel="noopener"><span data-t="zoom.pdf">{{t:zoom.pdf}}</span><svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a></div>
       </div>
-      <div class="figPort" tabindex="0" role="region" aria-label="Governance Iceberg figure, scrollable"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
+      <div class="figPort" tabindex="0" role="region" aria-label="{{t:ice.region}}" data-ta="aria-label:ice.region"><div class="figPage"><div class="stickyRow" aria-hidden="true"></div></div></div>
     </section>
 
     <section id="v-sources" class="view page" aria-labelledby="srcTitle" hidden>
-      <h1 id="srcTitle">Sources &amp; method</h1>
-      <p class="lead">“Paper p.” references use the page numbers printed in the policy overview. Each link opens that page of the PDF.</p>
+      <h1 id="srcTitle" data-t="view.sources">{{t:view.sources}}</h1>
+      <p class="lead" data-t="src.lead">{{t:src.lead}}</p>
       <div class="subnav" id="srcNav"></div>
       <div id="srcBody"></div>
     </section>
   </main>
-  <aside id="panel" aria-label="Details" hidden>
-    <div class="pHead"><button type="button" id="pBack" aria-label="Back" title="Back" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="crumbs" id="pCrumbs"></div><button type="button" id="pClose" aria-label="Close details" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <aside id="panel" aria-label="{{t:panel.label}}" data-ta="aria-label:panel.label" hidden>
+    <div class="pHead"><button type="button" id="pBack" aria-label="{{t:panel.back}}" title="{{t:panel.back}}" data-ta="aria-label:panel.back;title:panel.back" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="crumbs" id="pCrumbs"></div><button type="button" id="pClose" aria-label="{{t:panel.close}}" title="{{t:close}}" data-ta="aria-label:panel.close;title:close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="pBody" id="pBody" tabindex="-1"></div>
   </aside>
 </div>
 <footer id="foot">
-  <span class="cite">Data: Zenner and Marcus (2026), CEPS dataset, Fifth Edition, as of 20 October 2026. Not produced or endorsed by CEPS.</span>
-  <span class="made">{{FP_SYMBOL}}<span>Made by {{MAKER_HTML}}</span></span>
-  <span>Guide updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time></span>
-  <a href="#sources">About, sources and terms</a>
+  <span class="cite" data-t="foot.data">{{t:foot.data}}</span>
+  <span class="made">{{FP_SYMBOL}}<span data-t="foot.made">{{t:foot.made}}</span></span>
+  <span data-t="foot.updated">{{t:foot.updated}}</span>
+  <a href="#sources" data-t="foot.about">{{t:foot.about}}</a>
 </footer>
 </div>
 <div id="live" class="sr" role="status"></div>
 <p id="notice" hidden></p>
 <div id="tip" role="tooltip" hidden></div>
-<dialog id="chartDetail" aria-labelledby="chartTitle"><header><h2 id="chartTitle"></h2><button type="button" class="iconBtn" id="chartClose" aria-label="Close" title="Close" autofocus><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="chartFull"></div></dialog>
+<dialog id="chartDetail" aria-labelledby="chartTitle"><header><h2 id="chartTitle"></h2><button type="button" class="iconBtn" id="chartClose" aria-label="{{t:close}}" title="{{t:close}}" data-ta="aria-label:close;title:close" autofocus><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></header><div id="chartFull"></div></dialog>
 <template id="fpLogo">{{FP_LOGO}}</template>

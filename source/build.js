@@ -50,8 +50,73 @@ const data = f => {
   say(new Set(bodySlugs).size === bodySlugs.length, 'two bodies share a link name');
   if (errs.length) throw new Error('the data no longer adds up (' + e.edition + '):\n  ' + errs.join('\n  '));
 })();
+/* ---------- languages: one file per language in i18n/; English is the reference, and a listed language must be complete ---------- */
+const LANGS = meta.languages || ['en'];
+if (LANGS[0] !== 'en') throw new Error('meta.json languages must start with "en"');
+const i18n = Object.fromEntries(LANGS.map(l => [l, JSON.parse(read('i18n/' + l + '.json'))]));
+const EN = i18n.en;
+// the guide's own text in the data files that each other language translates (app.js reads it with tx(key))
+function textKeys() {
+  const J = f => JSON.parse(read('data/' + f)), W = J('workbook.json'), I = J('iceberg.json'), P = J('policy.json'), out = {};
+  const put = (k, v) => { if (v != null && v !== '') out[k] = v; };
+  for (const [s, x] of Object.entries(W.sectors)) put('sector.' + s, x.text);
+  for (const x of I.sectors) put('iceSector.' + x.sector, x.label);
+  for (const x of I.tiles) { put('category.' + x.category, x.category); put('classification.' + x.classification, x.classification); }
+  for (const x of W.bodyTypes?.items || []) put('type.' + x.mark, x.name);
+  I.flags.forEach((f, j) => put('flag.' + j, f.note));
+  for (const [id, j] of Object.entries(I.joins)) put('join.' + id, j.note);
+  put('ice.countDifference', I.countDifference);
+  P.comparisons.forEach((c, j) => { put('comparison.' + j + '.title', c.title); put('comparison.' + j + '.text', c.text); });
+  P.sections.forEach((s, i) => { put('section.' + i + '.group', s.group); put('section.' + i + '.title', s.title); put('section.' + i + '.text', s.text); });
+  for (const [k, c] of Object.entries(P.charts)) { put('chart.' + k + '.alt', c.alt); put('chart.' + k + '.redrawn', c.redrawn); (c.notes || []).forEach((n, j) => put('chart.' + k + '.notes.' + j, n)); }
+  P.tables.forEach((x, k) => put('table.' + k + '.note', x.note));
+  P.tables.forEach((x, k) => put('table.' + k + '.title', x.title));
+  // short CEPS wording shown verbatim in English, with the guide's translation under it (Bo's decision B, 2026-12-18)
+  P.sections.forEach((s, i) => put('gloss.heading.' + i, s.heading));
+  for (const [k, c] of Object.entries(P.charts)) { put('gloss.chart.' + k + '.title', c.title); put('gloss.chart.' + k + '.caption', c.caption); }
+  const figDefs = [...read('figures/status-definitions.html').matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)];
+  for (const [, s, d] of figDefs) put('gloss.statusFig.' + s, d.trim());
+  for (const x of W.statusKey?.items || []) put('gloss.statusWb.' + x.status, x.text);
+  for (const x of W.bodyTypes?.items || []) put('gloss.type.' + x.mark, x.text);
+  for (const [kind, k] of Object.entries(W.recordKeys || {})) for (const x of k.items) put('gloss.key.' + kind + '.' + x.status, x.text);
+  delete out['category.undefined']; delete out['classification.undefined'];
+  return out;
+}
+(function checkLanguages() {
+  const errs = [], holes = v => [...String(v).matchAll(/\{(\w+)\}/g)].map(x => x[1]).sort().join(',');
+  // every key the code asks for exists in English
+  const code = read('app.js') + read('shell.html'), used = new Set([...code.matchAll(/\b(?:t|tn|tNodes|say)\('([A-Za-z0-9.]+)'/g), ...code.matchAll(/data-t="([A-Za-z0-9.]+)"|\{\{t:([A-Za-z0-9.]+)\}\}|:([a-z]+\.[A-Za-z0-9.]+)(?=[;"])/g)].map(x => x[1] || x[2] || x[3]));
+  for (const p of ['status.app', 'status.upd', 'status.proc', 'status.plan', 'view.overview', 'view.laws', 'view.wall', 'view.iceberg', 'view.sources']) used.add(p);   // keys built from a prefix in app.js
+  for (const k of used) if (!k.endsWith('.') && !(k in EN.ui)) errs.push('en: the code uses "' + k + '", which en.json lacks');
+  const texts = textKeys();
+  for (const l of LANGS) {
+    const f = i18n[l], cats = new Intl.PluralRules(f.locale).resolvedOptions().pluralCategories;
+    for (const p of ['lang', 'name', 'htmlLang', 'locale', 'pickLabel', 'ui']) if (!f[p]) errs.push(l + ': missing "' + p + '"');
+    if (f.lang !== l) errs.push(l + ': its "lang" is ' + f.lang);
+    for (const [k, v] of Object.entries(EN.ui)) {
+      const w = f.ui?.[k];
+      if (w == null || w === '') { errs.push(l + ': missing string "' + k + '"'); continue; }
+      if (typeof v === 'string') { if (typeof w !== 'string') errs.push(l + ': "' + k + '" must be text'); else if (holes(w) !== holes(v)) errs.push(l + ': "' + k + '" has {' + holes(w) + '}, English has {' + holes(v) + '}'); continue; }
+      if (typeof w !== 'object') { errs.push(l + ': "' + k + '" must have plural forms'); continue; }
+      for (const c of ['one', 'other']) if (cats.includes(c) && !w[c]) errs.push(l + ': "' + k + '" lacks its "' + c + '" form');
+      for (const [c, s] of Object.entries(w)) if (holes(s) !== holes(v.other)) errs.push(l + ': "' + k + '.' + c + '" has {' + holes(s) + '}, English has {' + holes(v.other) + '}');
+    }
+    for (const k of Object.keys(f.ui || {})) if (!(k in EN.ui)) errs.push(l + ': "' + k + '" is not an English key (stale?)');
+    if (l === 'en') continue;
+    for (const k of Object.keys(texts)) if (!f.text?.[k]) errs.push(l + ': missing text "' + k + '"');
+    for (const k of Object.keys(f.text || {})) if (!(k in texts)) errs.push(l + ': text "' + k + '" matches nothing in the data (stale?)');
+  }
+  if (errs.length) throw new Error('the language files are not complete:\n  ' + errs.slice(0, 40).join('\n  ') + (errs.length > 40 ? '\n  … and ' + (errs.length - 40) + ' more' : ''));
+})();
+if (process.argv[2] === '--text-keys') { fs.writeFileSync(process.argv[3], JSON.stringify(textKeys(), null, 1)); console.log('wrote', Object.keys(textKeys()).length, 'text keys'); process.exit(0); }
+const i18nJson = JSON.stringify({ langs: LANGS, ...Object.fromEntries(LANGS.map(l => [l, i18n[l]])) });
+if (/<\/script|<!--/i.test(i18nJson)) throw new Error('unsafe text in the language files');
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
 const [y, m, d] = meta.updated.split('-').map(Number);
-const pretty = d + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1] + ' ' + y;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], prettyOf = iso => { const [a, b, c] = iso.split('-').map(Number); return c + ' ' + MONTHS[b - 1] + ' ' + a; };
+const pretty = prettyOf(meta.updated);
+const CITATION = 'Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.';
 const people = [meta.person, meta.company];
 for (const o of [...people, { url: meta.repo }]) if (o.url && !/^https:\/\/[^\s"'<>]+$/.test(o.url)) throw new Error('maker and repository links must be plain https addresses: ' + o.url);
 const aLink = (o, rel) => o.url ? '<a class="quiet" href="' + o.url + '" target="_blank" rel="' + (rel || 'noopener') + '">' + o.name + '</a>' : o.name;
@@ -59,7 +124,21 @@ const mdLink = o => o.url ? '[' + o.name + '](' + o.url + ')' : o.name;
 // the maker's own marks, shown small and quiet: a one-colour symbol and the wordmark
 const fpSymbol = read('brand/futureproof-symbol.svg').trim().replace('<svg ', '<svg class="fpMark" aria-hidden="true" ').replace(/\n/g, '');
 const fpLogo = read('brand/futureproof-solutions.svg').trim();
-const fill = s => s.split('{{UPDATED_ISO}}').join(meta.updated).split('{{UPDATED}}').join(pretty).split('{{URL}}').join(meta.url).split('{{REPO}}').join(meta.repo || '').split('{{MAKER}}').join(meta.maker)
+// the shell's English: {{t:key}} from en.json, with its {slots} filled; other languages swap the text in at start-up (app.js)
+const SLOTS = {
+  maker: '<span data-slot="maker">' + aLink(people[0], 'author noopener') + ' (' + aLink(people[1]) + ')</span>',
+  date: '<time data-slot="date" datetime="' + meta.updated + '">' + pretty + '</time>',
+  dataDate: '<time data-slot="dataDate" datetime="' + meta.dataAsOf + '">' + prettyOf(meta.dataAsOf) + '</time>',
+  citation: '<span data-slot="citation">' + esc(CITATION) + '</span>' };
+const tShell = s => s.replace(/\{\{t:([A-Za-z0-9.]+)\}\}/g, (m, k) => {
+  const v = EN.ui[k];
+  if (typeof v !== 'string') throw new Error('shell.html: no English text for ' + k);
+  return esc(v).replace(/\{(\w+)\}/g, (x, n) => SLOTS[n] || x);
+});
+// the language picker: each language named in itself; its label names it in every language, so anyone can find it
+const langPick = LANGS.length < 2 ? '' : '<label class="langPick" hidden><span class="sr">' + esc(LANGS.map(l => i18n[l].pickLabel).join(' · ')) + '</span>' +
+  '<select id="lang" title="' + esc(LANGS.map(l => i18n[l].pickLabel).join(' · ')) + '">' + LANGS.map(l => '<option value="' + l + '" lang="' + i18n[l].htmlLang + '">' + esc(i18n[l].name) + '</option>').join('') + '</select></label>';
+const fill = s => s.split('{{DATA_ISO}}').join(meta.dataAsOf).split('{{LANG_PICK}}').join(langPick).split('{{UPDATED_ISO}}').join(meta.updated).split('{{UPDATED}}').join(pretty).split('{{URL}}').join(meta.url).split('{{REPO}}').join(meta.repo || '').split('{{MAKER}}').join(meta.maker)
   .split('{{MAKER_HTML}}').join(aLink(people[0], 'author noopener') + ' (' + aLink(people[1]) + ')').split('{{MAKER_JSON}}').join(JSON.stringify(people).replace(/\\/g, '\\\\').replace(/'/g, "\\'"))
   .split('{{FP_SYMBOL}}').join(fpSymbol).split('{{FP_LOGO}}').join(fpLogo);
 // the fonts go in as WOFF2, packed here from the TrueType files (woff2.js checks every table comes back unchanged)
@@ -80,7 +159,7 @@ const out = `<!doctype html>
 <meta name="description" content="${desc}">
 <meta name="author" content="${meta.maker}">
 <meta name="theme-color" content="#1c4238">
-<link rel="canonical" href="${meta.url}">
+<link rel="canonical" href="${meta.url}">${LANGS.length > 1 ? LANGS.map(l => '\n<link rel="alternate" hreflang="' + i18n[l].htmlLang + '" href="' + meta.url + '?lang=' + l + '">').join('') : ''}
 <link rel="icon" href="${icon}">
 <link rel="apple-touch-icon" href="assets/touch-icon.png">
 <meta property="og:type" content="website">
@@ -105,7 +184,7 @@ ${read('styles.css')}
 </head>
 <body>
 ${sprite}
-${fill(read('shell.html')).split('{{LOGO}}').join(inlineMark)}
+${tShell(fill(read('shell.html'))).split('{{LOGO}}').join(inlineMark)}
 <div id="statusDefs">
 ${read('figures/status-definitions.html')}
 </div>
@@ -119,6 +198,7 @@ ${read('figures/governance-iceberg.html')}
 <script type="application/json" id="d-workbook">${data('workbook.json')}</script>
 <script type="application/json" id="d-ice">${data('iceberg.json')}</script>
 <script type="application/json" id="d-policy">${data('policy.json')}</script>
+<script type="application/json" id="d-i18n">${i18nJson}</script>
 <script>
 ${fill(read('app.js'))}
 </script>

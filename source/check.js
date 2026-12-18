@@ -6,6 +6,8 @@ const fs = require('fs'), path = require('path'), os = require('os'), { spawn } 
 const root = path.join(__dirname, '..'), PAGE = pathToFileURL(path.join(root, 'index.html')).href;
 const data = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f), 'utf8'));
 const cells = data('cells.json'), workbook = data('workbook.json');
+const meta = JSON.parse(fs.readFileSync(path.join(__dirname, 'meta.json'), 'utf8')), LANGS = meta.languages || ['en'];
+const ui = l => JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', l + '.json'), 'utf8'));
 const failures = [], warnings = [];
 const fail = (where, msg) => failures.push(where + ': ' + msg);
 
@@ -53,6 +55,11 @@ async function run(wsUrl) {
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
     else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text);
+    // a dialog stops the page until someone answers it: close it and count it as an error, so a run can never hang on one
+    else if (m.method === 'Page.javascriptDialogOpening') {
+      errors.push('a ' + m.params.type + ' dialog opened: ' + m.params.message);
+      send('Page.handleJavaScriptDialog', { accept: false }, m.sessionId).catch(() => {});
+    }
   };
   const send = (method, params = {}, sid = sessionId) => new Promise((resolve, reject) => {
     const id = ++seq; pending.set(id, { resolve, reject });
@@ -73,12 +80,12 @@ async function run(wsUrl) {
     return false;
   }
   let loads = 0;
-  async function open(hash, width, height) {
+  async function open(hash, width, height, lang) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 });
     for (let attempt = 1; ; attempt++) {   // a busy machine can stall one load of the 6 MB page: try once more before failing
       await send('Page.navigate', { url: 'about:blank' });
-      await send('Page.navigate', { url: PAGE + '?check=' + (++loads) + hash });
-      if (await until('document.readyState === "complete" && /EU Digital Policy$/.test(document.title)', 30000)) break;
+      await send('Page.navigate', { url: PAGE + '?check=' + (++loads) + (lang ? '&lang=' + lang : '') + hash });
+      if (await until('document.readyState === "complete" && / · EU Digital Policy$/.test(document.title)', 30000)) break;
       if (attempt === 2) throw new Error('the page did not finish loading');
     }
     if (!await until('!document.querySelector(".view.loading")', 30000)) throw new Error('the Iceberg did not finish building');
@@ -228,6 +235,65 @@ async function run(wsUrl) {
       else console.log('check: ' + hash + ' prints on ' + pages + (pages === 1 ? ' page' : ' pages'));
     } catch (e) { fail('print ' + hash, e.message); }
   }
+  // the Share button copies the link on a desktop (it once called a function that did not exist)
+  try {
+    const before = errors.length;
+    await open('#laws~law/66', 1440, 900);
+    // a headless browser refuses the clipboard, so the page offers the link in a prompt to copy by hand: catch that prompt here
+    const r = await evaluate(`(async () => { let offered = null; window.prompt = (m, v) => { offered = v; return null; };
+      document.getElementById('share').click(); await new Promise(r => setTimeout(r, 300));
+      return { live: document.getElementById('live').textContent, offered, url: shareUrl() }; })()`);
+    if (errors.length > before) fail('share', 'console error: ' + errors.slice(before).join(' | '));
+    else if (r.live !== ui('en').ui['copy.linkDone'] && r.offered !== r.url) fail('share', 'the link was neither copied nor offered: ' + JSON.stringify(r));
+  } catch (e) { fail('share', e.message); }
+  // one language: no picker, and nothing names a language in the links
+  if (LANGS.length < 2) try {
+    await open('#overview', 1440, 900);
+    const r = await evaluate(`[document.documentElement.lang === 'en' || 'html lang ' + document.documentElement.lang, !document.getElementById('lang') || 'a language picker with one language', !shareUrl().includes('lang=') || 'share link ' + shareUrl()]`);
+    for (const x of r) if (x !== true) fail('languages', x);
+  } catch (e) { fail('languages', e.message); }
+  // every other language: the same pages at three widths, complete text, the right language tags, and links that keep the language
+  let langChecks = 0;
+  for (const l of LANGS.filter(x => x !== 'en')) {
+    const L = ui(l);
+    for (const [w, hgt] of [[375, 812], [1440, 900], [1920, 1080]]) for (const hash of OVERFLOW) {
+      const where = l + ' ' + hash + ' at ' + w;
+      langChecks++;
+      try {
+        const before = errors.length;
+        await open(hash, w, hgt, l);
+        const s = await evaluate(HELPERS);
+        if (s.docOverflow > 0) fail(where, 'the page scrolls sideways by ' + s.docOverflow + ' px');
+        if (s.viewOverflow > 1) fail(where, 'the view scrolls sideways by ' + s.viewOverflow + ' px');
+        const r = await evaluate(`(() => { const text = document.body.innerText, pick = document.getElementById('lang');
+          return [document.documentElement.lang === ${JSON.stringify(L.htmlLang)} || 'html lang ' + document.documentElement.lang,
+            !/\\{[a-zA-Z]+\\}/.test(text) || 'an unfilled {slot}: ' + (text.match(/.{0,30}\\{[a-zA-Z]+\\}.{0,10}/) || [''])[0],
+            !!pick && !pick.closest('[hidden]') && pick.value === ${JSON.stringify(l)} || 'the language picker is missing or wrong',
+            new URLSearchParams(location.search).get('lang') === ${JSON.stringify(l)} || 'the address lacks lang=' + ${JSON.stringify(l)},
+            shareUrl().includes('lang=' + ${JSON.stringify(l)}) || 'share link ' + shareUrl()]; })()`);
+        for (const x of r) if (x !== true) fail(where, x);
+        if (errors.length > before) fail(where, 'console error: ' + errors.slice(before).join(' | '));
+      } catch (e) { fail(where, e.message); }
+    }
+  }
+  // the choice is remembered, and an English link stays English
+  if (LANGS.length > 1) try {
+    const l = LANGS[1];
+    await open('#laws', 1440, 900, l);
+    await evaluate(`(() => { const p = document.getElementById('lang'); p.value = 'en'; p.dispatchEvent(new Event('change')); })()`);
+    await sleep(1500);
+    await until('document.readyState === "complete" && document.documentElement.lang === "en"', 30000);
+    const r1 = await evaluate(`[location.hash === '#laws' || 'the view was lost: ' + location.hash, localStorage.getItem('edp-lang') === 'en' || 'choice not saved', document.activeElement && document.activeElement.id === 'lang' || 'focus is not back on the picker']`);
+    for (const x of r1) if (x !== true) fail('language switch', x);
+    await evaluate(`localStorage.setItem('edp-lang', ${JSON.stringify(l)})`);
+    await send('Page.navigate', { url: PAGE + '#overview' }); await sleep(2500);
+    if (!await evaluate(`document.documentElement.lang === ${JSON.stringify(ui(l).htmlLang)}`)) fail('language switch', 'a link without lang= does not open in the saved language');
+    await send('Page.navigate', { url: PAGE + '?lang=en#overview' }); await sleep(2500);
+    if (!await evaluate(`document.documentElement.lang === 'en'`)) fail('language switch', 'an English link (lang=en) did not open in English');
+    await evaluate(`localStorage.removeItem('edp-lang')`);
+    langChecks += 2;
+  } catch (e) { fail('language switch', e.message); }
+
   for (const [hash, w, hgt, expr] of SMALL) {
     const where = hash + ' at ' + w + ' × ' + hgt;
     try {
@@ -238,7 +304,7 @@ async function run(wsUrl) {
     } catch (e) { fail(where, e.message); }
   }
   ws.close();
-  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + 4) + ' checks in ' + loads + ' page loads');
+  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + 6 + langChecks) + ' checks in ' + loads + ' page loads (languages: ' + LANGS.join(', ') + ')');
 }
 
 main().then(() => {
