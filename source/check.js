@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), { spawn } 
 const root = path.join(__dirname, '..'), PAGE = pathToFileURL(path.join(root, 'index.html')).href;
 const data = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f), 'utf8'));
 const cells = data('cells.json'), workbook = data('workbook.json');
-const meta = JSON.parse(fs.readFileSync(path.join(__dirname, 'meta.json'), 'utf8')), LANGS = meta.languages || ['en'];
+const meta = JSON.parse(fs.readFileSync(path.join(__dirname, 'meta.json'), 'utf8')), LANGS = process.env.EDP_LANGS ? process.env.EDP_LANGS.split(',') : meta.languages || ['en'];
 const ui = l => JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', l + '.json'), 'utf8'));
 const failures = [], warnings = [];
 const fail = (where, msg) => failures.push(where + ': ' + msg);
@@ -132,7 +132,7 @@ async function run(wsUrl) {
       /as of 20 October 2026/.test(s.panelText) || 'no status date in the record', /Guide’s note/.test(s.panelText) || 'no guide’s note in the record'],
       `(() => { const c = citeFor('law', 66);
         return [c.startsWith(CITATION + ' Workbook Table 1, cell G7: General Data Protection Regulation (GDPR), (EU) 2016/679; status ‘Updated law’ as of 20 October 2026.') || 'citation: ' + c,
-          c.includes(PUBLIC_URL + '#laws~law/general-data-protection-regulation-gdpr') || 'citation lacks the named link',
+          c.includes(PUBLIC_URL) && c.includes('#laws~law/general-data-protection-regulation-gdpr') || 'citation lacks the named link',
           [...document.querySelectorAll('#ps-conn .conn b')].some(b => b.textContent === 'ePrivacy Directive') || 'connected laws lack the ePrivacy Directive',
           [...document.querySelectorAll('#ps-gov .type')].some(t => t.textContent === '❹ EU Body') || 'governance records lack their type'] })()`],
     ['#wall~law/122', s => [s.panel === 'AI Act' || 'panel ' + s.panel, /Finding 3 names the 2024 AI Act/.test(s.panelText) || 'AI Act note missing'],
@@ -199,7 +199,7 @@ async function run(wsUrl) {
     ['#overview/findings', 1440, 900, `(async () => { scrollTo(0, 3000); ${frames};
       const r = document.getElementById('rail').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect();
       return [r.top >= b.bottom && r.top < b.bottom + 40 || 'the findings list is not held below the header: ' + r.top + ' vs ' + b.bottom,
-        !!document.querySelector('#rail a.on') || 'the findings list does not mark the finding in view']; })()`],
+        await (async () => { for (let k = 0; k < 30 && !document.querySelector('#rail a.on'); k++) await new Promise(r => setTimeout(r, 50)); return !!document.querySelector('#rail a.on'); })() || 'the findings list does not mark the finding in view']; })()`],
     ['#wall', 1440, 900, `(() => { const p = document.querySelector('#v-wall .figPort').getBoundingClientRect();
       return [p.bottom <= innerHeight + 1 && p.bottom > innerHeight - 30 || 'the Wall does not fill the screen: it ends at ' + p.bottom + ' of ' + innerHeight]; })()`]];
 
@@ -310,7 +310,7 @@ async function run(wsUrl) {
         const r = await evaluate(`(() => { const text = document.body.innerText, pick = document.getElementById('lang');
           return [document.documentElement.lang === ${JSON.stringify(L.htmlLang)} || 'html lang ' + document.documentElement.lang,
             !/\\{[a-zA-Z]+\\}/.test(text) || 'an unfilled {slot}: ' + (text.match(/.{0,30}\\{[a-zA-Z]+\\}.{0,10}/) || [''])[0],
-            !!pick && !pick.closest('[hidden]') && pick.value === ${JSON.stringify(l)} || 'the language picker is missing or wrong',
+            !!pick && !pick.closest('[hidden]') && pick.querySelector('[aria-pressed=true]')?.dataset.lang === ${JSON.stringify(l)} || 'the language switch is missing or wrong',
             new URLSearchParams(location.search).get('lang') === ${JSON.stringify(l)} || 'the address lacks lang=' + ${JSON.stringify(l)},
             shareUrl().includes('lang=' + ${JSON.stringify(l)}) || 'share link ' + shareUrl()]; })()`);
         for (const x of r) if (x !== true) fail(where, x);
@@ -322,10 +322,10 @@ async function run(wsUrl) {
   if (LANGS.length > 1) try {
     const l = LANGS[1];
     await open('#laws', 1440, 900, l);
-    await evaluate(`(() => { const p = document.getElementById('lang'); p.value = 'en'; p.dispatchEvent(new Event('change')); })()`);
+    await evaluate(`document.querySelector('#lang [data-lang=en]').click()`);
     await sleep(1500);
     await until('document.readyState === "complete" && document.documentElement.lang === "en"', 30000);
-    const r1 = await evaluate(`[location.hash === '#laws' || 'the view was lost: ' + location.hash, localStorage.getItem('edp-lang') === 'en' || 'choice not saved', document.activeElement && document.activeElement.id === 'lang' || 'focus is not back on the picker']`);
+    const r1 = await evaluate(`[location.hash === '#laws' || 'the view was lost: ' + location.hash, localStorage.getItem('edp-lang') === 'en' || 'choice not saved', document.activeElement?.closest?.('#lang') && document.activeElement.dataset.lang === 'en' || 'focus is not back on the switch']`);
     for (const x of r1) if (x !== true) fail('language switch', x);
     await evaluate(`localStorage.setItem('edp-lang', ${JSON.stringify(l)})`);
     await send('Page.navigate', { url: PAGE + '#overview' }); await sleep(2500);

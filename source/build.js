@@ -51,7 +51,8 @@ const data = f => {
   if (errs.length) throw new Error('the data no longer adds up (' + e.edition + '):\n  ' + errs.join('\n  '));
 })();
 /* ---------- languages: one file per language in i18n/; English is the reference, and a listed language must be complete ---------- */
-const LANGS = meta.languages || ['en'];
+// EDP_LANGS=en,fr builds languages that are not published yet, for testing; publish.js never sets it
+const LANGS = process.env.EDP_LANGS ? process.env.EDP_LANGS.split(',') : meta.languages || ['en'];
 if (LANGS[0] !== 'en') throw new Error('meta.json languages must start with "en"');
 const i18n = Object.fromEntries(LANGS.map(l => [l, JSON.parse(read('i18n/' + l + '.json'))]));
 const EN = i18n.en;
@@ -71,9 +72,15 @@ function textKeys() {
   for (const [k, c] of Object.entries(P.charts)) { put('chart.' + k + '.alt', c.alt); put('chart.' + k + '.redrawn', c.redrawn); (c.notes || []).forEach((n, j) => put('chart.' + k + '.notes.' + j, n)); }
   P.tables.forEach((x, k) => put('table.' + k + '.note', x.note));
   P.tables.forEach((x, k) => put('table.' + k + '.title', x.title));
+  // the labels of the overview tables and of the figures' data tables (their numbers stay as they are)
+  const tableKeys = (key, p) => { put(key + '.title', p.title); (p.columns || []).forEach((c, n) => put(key + '.h' + n, c)); p.rows.forEach((r, m) => r.forEach((c, n) => { if (/[A-Za-z]/.test(String(c))) put(key + '.' + m + '.' + n, String(c)); })); };
+  P.tables.forEach((x, k) => x.parts.forEach((p, j) => tableKeys('table.' + k + '.' + j, p)));
+  for (const [k, c] of Object.entries(P.charts)) (c.tables || []).forEach((tb, j) => tableKeys('chart.' + k + '.t' + j, tb));
+  // the guide's notes on single workbook records, by where each sits (app.js reads the same keys)
+  for (const [i, tile] of Object.entries(W.tiles)) for (const [kind, r] of Object.entries(tile)) (Array.isArray(r) ? r : [r]).forEach((x, j) => { if (x && typeof x === 'object') put('recCmp.' + i + '.' + kind + (Array.isArray(r) ? '.' + j : ''), x.comparison); });
   // short CEPS wording shown verbatim in English, with the guide's translation under it (Bo's decision B, 2026-12-18)
   P.sections.forEach((s, i) => put('gloss.heading.' + i, s.heading));
-  for (const [k, c] of Object.entries(P.charts)) { put('gloss.chart.' + k + '.title', c.title); put('gloss.chart.' + k + '.caption', c.caption); }
+  for (const [k, c] of Object.entries(P.charts)) { put('gloss.chart.' + k + '.title', c.title); put('gloss.chart.' + k + '.caption', c.caption); put('gloss.chart.' + k + '.footnote', c.footnote); }
   const figDefs = [...read('figures/status-definitions.html').matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)];
   for (const [, s, d] of figDefs) put('gloss.statusFig.' + s, d.trim());
   for (const x of W.statusKey?.items || []) put('gloss.statusWb.' + x.status, x.text);
@@ -95,11 +102,11 @@ function textKeys() {
     if (f.lang !== l) errs.push(l + ': its "lang" is ' + f.lang);
     for (const [k, v] of Object.entries(EN.ui)) {
       const w = f.ui?.[k];
-      if (w == null || w === '') { errs.push(l + ': missing string "' + k + '"'); continue; }
+      if (w == null || (w === '' && EN.ui?.[k] !== ' ')) { errs.push(l + ': missing string "' + k + '"'); continue; }   // an empty string is allowed only where English has a bare space (Chinese needs none)
       if (typeof v === 'string') { if (typeof w !== 'string') errs.push(l + ': "' + k + '" must be text'); else if (holes(w) !== holes(v)) errs.push(l + ': "' + k + '" has {' + holes(w) + '}, English has {' + holes(v) + '}'); continue; }
       if (typeof w !== 'object') { errs.push(l + ': "' + k + '" must have plural forms'); continue; }
       for (const c of ['one', 'other']) if (cats.includes(c) && !w[c]) errs.push(l + ': "' + k + '" lacks its "' + c + '" form');
-      for (const [c, s] of Object.entries(w)) if (holes(s) !== holes(v.other)) errs.push(l + ': "' + k + '.' + c + '" has {' + holes(s) + '}, English has {' + holes(v.other) + '}');
+      for (const [c, s] of Object.entries(w)) if (holes(s) !== holes(v.other) && !(c === 'one' && holes(s) === holes(v.other.replace(/\{n\}/g, '')))) errs.push(l + ': "' + k + '.' + c + '" has {' + holes(s) + '}, English has {' + holes(v.other) + '}');
     }
     for (const k of Object.keys(f.ui || {})) if (!(k in EN.ui)) errs.push(l + ': "' + k + '" is not an English key (stale?)');
     if (l === 'en') continue;
@@ -136,8 +143,9 @@ const tShell = s => s.replace(/\{\{t:([A-Za-z0-9.]+)\}\}/g, (m, k) => {
   return esc(v).replace(/\{(\w+)\}/g, (x, n) => SLOTS[n] || x);
 });
 // the language picker: each language named in itself; its label names it in every language, so anyone can find it
-const langPick = LANGS.length < 2 ? '' : '<label class="langPick" hidden><span class="sr">' + esc(LANGS.map(l => i18n[l].pickLabel).join(' · ')) + '</span>' +
-  '<select id="lang" title="' + esc(LANGS.map(l => i18n[l].pickLabel).join(' · ')) + '">' + LANGS.map(l => '<option value="' + l + '" lang="' + i18n[l].htmlLang + '">' + esc(i18n[l].name) + '</option>').join('') + '</select></label>';
+// the language switch: a small toggle, one button per language in its own script (EN · FR · 中文), its full name as title
+const langPick = LANGS.length < 2 ? '' : '<div class="langSwitch" id="lang" role="group" aria-label="' + esc(LANGS.map(l => i18n[l].pickLabel).join(' · ')) + '" hidden>' +
+  LANGS.map(l => '<button type="button" data-lang="' + l + '" lang="' + i18n[l].htmlLang + '" aria-pressed="false" title="' + esc(i18n[l].name) + '" aria-label="' + esc(i18n[l].name) + '">' + esc(i18n[l].short || l.toUpperCase()) + '</button>').join('') + '</div>';
 const fill = s => s.split('{{DATA_ISO}}').join(meta.dataAsOf).split('{{LANG_PICK}}').join(langPick).split('{{UPDATED_ISO}}').join(meta.updated).split('{{UPDATED}}').join(pretty).split('{{URL}}').join(meta.url).split('{{REPO}}').join(meta.repo || '').split('{{MAKER}}').join(meta.maker)
   .split('{{MAKER_HTML}}').join(aLink(people[0], 'author noopener') + ' (' + aLink(people[1]) + ')').split('{{MAKER_JSON}}').join(JSON.stringify(people).replace(/\\/g, '\\\\').replace(/'/g, "\\'"))
   .split('{{FP_SYMBOL}}').join(fpSymbol).split('{{FP_LOGO}}').join(fpLogo);

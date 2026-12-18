@@ -25,6 +25,8 @@
   --pad-x: clamp(1rem, 2.8vw, 2.75rem);
 }
 [hidden] { display: none !important }
+/* Chinese: Instrument Sans for Latin letters and figures, then the system's Chinese typeface (no font is shipped for it) */
+html:lang(zh-Hans) { --font: "Instrument Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC", sans-serif }
 html { -webkit-text-size-adjust: 100% }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs-3)/var(--lh-ui) var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
 button, input, select { font: inherit; color: inherit }
@@ -56,6 +58,14 @@ a:hover { color: var(--brand) }
 #searchBox { align-self: center; position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 34rem; margin-left: auto }
 #q { width: 100%; height: 2.5rem; padding: 0 .875rem 0 2.375rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface) }
 #q:hover { border-color: var(--line-3) }
+/* the language switch: a small segmented toggle beside the search, square like every control, the current language filled */
+.langSwitch { align-self: center; flex: none; display: inline-flex; border: 1px solid var(--line-2); background: var(--surface) }
+.langSwitch button { min-width: 2.5rem; height: 2rem; padding: 0 .625rem; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-2); font-weight: var(--bold); letter-spacing: .02em; line-height: 1; cursor: pointer; transition: background-color var(--ease), color var(--ease) }
+.langSwitch button + button { border-left: 1px solid var(--line-2) }
+.langSwitch button:hover { background: var(--tint-2); color: var(--ink) }
+.langSwitch button[aria-pressed=true] { background: var(--brand); color: #fff; cursor: default }
+.langSwitch button:focus-visible { position: relative; outline-offset: -3px; outline-color: #fff }
+.langSwitch button[aria-pressed=false]:focus-visible { outline-color: var(--focus) }
 #q::placeholder { color: var(--ink-3); opacity: 1 }
 .qIcon { position: absolute; top: 50%; left: .75rem; transform: translateY(-50%); color: var(--ink-3) }
 #q:focus-visible { outline-offset: 0 }
@@ -78,6 +88,7 @@ a:hover { color: var(--brand) }
 #foot .cite { flex: 1 1 26rem; min-width: 0 }
 #foot a { white-space: nowrap }
 #foot .made { display: inline-flex; align-items: center; gap: .4rem }
+#foot .tnote { flex-basis: 100% }
 /* the maker's links and marks stay quiet: text colour and a hairline underline, full strength on hover */
 a.quiet { color: inherit; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); transition: color var(--ease), text-decoration-color var(--ease) }
 a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor }
@@ -146,6 +157,12 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .gnote { margin: .75rem 0; padding: .625rem .875rem; border-left: 3px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--tint); color: var(--ink-2); text-wrap: pretty }
 .gnote .tag { margin-right: .125rem; color: var(--accent) }
 .gnotes { margin-top: 1rem } .gnotes .noteLine { margin-top: .375rem }
+/* other languages: the guide's translation under a short CEPS quotation, and an act's full official title in its record */
+.gloss { display: block; margin-top: .25rem; color: var(--ink-2); font-size: .9em; line-height: 1.45 }
+.gloss .tag { color: var(--accent) }
+.official { margin: .5rem 0 .75rem; padding: .5rem 0 .625rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: var(--fs-2); line-height: 1.5 }
+.official p { margin: .25rem 0; color: var(--ink-2) }
+.official.none { color: var(--ink-3) }
 .cquote { margin: .875rem 0 }
 .cquote blockquote { margin: 0; padding: .125rem 0 .125rem 1rem; border-left: 3px solid var(--line-2); color: var(--ink-2) }
 .cquote blockquote p { max-width: 72ch; margin: 0; text-wrap: pretty }
@@ -265,9 +282,13 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 #v-laws .figBar .filters { grid-column: 1 / -1 }
 #v-laws .figBar .csv { grid-area: 1 / 2 }
 #v-laws .tableWrap { overflow: visible; padding-inline: 0 }
+/* a long status label (« Acte en cours de mise à jour ») wraps inside its cell rather than widening the table on a phone */
+html:lang(fr) #lawsTable .badge { min-width: 9rem; white-space: normal; text-wrap: balance }
 #lawsTable { min-width: 46rem; margin-top: 0 }
 #lawsTable thead th { position: sticky; top: calc(var(--headH) + var(--barH, 3.5rem)); z-index: 2; padding: 0 }
 #lawsTable th.n { text-align: right }
+/* the sector names and number headings keep a readable width; Chinese may break between any two characters */
+#lawsTable :is(th, td):nth-child(2) { min-width: 7.5rem } #lawsTable th.n { min-width: 4.75em }
 #lawsTable thead button { width: 100%; padding: .625rem .75rem; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--bold); text-align: inherit; white-space: normal; cursor: pointer; transition: background-color var(--ease) }
 #lawsTable thead button::after { content: ""; display: inline-block; width: .875em; height: .875em; margin-left: .25em; background: currentColor; opacity: .45; vertical-align: -.12em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat }
 #lawsTable th[aria-sort] button::after { opacity: 1 }
@@ -445,6 +466,7 @@ dialog h2 { font-size: var(--fs-5) }
   #bar { gap: 0 .75rem; padding-top: .375rem }
   .brand, #views a { min-height: 2.75rem }
   #searchBox { margin: .375rem 0 .75rem }
+  .langSwitch { order: 1; margin-left: auto }   /* on phones: top right, beside the name */
   #views { order: 2; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent) }
   #searchBox { order: 3; flex-basis: 100%; max-width: none; margin-left: 0 }
   #qHint { display: none }

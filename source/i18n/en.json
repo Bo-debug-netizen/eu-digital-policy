@@ -1,6 +1,7 @@
 {
   "lang": "en",
   "name": "English",
+  "short": "EN",
   "htmlLang": "en",
   "locale": "en-GB",
   "pickLabel": "Language",
@@ -58,14 +59,12 @@
     "foot.updated": "Guide updated {date}",
     "foot.about": "About, sources and terms",
     "lang.now": "Language: English",
-
     "fail.title": "EU Digital Policy could not start",
     "fail.body": "The CEPS data is still available: the {overview}, the {workbook}, {fig2} and {fig3}. Reloading the page, or opening it in another browser, may help.",
     "fail.overview": "policy overview (PDF)",
     "fail.workbook": "Excel workbook",
     "fail.fig2": "Figure 2",
     "fail.fig3": "Figure 3",
-
     "site.eurlex": "EUR-Lex",
     "site.oeil": "Legislative Observatory",
     "site.ep": "European Parliament",
@@ -84,7 +83,6 @@
     "list.sep": ", ",
     "showAll": "Show all {n}",
     "showFewer": "Show fewer",
-
     "status.app": "Applicable law",
     "status.upd": "Updated law",
     "status.proc": "In process",
@@ -105,12 +103,17 @@
     "src.type": "Workbook Table 4, {type}:",
     "ref.table": "Workbook Table {n} · {ref}",
     "ref.table4": "Workbook Table 4",
-
     "filter.sector": "Sector",
     "filter.allSectors": "All {n} sectors",
     "filter.clear": "Clear filters",
-    "filter.shown": { "one": "{shown} of {n} entry", "other": "{shown} of {n} entries" },
-    "filter.entries": { "one": "{n} entry", "other": "{n} entries" },
+    "filter.shown": {
+      "one": "{shown} of {n} entry",
+      "other": "{shown} of {n} entries"
+    },
+    "filter.entries": {
+      "one": "{n} entry",
+      "other": "{n} entries"
+    },
     "wall.filterBy": "Filter by sector: {name}",
     "wall.headingTip": "Sector heading · click to filter the wall",
     "ice.sectorTip": "{laws} · {mandates} · click to show this sector",
@@ -121,12 +124,26 @@
     "ice.shownAs": "Shown on the Iceberg as {box}",
     "ice.notShown": "The Governance Iceberg does not show this entry as a separate box.",
     "ice.mentions": "Named bodies in other law groups",
-    "count.laws": { "one": "{n} law", "other": "{n} laws" },
-    "count.mandates": { "one": "{n} mandate", "other": "{n} mandates" },
-    "count.bodies": { "one": "{n} body", "other": "{n} bodies" },
-    "count.boxes": { "one": "{n} box", "other": "{n} boxes" },
-    "count.passages": { "one": "{n} passage", "other": "{n} passages" },
-
+    "count.laws": {
+      "one": "{n} law",
+      "other": "{n} laws"
+    },
+    "count.mandates": {
+      "one": "{n} mandate",
+      "other": "{n} mandates"
+    },
+    "count.bodies": {
+      "one": "{n} body",
+      "other": "{n} bodies"
+    },
+    "count.boxes": {
+      "one": "{n} box",
+      "other": "{n} boxes"
+    },
+    "count.passages": {
+      "one": "{n} passage",
+      "other": "{n} passages"
+    },
     "rec.linked": "Linked source:",
     "rec.comment": "Workbook comment",
     "note.oldOeil": "This workbook link uses an old address of the Parliament’s Legislative Observatory that no longer opens. The same procedure file:",
@@ -140,7 +157,10 @@
     "sec.eval": "Evaluation",
     "sec.gov": "Governance",
     "sec.sectorDef": "Sector definition",
-    "sec.matched": { "one": "Matched governance record", "other": "Matched governance records" },
+    "sec.matched": {
+      "one": "Matched governance record",
+      "other": "Matched governance records"
+    },
     "sec.law": "Law",
     "sec.undertaking": "Green Wall entry for the undertaking",
     "sec.twins": "Same body in other law groups",
@@ -149,7 +169,10 @@
     "conn.intro": "Laws whose governance shares a body with this one on the Governance Iceberg.",
     "conn.sharesOne": "Shares {a}",
     "conn.sharesTwo": "Shares {a} and {b}",
-    "conn.sharesMore": { "one": "Shares {a}, {b} and {n} more", "other": "Shares {a}, {b} and {n} more" },
+    "conn.sharesMore": {
+      "one": "Shares {a}, {b} and {n} more",
+      "other": "Shares {a}, {b} and {n} more"
+    },
     "gov.onIceberg": "On the Iceberg: {name}",
     "fact.noRecord": "No record in the workbook",
     "fact.govRecords": "Governance records",
@@ -174,7 +197,6 @@
     "panel.sections": "Sections",
     "panel.details": "Details: {name}",
     "notice.missing": "This link names a record that is not in this edition of the dataset. Search for it by name instead.",
-
     "copy.link": "Copy link",
     "copy.linkDone": "Link copied",
     "copy.cite": "Copy citation",
@@ -191,7 +213,6 @@
     "cite.p": "p. {p}",
     "cite.pp": "pp. {from}–{to}",
     "cite.viewed": "Viewed in EU Digital Policy, an independent guide: {url} (accessed {date}).",
-
     "col.law": "Law",
     "col.sector": "Sector",
     "col.status": "Status",
@@ -205,7 +226,6 @@
     "csv.sourceLine": "Source: {citation} Data as of {date}. The status labels are the dataset’s own.",
     "csv.exported": "Exported from EU Digital Policy, an independent guide: {url} ({date}). Cells that would start with =, +, - or @ begin with an apostrophe so that spreadsheets keep them as text.",
     "csv.title": "Download this table as CSV",
-
     "chart.artwork": "Figure {n} artwork",
     "chart.actual": "Actual size",
     "chart.fit": "Fit to width",
@@ -216,8 +236,14 @@
     "fig1.half": "— half the EU’s digital rulebook in place",
     "fig1.peak": "acts in 2024 — the greatest increase per year on record",
     "fig1.partYear": "{year}, to 20 October",
-    "fig1.cum": { "one": "{n} act, cumulative", "other": "{n} acts, cumulative" },
-    "fig1.inc": { "one": "+{n} enacted that year", "other": "+{n} enacted that year" },
+    "fig1.cum": {
+      "one": "{n} act, cumulative",
+      "other": "{n} acts, cumulative"
+    },
+    "fig1.inc": {
+      "one": "+{n} enacted that year",
+      "other": "+{n} enacted that year"
+    },
     "fig1.none": "None enacted that year",
     "fig1.note": "Figure 1 note:",
     "cmp.link": "Discrepancy note: {title}",
@@ -226,7 +252,6 @@
     "find.bodies": "Named bodies in the Iceberg",
     "find.notes": "Discrepancy notes",
     "find.authorsHeading": "Authors’ heading",
-
     "src.about": "About this guide",
     "about.1": "EU Digital Policy is an independent, unofficial companion to the CEPS dataset of EU digital legislation. It reproduces the dataset’s figures and workbook records and summarises its policy overview. It is not produced, reviewed or endorsed by CEPS or the authors.",
     "about.2": "The summaries, cross-references and discrepancy notes are this guide’s own and come without warranty. Check them against the original publication before citing them.",
@@ -271,10 +296,12 @@
     "terms.text": "Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use.",
     "terms.citeAs": "Cite as:",
     "terms.notice": "Full notice: {page} of the policy overview.",
-
     "res.laws": "Laws and initiatives",
     "res.bodies": "Governance bodies",
-    "res.groups": { "one": "Under {n} law group: {list}", "other": "Under {n} law groups: {list}" },
+    "res.groups": {
+      "one": "Under {n} law group: {list}",
+      "other": "Under {n} law groups: {list}"
+    },
     "res.findings": "Findings & context",
     "res.heading": "Authors’ heading: “{heading}”",
     "res.tables": "Data tables",
@@ -284,11 +311,36 @@
     "res.enterTitle": "Enter opens this result",
     "res.none": "No matches for “{q}”. Try part of a name, an act number such as 2016/679, or an acronym such as GDPR.",
     "res.noneShort": "No matches",
-    "res.shown": { "one": "{n} result shown", "other": "{n} results shown" },
-    "res.shownFor": { "one": "{n} result shown, for “{q}”", "other": "{n} results shown, for “{q}”" },
-
+    "res.shown": {
+      "one": "{n} result shown",
+      "other": "{n} results shown"
+    },
+    "res.shownFor": {
+      "one": "{n} result shown, for “{q}”",
+      "other": "{n} results shown, for “{q}”"
+    },
     "print.asof": "CEPS data as of {date}",
     "print.printed": "printed {date}",
-    "print.authoritative": "English is the authoritative version"
+    "print.authoritative": "English is the authoritative version",
+    "tag.gloss": "Guide’s translation",
+    "rec.official": "Official title",
+    "rec.officialSrc": "EUR-Lex",
+    "rec.noOfficial": "No official title yet: no act has been proposed.",
+    "csv.official": "Official title (EUR-Lex)",
+    "cite.sep": ": ",
+    "cite.quote": "‘{q}’",
+    "name.acr": "{name} ({acr})",
+    "punct.stop": ". ",
+    "punct.comma": ", ",
+    "punct.list": ", ",
+    "punct.space": " ",
+    "foot.translated": "English is the authoritative version.",
+    "law.also": {
+      "one": "{label} and {n} other act",
+      "other": "{label} and {n} other acts"
+    },
+    "quote": "“{q}”",
+    "wb.cells": "Table {n}, {cells}",
+    "paper.editionInline": "Edition statement"
   }
 }

@@ -2,7 +2,7 @@
 
 An independent, interactive guide to EU digital legislation and the bodies that govern it, built on the CEPS dataset of EU legal and policy instruments for the digital world (Zenner and Marcus, Fifth Edition, 2026).
 
-**[Open the guide](https://bo-debug-netizen.github.io/eu-digital-policy/)** · [Latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [How to cite](#citation)
+**[Open the guide](https://bo-debug-netizen.github.io/eu-digital-policy/)** · [Version française](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=fr) · [Latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [How to cite](#citation)
 
 [![EU Digital Policy: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/)
 
@@ -18,7 +18,15 @@ An independent, interactive guide to EU digital legislation and the bodies that 
 
 - The workbook text shown in the guide was compared cell by cell with the CEPS workbook for this release: 158 law, 150 impact-assessment, 133 evaluation and 637 governance records, with no differences. Status labels match both the workbook's colour coding and Figure 2.
 - Where the policy overview, workbook and figures disagree, the guide shows both readings in a note marked as its own. It never corrects the source.
-- Every build checks the edition's totals and every cross-reference between the data files, and every published version passes 64 automated checks in a headless browser. The page makes no outside requests and works offline.
+- Every build checks the edition's totals and every cross-reference between the data files, and every published version passes 101 automated checks in a headless browser, in each language. The page makes no outside requests and works offline.
+
+## Languages
+
+English is the authoritative version. The guide is also available in French, with the same data, notes and features; the EN | FR switch in the header changes language, and links carry the choice (`?lang=fr`).
+
+- Act titles are the official titles published on EUR-Lex, and bodies carry their official French names, each checked against an EU source (founding act, EUR-Lex or IATE). Where no official French name exists, the official English one is kept.
+- EUR-Lex links open the French text wherever EUR-Lex publishes one; documents that exist only in English keep their English link.
+- CEPS's own wording stays in English, as published. Short passages carry the guide's translation underneath, labelled as such.
 
 ## Citation
 
