@@ -113,9 +113,20 @@ async function run(wsUrl) {
       `[document.querySelectorAll('#v-iceberg button.tile').length === 753 || 'iceberg boxes ' + document.querySelectorAll('#v-iceberg button.tile').length]`],
     ['#sources', s => [s.view === 'v-sources' || 'view ' + s.view],
       `[document.querySelectorAll('#src-status .statusKey dt').length === 4 || 'status key', document.querySelectorAll('#src-names tbody tr').length === 17 || 'name differences ' + document.querySelectorAll('#src-names tbody tr').length]`],
-    ['#laws~law/99999', s => [s.panel === null || 'a missing record opened a panel']]
+    ['#laws~law/99999', s => [s.panel === null || 'a missing record opened a panel']],
+    ['#wall', s => [s.view === 'v-wall' || 'view ' + s.view], `(() => { const q = document.getElementById('q'); q.value = 'e-privacy'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      const m = [...document.querySelectorAll('#v-wall .tile.match')].map(b => b.getAttribute('aria-label').split(' · ')[0]);
+      return [(m.length === 1 && m[0] === 'ePrivacy Directive 2002/58/EC') || 'e-privacy marks ' + JSON.stringify(m)]; })()`]
   ];
-  const SEARCHES = [['gdpr', 'General Data Protection Regulation (GDPR)'], ['remarkably young', '1. New laws sit on older foundations']];
+  // [what a reader types, a result, and whether it must come first, be listed, or be absent]
+  const SEARCHES = [
+    ['gdpr', 'General Data Protection Regulation (GDPR)', 'first'], ['NIS2', 'NIS 2 / CER Framework', 'first'],
+    ['e-privacy', 'ePrivacy Directive', 'first'], ['EU 2016/679', 'General Data Protection Regulation (GDPR)', 'first'],
+    ['Regulation (EU) 2024/1689', 'AI Act', 'first'], ['mica', 'Crypto-Assets Regulation (MiCA)', 'first'],
+    ['mica', 'European Chemicals Agency (ECHA)', 'absent'], ['digital markets act', 'Digital Market Act (DMA)', 'first'],
+    ['cybersecurty', 'Cybersecurity Act', 'first'], ['remarkably young', '1. New laws sit on older foundations', 'first'],
+    ['SWD(2025) 836', 'ePrivacy Directive', 'listed'], ['edpb', 'European Data Protection Board (EDPB)', 'once'],
+    ['zzzz', 'No matches', 'none']];
   const OVERFLOW = ['#overview', '#overview/findings', '#laws', '#laws~law/66', '#wall~law/66', '#iceberg~body/G-body-18', '#sources'];
   const WIDTHS = [[375, 812], [1440, 900], [1920, 1080]];
 
@@ -131,10 +142,12 @@ async function run(wsUrl) {
   }
   try {
     await open('#overview', 1440, 900);
-    for (const [term, first] of SEARCHES) {
+    for (const [term, want, how] of SEARCHES) {
       const got = await evaluate(`(() => { const q = document.getElementById('q'); q.value = ${JSON.stringify(term)}; q.dispatchEvent(new Event('input', { bubbles: true }));
-        const a = document.querySelector('#results a'); return a ? a.firstChild.textContent : null; })()`);
-      if (got !== first) fail('search “' + term + '”', 'first result ' + JSON.stringify(got) + ', expected ' + JSON.stringify(first));
+        return [...document.querySelectorAll('#results a')].map(a => a.firstChild.textContent); })()`);
+      const n = got.filter(t => t === want).length;
+      const ok = how === 'first' ? got[0] === want : how === 'absent' ? n === 0 : how === 'once' ? n === 1 : how === 'none' ? got.length === 0 : n > 0;
+      if (!ok) fail('search “' + term + '”', JSON.stringify(want) + ' should be ' + how + '; results: ' + JSON.stringify(got.slice(0, 4)));
     }
   } catch (e) { fail('search', e.message); }
   for (const [w, hgt] of WIDTHS) for (const hash of OVERFLOW) {

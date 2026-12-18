@@ -258,9 +258,9 @@ function Figure(o) {
       const r = b.getBoundingClientRect(), p = port.getBoundingClientRect();
       if (r.top < p.top + 34 || r.bottom > p.bottom || r.left < p.left || r.right > p.right) center(o.items[i]);
     },
-    mark(term) {
+    mark(test) {   // test(i) says whether box i matches the search; null clears the marks
       if (!built) return;
-      const hits = term ? o.search.map(s => s.includes(term)) : null, any = !!hits && hits.includes(true);
+      const hits = test ? o.items.map((x, i) => test(i)) : null, any = !!hits && hits.includes(true);
       btns.forEach((b, i) => { b.classList.toggle('match', any && hits[i]); b.classList.toggle('miss', any && !hits[i]); });
     },
     relate(set) { if (built) btns.forEach((b, i) => b.classList.toggle('rel', set.has(i))); },
@@ -319,9 +319,8 @@ function syncFilterUrl() {
 }
 
 /* ---------- Green Wall ---------- */
-const wallSearch = cells.map((c, i) => norm(nameOf(c) + ' ' + (c.status ? rec(i).law.text : '')).replace(/- /g, '-'));
 const wall = Figure({
-  view: 'wall', tpl: 'wallTpl', cells: '#cells', W: PW, H: PH, items: cells, search: wallSearch,
+  view: 'wall', tpl: 'wallTpl', cells: '#cells', W: PW, H: PH, items: cells,
   sticky: headings.map(c => ({ x: c.x, w: c.w, label: nameOf(c) })), stickyY: headings[0].y + headings[0].h,
   live: () => true,
   aria: (c, i) => c.status ? [nameOf(c), c.status, sectorName(sectorOf(i))].join(' · ') : 'Filter by sector: ' + nameOf(c),
@@ -345,13 +344,8 @@ const wall = Figure({
 });
 
 /* ---------- Governance Iceberg ---------- */
-const iceSearch = iceItems.map(t => {
-  const j = join(t.id), extra = (j.refs || []).map(r => r + ' ' + (recordsByRef.get(r)?.text || ''));
-  if ((t.kind === 'law' || t.kind === 'group') && j.law != null) extra.push(nameOf(cells[j.law]), rec(j.law).law.text);
-  return norm([t.label, t.category || '', ...extra].join(' ')).replace(/- /g, '-');
-});
 const ice = Figure({
-  view: 'iceberg', tpl: 'iceTpl', cells: '#iceCells', W: IW, H: IH, items: iceItems, search: iceSearch,
+  view: 'iceberg', tpl: 'iceTpl', cells: '#iceCells', W: IW, H: IH, items: iceItems,
   sticky: iceData.sectors.map(s => ({ x: s.x, w: s.w, label: s.sector + ' · ' + s.label })), stickyY: iceData.sectors[0].y + iceData.sectors[0].h,
   live: () => true,
   aria: t => [t.label, t.countMark, t.kind === 'body' ? groupOfIce(t).label : '', 'Sector ' + t.sector].filter(Boolean).join(' · '),
@@ -537,7 +531,7 @@ function lawPanel(i) {
 function bodyPanel(id) {
   const t = iceById.get(id);
   if (!t) return null;
-  const g = groupOfIce(t), j = join(t.id), li = j.law, twins = iceData.tiles.filter(x => x.kind === 'body' && x.label === t.label && x !== t);
+  const g = groupOfIce(t), j = join(t.id), li = j.law, twins = iceData.tiles.filter(x => x.kind === 'body' && x.label.toLowerCase() === t.label.toLowerCase() && x !== t);
   const facts = [['Institutional type', t.category], ['Figure shading', t.classification], ['Badge on the figure', t.countMark], ['Law group', g?.label]].filter(x => x[1]);
   const secs = [];
   if (j.refs?.length) secs.push(sect('rec', 'Matched governance record' + (j.refs.length > 1 ? 's' : ''), 'Workbook Table 4',
@@ -898,42 +892,147 @@ function buildSources() {
     h('p', { class: 'plain' }, 'Full notice: ', paperLink(policy.notice.page), ' of the policy overview.'));
 }
 
-/* ---------- global search ---------- */
-let index = null;
-function buildIndex() {
-  index = [
-    ['Laws and initiatives', lawIds.map(i => ({ t: lawName(i), s: [lawRefs(i), cells[i].status].filter(Boolean).join(' · '), k: norm(lawName(i) + ' ' + rec(i).law.text + ' ' + (iceLawOf.get(i)?.label || '')), href: () => hrefFor({ panel: 'law/' + i }) }))],
-    ['Governance bodies', iceData.tiles.filter(t => t.kind === 'body').map(t => ({ t: t.label, s: 'Sector ' + t.sector + ' · ' + groupOfIce(t).label + (t.category ? ' · ' + t.category : ''), k: norm(t.label + ' ' + (t.category || '') + ' ' + (join(t.id).refs || []).map(r => recordsByRef.get(r)?.text || '').join(' ')), href: () => hrefFor({ panel: 'body/' + t.id }) }))],
-    ['Findings & context', policy.sections.map((r, i) => ({ t: headline(r), s: r.heading ? 'Authors’ heading: “' + r.heading + '”' : r.group, k: norm(r.title + ' ' + (r.heading || '') + ' ' + r.text), href: () => '#overview/findings/p' + i }))],
-    ['Data tables', policy.tables.map((t, i) => ({ t: t.title, s: t.note || '', k: norm(t.title + ' ' + t.parts.map(p => (p.title || '') + ' ' + p.rows.flat().join(' ')).join(' ') + ' ' + (t.note || '')), href: () => '#overview/figures/t' + i }))],
-    ['Discrepancy notes', policy.comparisons.map((n, i) => ({ t: n.title, s: n.text, k: norm(n.title + ' ' + n.text), href: () => '#sources/n' + i }))]
-  ];
-  for (const [, items] of index) for (const it of items) it.tk = norm(it.t);
+/* ---------- search: word by word, ignoring spaces, hyphens and brackets, with close matches as a fallback ---------- */
+// words a citation adds around an act number: they count when present but are not required
+const SOFT = new Set(['regulation', 'directive', 'decision', 'eu', 'ec', 'eec', 'euratom', 'no', 'the', 'of', 'and', 'on', 'for', 'in', 'to', 'a', 'an']);
+const wordsOf = v => norm(v).replace(/https?:\/\/\S+/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function prep(text) {   // letters and digits only, with the positions where words start
+  const words = wordsOf(text), starts = new Set(), ends = [];
+  let compact = '';
+  for (const w of words) { starts.add(compact.length); compact += w; ends.push(compact.length); }
+  return { compact, starts, ends, words };
 }
+// where the word holding position i ends: a match inside a word must not run on into the next one
+function wordEnd(doc, i) {
+  let lo = 0, hi = doc.ends.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (doc.ends[mid] > i) hi = mid; else lo = mid + 1; }
+  return doc.ends[lo];
+}
+function parseQuery(raw) {
+  const words = wordsOf(raw), need = words.filter(w => !SOFT.has(w));
+  return { words, whole: words.join(''), need: need.length ? need : words };
+}
+// 2: from the start of a word (it may run on across words, so "nis2" finds "NIS 2"),
+// 1: inside one word (terms of five characters or more only, so "privacy" finds "ePrivacy"), 0: absent
+function found(doc, t) {
+  let i = doc.compact.indexOf(t), inside = false;
+  while (i >= 0) {
+    if (doc.starts.has(i)) return 2;
+    if (!inside && t.length >= 5 && wordEnd(doc, i) >= i + t.length) inside = true;
+    i = doc.compact.indexOf(t, i + 1);
+  }
+  return inside ? 1 : 0;
+}
+function matches(doc, qq) {   // 0: no match; higher: closer
+  if (!qq.whole) return 0;
+  const w = found(doc, qq.whole);
+  if (w) return 2 + w;
+  if (qq.need.length === 1 && qq.need[0] === qq.whole) return 0;
+  let s = 0;
+  for (const t of qq.need) { const f = found(doc, t); if (!f) return 0; s += f; }
+  return s / qq.need.length;
+}
+function score(it, qq) {   // matches in the name rank first: exact name, then a whole word or acronym, then the start
+  const t = matches(it.title, qq);
+  if (!t) return matches(it.key, qq);
+  return 100 + t * 10 + (it.title.compact === qq.whole) * 50 + it.title.words.includes(qq.whole) * 20 + it.paren.has(qq.whole) * 10 + it.title.compact.startsWith(qq.whole) * 5;
+}
+function osa(a, b, max) {   // edit distance counting a swap of two letters as one edit; gives up past max
+  let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      cur[j] = v; if (v < low) low = v;
+    }
+    if (low > max) return max + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+let index = null, vocab = null;
+function closeWord(w) {   // the most frequent indexed word within one edit, or two for long words
+  if (w.length < 4 || /\d/.test(w) || vocab.has(w)) return null;
+  const max = w.length >= 8 ? 2 : 1;
+  let best = null, bd = max + 1, bn = 0;
+  for (const [v, n] of vocab) {
+    if (Math.abs(v.length - w.length) > max) continue;
+    const d = osa(w, v, max);
+    if (d <= max && (d < bd || (d === bd && n > bn))) { best = v; bd = d; bn = n; }
+  }
+  return best;
+}
+const searchItem = (t, s, key, href) => ({ t, s, href, title: prep(t), key: prep(t + ' ' + key), paren: new Set([...t.matchAll(/\(([^)]+)\)/g)].map(m => wordsOf(m[1]).join(''))) });
+const recText = r => r ? [r.text, ...(r.notes || [])].join(' ') : '';
+const groupLaw = x => { const g = groupOfIce(x), li = g && join(g.id).law; return li != null ? lawName(li) : ''; };
+function buildIndex() {
+  const bodies = new Map();   // one result per body, however many law groups it serves
+  for (const t of iceData.tiles) if (t.kind === 'body') { const k = t.label.toLowerCase(); bodies.has(k) ? bodies.get(k).push(t) : bodies.set(k, [t]); }
+  index = [
+    ['Laws and initiatives', lawIds.map(i => searchItem(lawName(i), [lawRefs(i), cells[i].status].filter(Boolean).join(' · '),
+      [recText(rec(i).law), nameOf(cells[i]), iceLawOf.get(i)?.label || '', recText(rec(i).assessment), recText(rec(i).evaluation)].join(' '), () => hrefFor({ panel: 'law/' + i })))],
+    ['Governance bodies', [...bodies.values()].map(ts => {
+      const t = ts[0], groups = ts.map(x => groupOfIce(x).label);
+      return searchItem(t.label, (ts.length > 1 ? 'Under ' + ts.length + ' law groups: ' + groups.join(', ') : 'Sector ' + t.sector + ' · ' + groups[0]) + (t.category ? ' · ' + t.category : ''),
+        ts.map(x => [x.category || '', groupOfIce(x).label, groupLaw(x), ...(join(x.id).refs || []).map(r => recordsByRef.get(r)?.text || '')].join(' ')).join(' '), () => hrefFor({ panel: 'body/' + t.id }));
+    })],
+    ['Findings & context', policy.sections.map((r, i) => searchItem(headline(r), r.heading ? 'Authors’ heading: “' + r.heading + '”' : r.group, (r.heading || '') + ' ' + r.text, () => '#overview/findings/p' + i))],
+    ['Data tables', policy.tables.map((t, i) => searchItem(t.title, t.note || '', t.parts.map(p => (p.title || '') + ' ' + p.rows.flat().join(' ')).join(' ') + ' ' + (t.note || ''), () => '#overview/figures/t' + i))],
+    ['Discrepancy notes', policy.comparisons.map((n, i) => searchItem(n.title, n.text, n.text, () => '#sources/n' + i))]
+  ];
+  vocab = new Map();
+  for (const [, items] of index) for (const it of items) for (const w of it.key.words) if (w.length >= 4) vocab.set(w, (vocab.get(w) || 0) + 1);
+}
+// the figures highlight what the search matches, with the same rules
+const wallDocs = cells.map((c, i) => prep(nameOf(c) + ' ' + (c.status ? rec(i).law.text : '')));
+const iceDocs = iceItems.map(t => {
+  const j = join(t.id), extra = (j.refs || []).map(r => r + ' ' + (recordsByRef.get(r)?.text || ''));
+  if ((t.kind === 'law' || t.kind === 'group') && j.law != null) extra.push(nameOf(cells[j.law]), rec(j.law).law.text);
+  return prep([t.label, t.category || '', ...extra].join(' '));
+});
+const figureTest = docs => { const qq = parseQuery(q.value); return qq.whole ? i => matches(docs[i], qq) > 0 : null; };
 const q = $('q'), results = $('results');
 const openGroups = new Set();
-function runSearch() {
-  if (!index) buildIndex();
-  const term = norm(q.value);
-  wall.mark(term.replace(/- /g, '-')); ice.mark(term.replace(/- /g, '-'));
-  if (!term) { closeSearch(); return; }
+function lookup(qq) {
   const out = [];
   for (const [label, items] of index) {
-    const hits = items.filter(it => it.k.includes(term)).sort((a, b) => (b.tk.startsWith(term) - a.tk.startsWith(term)) || (b.tk.includes(term) - a.tk.includes(term)));
-    if (!hits.length) continue;
+    const hits = items.map((it, k) => [it, score(it, qq), k]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
+    if (hits.length) out.push([label, hits]);
+  }
+  return out;
+}
+function runSearch() {
+  if (!index) buildIndex();
+  wall.mark(figureTest(wallDocs)); ice.mark(figureTest(iceDocs));
+  let qq = parseQuery(q.value), note = null;
+  if (!qq.whole) { closeSearch(); return; }
+  let groups = lookup(qq);
+  if (!groups.length) {   // nothing found: try the closest spelling of each word
+    const fixed = qq.words.map(w => closeWord(w) || w);
+    if (fixed.join(' ') !== qq.words.join(' ')) {
+      const alt = parseQuery(fixed.join(' ')), more = lookup(alt);
+      if (more.length) { groups = more; qq = alt; note = h('p', { class: 'hint' }, 'No exact matches. Showing results for “' + fixed.join(' ') + '”.'); }
+    }
+  }
+  const out = note ? [note] : [];
+  for (const [label, hits] of groups) {
     const all = openGroups.has(label);
     out.push(h('h4', {}, label, hits.length > 6
       ? h('button', { type: 'button', text: all ? 'Show fewer' : 'Show all ' + hits.length, onclick: e => { e.stopPropagation(); all ? openGroups.delete(label) : openGroups.add(label); runSearch(); q.focus(); } })
       : h('span', { text: String(hits.length) })));
     for (const it of all ? hits : hits.slice(0, 6)) out.push(h('a', { href: it.href(), onclick: e => { sameHash(e); pickResult(); } }, it.t, h('small', { text: it.s.length > 110 ? it.s.slice(0, 110) + '…' : it.s })));
   }
-  results.replaceChildren(...(out.length ? out : [h('p', { text: 'No matches.' })]));
+  const first = out.find(n => n.tagName === 'A');
+  if (first) first.append(h('kbd', { class: 'enter', 'aria-hidden': 'true', title: 'Enter opens this result', text: 'Enter' }));
+  results.replaceChildren(...(first ? out : [h('p', { text: 'No matches for “' + q.value.trim() + '”. Try part of a name, an act number such as 2016/679, or an acronym such as GDPR.' })]));
   results.hidden = false;
   q.setAttribute('aria-expanded', 'true');
-  $('live').textContent = out.length ? results.querySelectorAll('a').length + ' results shown' : 'No matches';
+  $('live').textContent = first ? results.querySelectorAll('a').length + ' results shown' + (note ? ', for “' + qq.words.join(' ') + '”' : '') : 'No matches';
 }
 function closeSearch() { results.hidden = true; q.setAttribute('aria-expanded', 'false'); }
-function pickResult() { q.value = ''; wall.mark(''); ice.mark(''); closeSearch(); }
+function pickResult() { q.value = ''; wall.mark(null); ice.mark(null); closeSearch(); }
 q.addEventListener('input', () => { openGroups.clear(); runSearch(); });
 q.addEventListener('focus', () => { if (q.value) runSearch(); });
 q.addEventListener('keydown', e => {
@@ -978,7 +1077,7 @@ function render() {
     else a.removeAttribute('aria-current');
   }
   try { renderPanel(); } catch (err) { console.error(err); $('panel').hidden = true; lastPanel = ''; }
-  const li = lawIdx(), term = norm(q.value).replace(/- /g, '-');
+  const li = lawIdx();
   if (R.view === 'laws' || R.view === 'wall') { if (R.sub && R.sub !== fSub()) { readF(R.sub); applyFilters(); } else syncFilterUrl(); }
   if (R.view === 'overview') showOverview(R.sub, changed);
   if (R.view === 'laws') {
@@ -989,13 +1088,13 @@ function render() {
     const first = !wall.built;
     wall.show();
     if (first) applyFilters();
-    wall.mark(term);
+    wall.mark(figureTest(wallDocs));
     const wsec = R.panel.match(/^sector\/([A-L])$/);
     wall.select(li >= 0 ? li : wsec ? cells.indexOf(headings[SECTORS.indexOf(wsec[1])]) : -1);
   }
   if (R.view === 'iceberg') {
     ice.show();
-    ice.mark(term);
+    ice.mark(figureTest(iceDocs));
     focusSector(SECTORS.includes(R.sub) ? R.sub : '');
     const body = R.panel.match(/^body\/(.+)/);
     const isec = R.panel.match(/^sector\/([A-L])$/);
