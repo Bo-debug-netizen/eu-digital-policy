@@ -348,14 +348,21 @@ function applyFilters() {
 }
 /* filters live in the URL so a filtered Laws or Green Wall view can be shared */
 const fSub = () => [F.sector, ...STATUSES.filter(s => F.status.has(s)).map(s => SC[s].slice(2))].filter(Boolean).join('+');
+// the Laws table keeps its sort order in the link too: by-<column>, with -desc when reversed (#laws/G+by-status-desc)
+const SORT_KEYS = ['law', 'sector', 'status', 'ia', 'eval', 'gov', 'bodies'];
+const viewSub = () => R.view === 'laws' && sortCol >= 0 ? [fSub(), 'by-' + SORT_KEYS[sortCol] + (sortDir < 0 ? '-desc' : '')].filter(Boolean).join('+') : fSub();
 function readF(sub) {
   const p = sub.split('+');
   F.sector = p.find(x => SECTORS.includes(x)) || '';
   F.status = new Set(STATUSES.filter(s => p.includes(SC[s].slice(2))));
+  if (R.view === 'laws') {
+    const m = p.map(x => x.match(/^by-([a-z]+?)(-desc)?$/)).find(Boolean), k = m ? SORT_KEYS.indexOf(m[1]) : -1;
+    sortCol = k; sortDir = k >= 0 && m[2] ? -1 : 1;
+  }
 }
 function syncFilterUrl() {
-  if ((R.view !== 'laws' && R.view !== 'wall') || R.sub === fSub()) return;
-  R.sub = fSub();
+  if ((R.view !== 'laws' && R.view !== 'wall') || R.sub === viewSub()) return;
+  R.sub = viewSub();
   lastKey = R.view + '/' + R.sub;
   history.replaceState(null, '', hrefFor({}));
 }
@@ -397,7 +404,7 @@ const ice = Figure({
   },
   tip(i) {
     const t = iceItems[i];
-    if (t.kind === 'sector') return [h('b', { text: 'Sector ' + t.sector + ' · ' + t.label }), h('small', { text: t.laws + ' laws · ' + t.mandates + ' mandates · click to focus' })];
+    if (t.kind === 'sector') return [h('b', { text: 'Sector ' + t.sector + ' · ' + t.label }), h('small', { text: t.laws + ' laws · ' + t.mandates + ' mandates · click to show this sector' })];
     if (t.kind === 'body') return [h('b', { text: mark(t) }), h('span', { text: t.category || '' }), h('small', { text: groupOfIce(t).label + ' · Sector ' + t.sector + (t.classification ? ' · ' + t.classification : '') })];
     const li = join(t.id).law;
     return [h('b', { text: li != null ? lawName(li) : t.label }), h('span', { text: li != null ? lawRefs(li) : '' }), h('small', { text: (t.kind === 'law' ? 'Law box' : 'Law group') + ' · Sector ' + t.sector })];
@@ -663,8 +670,8 @@ function sectorPanel(s) {
         sec ? h('div', {}, h('span', { class: 'k', text: 'Laws (Figure 3)' }), h('span', { class: 'v', text: String(sec.laws) })) : null,
         sec ? h('div', {}, h('span', { class: 'k', text: 'Mandates (Figure 3)' }), h('span', { class: 'v', text: String(sec.mandates) })) : null),
       h('div', { class: 'pActions' },
-        btn('Show in Laws table', () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn', 'table'),
-        R.view !== 'iceberg' ? btn('Focus on the Iceberg', () => go({ view: 'iceberg', sub: s }), 'btn', 'iceberg') : null),
+        btn('Show in the Laws table', () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn', 'table'),
+        R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: s }), 'btn', 'iceberg') : null),
       sd ? sect('def', 'Sector definition', 'Workbook Table 1 · ' + sd.ref, sd.notes.map(noteNode)) : null,
       sect('wall', 'Green Wall entries', String(laws.length), h('div', { class: 'stack' }, laws.map(i =>
         h('button', { type: 'button', class: 'pill ' + SC[cells[i].status], title: cells[i].status, onclick: () => go({ panel: 'law/' + i }) }, h('i', { class: 'dot' }), lawName(i))))),
@@ -716,7 +723,7 @@ const lawRows = new Map();
 function buildLaws() {
   const head = $('lawsTable').tHead.rows[0];
   lawCols.forEach(([label, , num], k) => head.append(h('th', { scope: 'col', class: num ? 'n' : null },
-    h('button', { type: 'button', text: label, onclick: () => { sortDir = sortCol === k ? -sortDir : 1; sortCol = k; refreshLaws(); } }))));
+    h('button', { type: 'button', text: label, onclick: () => { sortDir = sortCol === k ? -sortDir : 1; sortCol = k; refreshLaws(); syncFilterUrl(); } }))));
   for (const i of lawIds) {
     const r = rec(i), clip = t => h('td', { class: 'clip' }, h('div', { title: t, text: t || '—' }));
     lawRows.set(i, h('tr', { onclick: () => go({ panel: 'law/' + i }) },
@@ -852,7 +859,7 @@ function buildCharts() {
   let fig1W = 0;
   new ResizeObserver(() => requestAnimationFrame(() => { const w = Math.round(fig1Host.clientWidth); if (w !== fig1W) { fig1W = w; drawFig1(fig1Host); } })).observe(fig1Host);
   const head = (id, c, label) => h('header', {}, h('div', {}, h('small', { class: 'fig' }, 'Figure ' + id + ' · ', paperLink(c.pdfPage)), h('h3', { text: label }), h('p', { class: 'sub', text: c.title })),
-    btn('View original figure', () => openChart(id), 'btn'));
+    btn('Open the original figure', () => openChart(id), 'btn'));
   $('charts').append(
     h('article', { class: 'card chartCard', id: 'chart-1' }, head('1', c1, 'Growth of the digital rulebook'),
       fig1Host,
@@ -981,7 +988,7 @@ function buildSources() {
     h('p', {}, pageLinks(n.pages)),
     n.workbook ? h('p', { class: 'wbRef', text: 'Workbook: ' + n.workbook }) : null,
     n.laws ? h('div', { class: 'pills' }, n.laws.map(li => btn(lawName(li), () => go({ view: 'wall', sub: '', panel: 'law/' + li })))) :
-      n.fig ? h('a', { class: 'pill', href: n.fig === 2 ? '#wall' : '#iceberg', text: n.fig === 2 ? 'Open Green Wall' : 'Open Governance Iceberg' }) : null))));
+      n.fig ? h('a', { class: 'pill', href: n.fig === 2 ? '#wall' : '#iceberg', text: n.fig === 2 ? 'Open the Green Wall' : 'Open the Governance Iceberg' }) : null))));
   // the same rules the law records use, listed in one place
   const named = lawIds.filter(namesDiffer), commented = lawIds.filter(commentSaysUpdate), dead = lawIds.filter(i => oeilNow(rec(i).law.url));
   const lawLink = i => h('a', { href: '#wall~law/' + i, text: lawName(i) });
@@ -997,7 +1004,7 @@ function buildSources() {
     h('p', { class: 'plain' }, h('span', { class: 'tag', text: 'Guide’s notes' }), ' Figure 3 displays 131 green law or law-cluster boxes. Its sector totals count individual laws. EuroHPC and Chips & SNS Joint Undertakings appear in the Green Wall as law entries and in the Iceberg under Horizon governance.'),
     h('ul', { class: 'flags' }, iceData.flags.filter(f => f.tile || f.law != null).map(f => h('li', {}, f.note + ' ',
       f.ref ? h('small', { class: 'ref flush', text: 'Workbook Table 4 · ' + f.ref }) : null,
-      f.tile ? btn('View figure box', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('View entry', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
+      f.tile ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('Show on the Green Wall', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
   add('listed', 'General sources listed in the workbook', h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, ext(g.url, g.text), h('small', { class: 'ref', text: g.ref })))));
   add('terms', 'Dataset terms',
     h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use.'),
@@ -1215,7 +1222,7 @@ function render() {
   }
   try { renderPanel(); } catch (err) { console.error(err); $('panel').hidden = true; lastPanel = ''; }
   const li = lawIdx();
-  if (R.view === 'laws' || R.view === 'wall') { if (R.sub && R.sub !== fSub()) { readF(R.sub); applyFilters(); } else syncFilterUrl(); }
+  if (R.view === 'laws' || R.view === 'wall') { if (R.sub && R.sub !== viewSub()) { readF(R.sub); applyFilters(); } else syncFilterUrl(); }
   if (R.view === 'overview') showOverview(R.sub, changed);
   if (R.view === 'laws') {
     markLawRow();

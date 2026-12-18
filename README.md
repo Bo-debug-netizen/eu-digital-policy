@@ -50,11 +50,11 @@ EU Digital Policy is an independent, unofficial companion. It is not produced, r
 
 ## Licences
 
-Different terms apply to different parts of this repository.
+Different terms apply to different parts of this repository. [`NOTICE`](NOTICE) says which part [`LICENSE`](LICENSE) covers.
 
 | Part | Terms |
 |---|---|
-| The code: `source/app.js`, `styles.css`, `shell.html`, `build.js`, `check.js`, `publish.js`, `social-card.html`, `404.html`, and the same code inside `index.html` | [MIT](LICENSE), © 2026 Bo Yu (Futureproof Solutions) |
+| The code: `source/app.js`, `styles.css`, `shell.html`, `build.js`, `check.js`, `publish.js`, `woff2.js`, `social-card.html`, `404.html`, and the same code inside `index.html` | [MIT](LICENSE), © 2026 Bo Yu (Futureproof Solutions) |
 | This guide's own text: the summaries of the policy overview, the discrepancy notes and the cross-references between laws, bodies and passages | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "Bo Yu (Futureproof Solutions), EU Digital Policy" and link to the site |
 | The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | Copyright CEPS 2026. Free to use for any purpose, unchanged or modified, and to distribute, provided the source is properly attributed and nothing suggests that CEPS endorses the use. Full notice: page 2 of the [policy overview](ceps/Dataset_112026-Policy-overview.pdf) |
 | Instrument Sans | [SIL Open Font License 1.1](source/fonts/OFL.txt) |
@@ -71,7 +71,7 @@ The mark shows the rulebook above the waterline and the larger governance machin
 
 ![The 18 icons: close, back, search, share, link, check, download, external, plus, minus, fit, file, table, wall, iceberg, sort, up, down](assets/icons.png)
 
-Files are in [`assets/`](assets/): `logo-mark.svg`, `logo-mark-512.png`, `logo-lockup.png`, the icon sprite `icons.svg`, and `brand.html`, a sheet that shows them all. Their sources are in `source/brand/`.
+Files are in [`assets/`](assets/): `logo-mark.svg`, `logo-mark-512.png`, `logo-lockup.png`, `touch-icon.png` (180 px, for phone home screens, with the corners filled because phones round them), the icon sprite `icons.svg`, and `brand.html`, a sheet that shows them all. Their sources are in `source/brand/`.
 
 ## Use it offline
 
@@ -94,7 +94,7 @@ The build checks the data against the edition's own numbers in `source/meta.json
 | `source/shell.html`, `styles.css`, `app.js` | Page shell, styles and behaviour |
 | `source/data/` | The four data blocks: Green Wall cells, workbook records, Iceberg boxes, policy overview |
 | `source/figures/` | Figures 2 and 3 as inline SVG, and the source's status definitions |
-| `source/fonts/` | Instrument Sans and its licence |
+| `source/fonts/` | Instrument Sans and its licence; `source/woff2.js` packs the fonts as WOFF2 for the page |
 | `source/brand/` | The logo mark, the icon sprite, and the Futureproof Solutions symbol and wordmark |
 | `source/meta.json` | Name, public address, maker (with links), repository, update date, and the edition's numbers the build checks |
 | `source/check.js` | The browser check, with no dependencies |
@@ -104,6 +104,7 @@ The build checks the data against the edition's own numbers in `source/meta.json
 
 | Date | What changed |
 |---|---|
+| 18 December 2026 | Fonts packed as WOFF2 (the page is about 100 KB smaller); a home-screen icon; buttons say Show for a place in the guide and Open for a record, view or file; the Laws table's sort order is kept in its link; `NOTICE` says what `LICENSE` covers |
 | 18 December 2026 | The build checks the data adds up; shared links name the law or body; a message if the page cannot start or a link names a missing record; the Iceberg says it is loading |
 | 18 December 2026 | Copy citation with the record's place in the dataset; the tab names the open record; body types and connected laws in records; links say where they go; spreadsheet-safe CSV; printouts carry their link and data date |
 | 18 December 2026 | The Laws table fits laptop widths; small screens and high zoom scroll as one page; the header keeps one row; heading order and keyboard focus fixed |

@@ -101,13 +101,23 @@ async function run(wsUrl) {
   // each case opens a fresh page at a deep link and checks what a reader would see there
   const cases = [
     ['#overview', s => [s.title === 'Overview · EU Digital Policy' || 'title ' + s.title,
-      /as of 20 October 2026/.test(s.foot) || 'footer lacks the data date', /Not produced or endorsed by CEPS/.test(s.foot) || 'footer lacks the CEPS line']],
+      /as of 20 October 2026/.test(s.foot) || 'footer lacks the data date', /Not produced or endorsed by CEPS/.test(s.foot) || 'footer lacks the CEPS line'],
+      `(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => /Instrument Sans/.test(x.family));
+        await Promise.all(f.map(x => x.load().catch(() => null)));
+        return [f.length === 2 && f.every(x => x.status === 'loaded') || 'fonts: ' + f.map(x => x.weight + ' ' + x.status).join(', ')]; })()`],
     ['#overview/findings/p9', s => [s.view === 'v-overview' || 'view ' + s.view], `(() => { const f = document.getElementById('p-9');
       return [document.querySelectorAll('#findings .finding').length === 30 || 'findings: ' + document.querySelectorAll('#findings .finding').length,
         /remarkably young/.test(f.querySelector('.authorHead')?.textContent || '') || 'authors’ heading missing',
         document.activeElement === f.querySelector('h3') || 'focus is not on the finding'] })()`],
     ['#laws', s => [s.rows === 158 || 'rows ' + s.rows]],
     ['#laws/G+upd', s => [s.rows === count('Updated law', 'G') || 'rows ' + s.rows + ', expected ' + count('Updated law', 'G')]],
+    // the sort order travels in the link, and sorting writes it there
+    ['#laws/by-status-desc', s => [s.rows === 158 || 'rows ' + s.rows], `(() => {
+      const first = document.querySelector('#lawsTable tbody tr .badge')?.textContent, th = document.querySelectorAll('#lawsTable thead th')[2];
+      const out = [first === 'Planned initiative' || 'first row ' + first, th.getAttribute('aria-sort') === 'descending' || 'status column not marked as sorted'];
+      document.querySelector('#lawsTable thead th button').click();
+      out.push(location.hash === '#laws/by-law' || 'after sorting by Law the link is ' + location.hash);
+      return out; })()`],
     ['#laws~law/66', s => [s.panel === 'General Data Protection Regulation (GDPR)' || 'panel ' + s.panel,
       s.title === 'General Data Protection Regulation (GDPR) · Laws · EU Digital Policy' || 'tab title ' + s.title,
       /as of 20 October 2026/.test(s.panelText) || 'no status date in the record', /Guide’s note/.test(s.panelText) || 'no guide’s note in the record'],
