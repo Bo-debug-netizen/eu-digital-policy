@@ -26,18 +26,19 @@
         <div class="introMain">
           <p class="edition" data-t="ov.edition">{{t:ov.edition}}</p>
           <h1 id="ovTitle" data-t="ov.title">{{t:ov.title}}</h1>
-          <p class="byline"><span data-t="ov.source">{{t:ov.source}}</span><span data-t="ov.made">{{t:ov.made}}</span></p>
-        </div>
-        <div class="introSide">
           <p class="lead" data-t="ov.lead">{{t:ov.lead}}</p>
           <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener"><span data-t="ov.pdf">{{t:ov.pdf}}</span><svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
+        <!-- beside the title: the three key figures, ruled, a label above each number, with the source and maker lines under them like a figure's source line -->
+        <div class="introSide">
+          <div class="stats">
+            <a href="#wall"><strong>171</strong><span data-t="stat.laws">{{t:stat.laws}}</span><small data-t="stat.lawsNote">{{t:stat.lawsNote}}</small></a>
+            <a href="#overview/figures/c4"><strong>89</strong><span data-t="stat.revision">{{t:stat.revision}}</span><small data-t="stat.revisionNote">{{t:stat.revisionNote}}</small></a>
+            <a href="#iceberg"><strong>677</strong><span data-t="stat.mandates">{{t:stat.mandates}}</span><small data-t="stat.mandatesNote">{{t:stat.mandatesNote}}</small></a>
+          </div>
+          <p class="byline"><span data-t="ov.source">{{t:ov.source}}</span><span data-t="ov.made">{{t:ov.made}}</span></p>
+        </div>
       </header>
-      <div class="stats">
-        <a href="#wall"><strong>171</strong><span data-t="stat.laws">{{t:stat.laws}}</span><small data-t="stat.lawsNote">{{t:stat.lawsNote}}</small></a>
-        <a href="#overview/figures/c4"><strong>89</strong><span data-t="stat.revision">{{t:stat.revision}}</span><small data-t="stat.revisionNote">{{t:stat.revisionNote}}</small></a>
-        <a href="#iceberg"><strong>677</strong><span data-t="stat.mandates">{{t:stat.mandates}}</span><small data-t="stat.mandatesNote">{{t:stat.mandatesNote}}</small></a>
-      </div>
       <nav class="tabs" aria-label="{{t:ov.tabs}}" data-ta="aria-label:ov.tabs">
         <a href="#overview/figures" data-tab="figures" data-t="ov.figures">{{t:ov.figures}}</a>
         <a href="#overview/findings" data-tab="findings" data-t="ov.findings">{{t:ov.findings}}</a>
@@ -46,7 +47,7 @@
         <h2 class="sr" data-t="ov.figuresH">{{t:ov.figuresH}}</h2>
         <div id="charts"></div>
         <h2 id="tablesHeading" data-t="ov.tablesH">{{t:ov.tablesH}}</h2>
-        <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="{{t:ov.chooseTable}}" data-ta="aria-label:ov.chooseTable"></div><div id="tableBody"></div></div>
+        <div class="card"><div class="segsRow"><div class="segs" id="tableSegs" role="group" aria-label="{{t:ov.chooseTable}}" data-ta="aria-label:ov.chooseTable"></div><p class="tableLoc" id="tableLoc"></p></div><div id="tableBody"></div></div>
       </div>
       <div id="ovFindings" class="readGrid" hidden>
         <h2 class="sr" data-t="ov.findingsH">{{t:ov.findingsH}}</h2>

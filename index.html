@@ -39,15 +39,15 @@
   --bold: 700;
   --lh-ui: 1.4; --lh-head: 1.2; --lh-read: 1.6;
   /* colour: one green-tinted neutral family, one deep brand green, one accent */
-  --bg: #ecf1eb; --paper: #fdfefc; --surface: #fff; --tint: #f2f6f1; --tint-2: #e4ede5; --tint-3: #d5e3d7;
+  --bg: #f4f7f3; --paper: #fdfefc; --surface: #fff; --tint: #ecf2eb; --tint-2: #e2ebe3; --tint-3: #d5e3d7;
   --ink: #152a25; --ink-2: #40544b; --ink-3: #5a6b62;
   --line: #d8e0d9; --line-2: #b7c6bb; --line-3: #66806f;
   --brand: #1c4238; --brand-2: #2a5a4c; --accent: #1d6252; --focus: #2f7a9e;
   --hi: #ffe2a1; --hi-soft: #fff3cf; --warn: #8a3b12;
   --s-app: #1d6a5b; --s-mark: #f2c14e; --s-proc: #3d9f8c; --s-plan: #c5e3d9;
   --c1: #0b8068; --c2: #c9842a; --c3: #c5cdc8;
-  /* shape */
-  --r-xs: 3px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+  /* shape: square corners throughout; thin rules, not boxes, divide the page (Bo's "calm and ruled" choice, 18 Dec 2026) */
+  --r-xs: 0; --r-sm: 0; --r-md: 0; --r-lg: 0;
   --shadow-pop: 0 18px 44px -10px rgb(20 43 37 / 26%), 0 2px 6px rgb(20 43 37 / 8%);
   --ease: .15s ease;
   --page-pad: clamp(1.25rem, 2.4vw, 2.5rem);
@@ -70,20 +70,25 @@ a:hover { color: var(--brand) }
    --headH is its height (measured in app.js), so what sticks while the page scrolls sits just below it */
 :root { --headH: 0px }
 #wrap { max-width: min(2400px, 98vw); margin: 0 auto; padding: 0 clamp(12px, 1.4vw, 32px); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column }
-#bar { display: flex; align-items: center; gap: .5rem 1.25rem; flex-wrap: wrap; padding: .75rem 0 }
-.brand { display: inline-flex; align-items: center; gap: .625rem; color: var(--ink); font-size: var(--fs-4); font-weight: var(--bold); letter-spacing: -.01em; text-decoration: none; white-space: nowrap }
+/* the header: its ground and hairline run the full width of the window (a border image outside the box adds no scrolling),
+   and the current view is underlined on that hairline, not filled */
+#bar { display: flex; align-items: stretch; gap: .25rem clamp(1rem, 2.6vw, 2.75rem); flex-wrap: wrap; min-height: 4rem;
+  border-image: linear-gradient(to bottom, var(--bg) calc(100% - 1px), var(--line) 0) fill 0 // 0 100vmax }
+.brand { align-self: center; display: inline-flex; align-items: center; gap: .625rem; color: var(--ink); font-size: var(--fs-4); font-weight: var(--bold); letter-spacing: -.01em; text-decoration: none; white-space: nowrap }
 .brand:hover { color: var(--ink) }
 .brand .mark { flex: none; width: 1.75rem; height: 1.75rem }
-#views { display: flex; gap: .125rem; flex-wrap: wrap }
-#views a { padding: .5rem .75rem; border-radius: var(--r-sm); color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--ease), color var(--ease) }
-#views a:hover { background: var(--tint-2); color: var(--ink) }
-#views a[aria-current=page] { background: var(--tint-3); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
-#searchBox { position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 36rem; margin-left: auto }
-#q { width: 100%; height: 2.5rem; padding: 0 .875rem 0 2.375rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) }
+#views { display: flex; gap: clamp(.875rem, 1.9vw, 2rem); flex-wrap: wrap }
+#views a { display: flex; align-items: center; padding: 0 .125rem; color: var(--ink-2); text-decoration: none; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; transition: color var(--ease), box-shadow var(--ease) }
+#views a:hover { color: var(--ink); box-shadow: inset 0 -2px 0 var(--line-2) }
+#views a[aria-current=page] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
+#views a:focus-visible { outline-offset: -2px }
+#searchBox { align-self: center; position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 34rem; margin-left: auto }
+#q { width: 100%; height: 2.5rem; padding: 0 .875rem 0 2.375rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface) }
+#q:hover { border-color: var(--line-3) }
 #q::placeholder { color: var(--ink-3); opacity: 1 }
 .qIcon { position: absolute; top: 50%; left: .75rem; transform: translateY(-50%); color: var(--ink-3) }
 #q:focus-visible { outline-offset: 0 }
-#qHint { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .0625rem .375rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--tint); color: var(--ink-3); font: 400 var(--fs-1)/1.5 var(--font); pointer-events: none }
+#qHint { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .0625rem .375rem; border: 1px solid var(--line-2); border-radius: 0; background: var(--tint); color: var(--ink-3); font: 400 var(--fs-1)/1.5 var(--font); pointer-events: none }
 #q:focus ~ #qHint, #q:not(:placeholder-shown) ~ #qHint { display: none }
 #results { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: min(38rem, 92vw); max-height: min(70vh, 34rem); overflow: auto; padding: .375rem; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-md); box-shadow: var(--shadow-pop) }
 #results .rh { display: flex; justify-content: space-between; align-items: baseline; margin: .625rem .625rem .25rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: var(--bold) }
@@ -95,9 +100,10 @@ a:hover { color: var(--brand) }
 #results a:focus-visible { outline-offset: -2px }
 #results p { margin: .875rem .625rem; color: var(--ink-2) }
 #results p.hint { margin: .5rem .625rem .125rem; font-size: var(--fs-2) }
-#results kbd.enter { display: none; float: right; margin: .0625rem 0 0 .5rem; padding: 0 .375rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--tint); color: var(--ink-3); font: 400 var(--fs-1)/1.5 var(--font) }
+#results kbd.enter { display: none; float: right; margin: .0625rem 0 0 .5rem; padding: 0 .375rem; border: 1px solid var(--line-2); border-radius: 0; background: var(--tint); color: var(--ink-3); font: 400 var(--fs-1)/1.5 var(--font) }
 #q:focus ~ #results kbd.enter { display: inline-block }
-#foot { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1.5rem; padding: 0 .125rem .625rem; color: var(--ink-3); font-size: var(--fs-1) }
+#foot { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem 1.5rem; margin-top: 1.5rem; padding: .875rem .125rem 1rem; color: var(--ink-3); font-size: var(--fs-1);
+  border-image: linear-gradient(var(--line) 0 1px, transparent 0) fill 0 // 0 100vmax }
 #foot .cite { flex: 1 1 26rem; min-width: 0 }
 #foot a { white-space: nowrap }
 #foot .made { display: inline-flex; align-items: center; gap: .4rem }
@@ -110,11 +116,14 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .madeBy .fpLogo svg { display: block; width: auto; height: 1.125rem }
 
 /* ---------- stage ---------- */
-#stage { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding-bottom: .625rem; position: relative }
-/* clip, not hidden: the box keeps its rounded corners without becoming a scroll area, so headings inside can stick to the screen */
-#main { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; overflow: clip; container-type: inline-size }
+/* the panel brings its own gap, so with no record open the page reaches the same right edge as the header and footer */
+#stage { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-bottom: .625rem; position: relative }
+#panel { margin-left: .75rem }
+/* no box around the page: the views sit on the ground, aligned with the header, and thin rules divide them.
+   clip, not hidden: nothing spills out, yet the box is no scroll area, so headings inside can stick to the screen */
+#main { min-width: 0; overflow: hidden; overflow: clip; container-type: inline-size }
 :is(#main, h1, h2, h3)[tabindex="-1"]:focus { outline: none }
-.view.page { padding: var(--page-pad) var(--pad-x) 4rem }
+.view.page { padding: var(--page-pad) 0 3rem }
 /* the Wall and the Iceberg are zoomable figures: each fills the screen below the header and pans inside its own area */
 .view.fig { display: flex; flex-direction: column; height: max(18rem, calc(100dvh - var(--headH) - .625rem - 2px)); overflow: hidden }
 .view.page > h1 { font-size: var(--fs-7); line-height: 1.1; letter-spacing: -.03em }
@@ -123,7 +132,8 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .wide { grid-column: 1 / -1 }
 
 /* ---------- components ---------- */
-.card { padding: clamp(1rem, 1.8vw, 1.5rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md) }
+/* a block of related content: opened by a rule, not wrapped in a box */
+.card { padding: 1.25rem 0 0; border-top: 1px solid var(--line) }
 .btn, .chip, .pill, .segs button, .zoomTools :is(button, a) { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: .375rem .75rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font-size: var(--fs-2); line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease) }
 :is(.btn, .chip, .pill, .segs button, .zoomTools :is(button, a)):hover { background: var(--tint-2); border-color: var(--line-3); color: var(--ink) }
 :is(.btn, .chip, .pill, .segs button):active { transform: translateY(1px) }
@@ -133,7 +143,7 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .iconBtn, .pHead > button, .zoomTools button { display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; min-height: 2.25rem; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color var(--ease), border-color var(--ease) }
 .iconBtn:hover, .pHead > button:hover { border-color: var(--line-3); background: var(--tint-2) }
 .iconBtn .ic, .pHead > button .ic, .zoomTools button .ic { width: 1.125rem; height: 1.125rem }
-.btn { font-size: var(--fs-3) }
+.btn { font-size: var(--fs-3); background: transparent }
 .pills { display: flex; flex-wrap: wrap; gap: .375rem; margin: .5rem 0 }
 .pill { min-height: 2rem; padding: .25rem .625rem; border-color: var(--line); background: var(--tint); color: var(--accent) }
 .segs { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: 1rem }
@@ -181,30 +191,39 @@ table.data { width: 100%; margin: .5rem 0 1rem; border-collapse: collapse; font-
 table.data :is(th, td) { padding: .625rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
 table.data thead th { background: var(--tint); color: var(--ink-2); font-size: var(--fs-1); white-space: nowrap }
 table.data tbody th { font-weight: 400 }
-table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums lining-nums }
+table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap }   /* a count such as 184 + 1 + 3 stays on one line */
 .tableWrap { overflow-x: auto }
-.tableLoc { margin: 0 0 .25rem }
+/* the table buttons with the table's page in the paper at the right end of the same row; below them the table and its notes start level */
+.segsRow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-bottom: 1.25rem }
+.segsRow .segs { margin: 0 }
+.tableLoc { margin: 0 0 0 auto; white-space: nowrap }
+.tableMain > :first-child, .tableSide > :first-child { margin-top: 0 }
+.tableMain > .tableWrap:first-child > table { margin-top: 0 }
 #tableBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem clamp(2rem, 4vw, 4rem); align-items: start }
 .tableMain, .tableSide { min-width: 0 } .tableSide .noteLine { margin-top: 0 }
 .partTitle { margin: 1.25rem 0 .25rem; font-size: var(--fs-3); letter-spacing: 0 }
 .noteLine { max-width: 76ch; margin: .75rem 0 0; color: var(--ink-2); line-height: 1.55; text-wrap: pretty }
 
 /* ---------- overview ---------- */
-.intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem clamp(2rem, 4vw, 5rem); padding-bottom: 1.5rem }
-.introSide .lead { margin: 0 0 1rem }
-.intro .edition { margin: 0 0 .625rem; color: var(--ink-3); font-size: var(--fs-2) }
-.intro h1 { font-size: var(--fs-7); line-height: 1.06; letter-spacing: -.035em }
-.intro .byline { max-width: 88ch; margin: .75rem 0 0; color: var(--ink-2); text-wrap: pretty }
+/* the opening: title, source and lead on the left; the three key figures in a ruled row on the right (stacked below on narrow screens) */
+.intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 6rem); padding: 0 0 clamp(1.75rem, 3vw, 2.75rem) }   /* starts where every reading page starts */
+.intro .edition { margin: 0 0 .75rem; color: var(--ink-3); font-size: var(--fs-2) }
+.intro h1 { max-width: 16ch; font-size: var(--fs-8); line-height: 1.02; letter-spacing: -.04em }
+.intro .byline { max-width: 88ch; margin: .875rem 0 0; color: var(--ink-3); font-size: var(--fs-2); line-height: 1.55; text-wrap: pretty }
 .intro .byline > span { display: block }   /* the source line and the maker line each on a line; what is inside them flows as text */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--brand); border-radius: var(--r-lg); overflow: hidden }
-.stats a { display: grid; align-content: start; gap: .25rem; padding: 1.375rem clamp(1rem, 2vw, 2rem) 1.5rem; color: #fff; text-decoration: none; transition: background-color var(--ease) }
-.stats a + a { border-left: 1px solid rgb(255 255 255 / 16%) }
-.stats a:hover { background: var(--brand-2) }
-.stats a:focus-visible { outline-color: var(--hi); outline-offset: -4px }
-.stats strong { font-size: var(--fs-8); line-height: 1; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums }
-.stats span { margin-top: .5rem; font-size: var(--fs-4); font-weight: var(--bold) }
-.stats small { color: rgb(255 255 255 / 74%); font-size: var(--fs-2) }
-.tabs { display: flex; gap: clamp(1rem, 2.4vw, 2rem); margin: 1.5rem 0 1.25rem; border-bottom: 1px solid var(--line) }
+.introMain { display: flex; flex-direction: column; align-items: flex-start; min-width: 0 }
+.introSide { min-width: 0 }
+.intro .lead { margin: 1.25rem 0 1.25rem }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2) }
+.stats a { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--line-2); color: var(--ink); text-decoration: none }
+.stats a + a { padding-left: 1.25rem; border-left: 1px solid var(--line) }
+.stats span { order: -1; color: var(--ink-3); font-size: var(--fs-2); font-weight: var(--bold) }   /* the label above the number */
+.stats strong { font-size: var(--fs-8); line-height: 1; letter-spacing: -.045em; font-variant-numeric: lining-nums tabular-nums; transition: color var(--ease) }
+.stats a:first-child strong, .stats a:hover strong { color: var(--accent) }
+.stats small { color: var(--ink-3); font-size: var(--fs-2); line-height: 1.4; text-wrap: pretty }
+.stats a:hover small { color: var(--ink-2) }
+.stats a:focus-visible { outline-offset: -2px }
+.tabs { display: flex; gap: clamp(1rem, 2.4vw, 2rem); margin: 0 0 1.75rem; border-bottom: 1px solid var(--line) }
 .tabs a { margin-bottom: -1px; padding: .75rem 0; border-bottom: 2px solid transparent; color: var(--ink-2); font-size: var(--fs-4); text-decoration: none; transition: color var(--ease) }
 .tabs a:hover { color: var(--ink) }
 .tabs a[aria-current=true] { border-bottom-color: var(--accent); color: var(--ink) }
@@ -224,7 +243,7 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .fig1 .bar1.on, .fig1 .bar1.part.on { fill: var(--brand) }
 .fig1 .note { fill: var(--ink-2); font-size: 13px } .fig1 .big { fill: var(--ink); font-size: 14px; font-weight: var(--bold) }
 .fig1 .hit { fill: transparent; cursor: crosshair }
-.swatch { display: inline-block; width: .8em; height: .8em; margin-right: .5em; border-radius: 2px; background: repeating-linear-gradient(45deg, var(--c1) 0 2px, #cfe6df 2px 4.5px); vertical-align: -.05em }
+.swatch { display: inline-block; width: .8em; height: .8em; margin-right: .5em; border-radius: 0; background: repeating-linear-gradient(45deg, var(--c1) 0 2px, #cfe6df 2px 4.5px); vertical-align: -.05em }
 .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem 2rem }
 .barBlock h4 { min-height: 2.8em; margin: 0 0 .625rem; font-size: var(--fs-3); line-height: 1.4; letter-spacing: 0 }
 .bar { display: flex; gap: 2px; height: 1.5rem }
@@ -245,16 +264,16 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .rail a.on { border-left-color: var(--accent); background: var(--tint-2); color: var(--ink) }
 .rail a:focus-visible { outline-offset: -3px }
 #findings { container: findings / inline-size }
-.finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem clamp(1.5rem, 3vw, 3rem); align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: .75rem; content-visibility: auto; contain-intrinsic-size: auto 16rem }
+.finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem clamp(1.5rem, 3vw, 3rem); align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: .75rem }   /* drawn in full, so a link to a finding lands exactly below the header */
 .fHead, .fRel { min-width: 0 }
 .finding:first-child { padding-top: 0 }
 .finding .grp { display: block; margin-bottom: .375rem; color: var(--ink-3); font-size: var(--fs-1) }
 .finding h3 { font-size: var(--fs-5) }
 .finding p.txt { max-width: 68ch; margin: .625rem 0; font-size: var(--fs-4); line-height: var(--lh-read); text-wrap: pretty }
-.finding .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: .5rem 0 0 }
+.finding .meta { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin: .625rem 0 0 }   /* paper page, copy link, copy citation: one neat column */
 
 /* ---------- laws table ---------- */
-.figBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .875rem; padding: .625rem clamp(.75rem, 1.4vw, 1.25rem); border-bottom: 1px solid var(--line); background: var(--surface) }
+.figBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .875rem; padding: 1rem 0 .75rem; border-bottom: 1px solid var(--line); background: var(--bg) }   /* on the page edge, its first row one step below the header, in every tool view */
 .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .375rem }
 .filters label { display: inline-flex; align-items: center; gap: .375rem; margin-left: .25rem; color: var(--ink-2); font-size: var(--fs-2) }
 .filters select { height: 2.25rem; max-width: 15rem; padding: 0 1.75rem 0 .625rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2340544b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .5rem center / .75rem; font-size: var(--fs-2); appearance: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease) }
@@ -271,10 +290,10 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
    The table fits every width (columns drop out in narrow containers, below), so the view is no scroll area of its own:
    the filters and the column headings stay in sight below the page header while the whole page scrolls */
 #v-laws { padding-top: 0; padding-inline: 0 }
-#v-laws .figBar { position: sticky; top: var(--headH); left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: var(--pad-x); background: var(--paper) }
+#v-laws .figBar { position: sticky; top: var(--headH); left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: 0; background: var(--bg) }
 #v-laws .figBar .filters { grid-column: 1 / -1 }
 #v-laws .figBar .csv { grid-area: 1 / 2 }
-#v-laws .tableWrap { overflow: visible; padding-inline: var(--pad-x) }
+#v-laws .tableWrap { overflow: visible; padding-inline: 0 }
 #lawsTable { min-width: 46rem; margin-top: 0 }
 #lawsTable thead th { position: sticky; top: calc(var(--headH) + var(--barH, 3.5rem)); z-index: 2; padding: 0 }
 #lawsTable th.n { text-align: right }
@@ -333,7 +352,7 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 #srcBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem clamp(2rem, 4vw, 5rem); align-items: start; padding-top: 1.5rem; font-size: var(--fs-4); line-height: var(--lh-read) }
 .srcSec { grid-column: 1 / -1; min-width: 0; scroll-margin-top: calc(var(--subH, 3.5rem) + 1rem) }
 .view.page .srcSec > h2 { margin-top: 0 }
-.subnav { position: sticky; top: var(--headH); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
+.subnav { position: sticky; top: var(--headH); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--bg) }
 .fileList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .625rem; margin: 0; padding: 0; list-style: none }
 .fileList a { display: flex; align-items: center; gap: .625rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-3); line-height: var(--lh-ui); text-decoration: none; transition: background-color var(--ease), border-color var(--ease) }
 .fileList a:hover { border-color: var(--line-3); background: var(--tint) }
@@ -356,7 +375,7 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 .skNotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem 2.5rem; align-items: start; color: var(--ink-2); font-size: var(--fs-2); line-height: 1.55 }
 .skNotes p, .skNotes .gnote { margin: 0; text-wrap: pretty }
 .notesGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .75rem }
-.note { scroll-margin-top: calc(var(--subH, 3.5rem) + 1rem); content-visibility: auto; contain-intrinsic-size: auto 14rem }
+.note { scroll-margin-top: calc(var(--subH, 3.5rem) + 1rem) }
 .note h3 { font-size: var(--fs-5) }
 .note p { margin: .625rem 0; text-wrap: pretty }
 .note.flash, .finding.flash { animation: flash 1.6s ease-out }
@@ -382,9 +401,8 @@ ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
 .facts .k { display: block; margin-bottom: .2rem; color: var(--ink-3); font-size: var(--fs-1) }
 .facts .v { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .pActions { display: flex; flex-wrap: wrap; gap: .375rem; margin: .625rem 0 }
-.pActions .btn { min-height: 2rem; padding: .25rem .625rem; font-size: var(--fs-2) }
 .pNav { position: sticky; top: -1.125rem; z-index: 2; display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .25rem; padding: .5rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
-.pNav button { padding: .2rem .625rem; border: 0; border-radius: 999px; background: var(--tint-2); color: var(--ink-2); font-size: var(--fs-1); cursor: pointer; transition: background-color var(--ease), color var(--ease) }
+.pNav button { padding: .2rem .625rem; border: 0; border-radius: 0; background: var(--tint-2); color: var(--ink-2); font-size: var(--fs-1); cursor: pointer; transition: background-color var(--ease), color var(--ease) }
 .pNav button:hover { background: var(--tint-3); color: var(--ink) }
 .pSec { margin-top: 1.125rem; padding: 1.125rem 0 .25rem; border-top: 1px solid var(--line); scroll-margin-top: 3.25rem }
 .pNav + .pSec { margin-top: 0; border-top: 0 }
@@ -420,7 +438,7 @@ dialog h2 { font-size: var(--fs-5) }
 /* ---------- wide main column: use the width with columns, never with longer lines ---------- */
 @container (min-width: 70rem) { #lawsTable thead button { white-space: nowrap } }
 @container (min-width: 64rem) {
-  .intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end }
+  .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end }   /* the two columns end level: source lines beside the figures */
   #tableBody:has(.tableSide) { grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr) }
 }
 @container (min-width: 72rem) {
@@ -448,12 +466,14 @@ dialog h2 { font-size: var(--fs-5) }
 /* below 1100px the details panel is a sheet over the page, held in place while the page scrolls under it */
 @media (max-width: 1099px) {
   #stage { grid-template-columns: minmax(0, 1fr) }
-  #panel { position: fixed; z-index: 20; top: var(--headH); right: calc(1vw + clamp(12px, 1.4vw, 32px)); bottom: .625rem; height: auto; width: min(calc(100% - 2rem), 30rem); box-shadow: var(--shadow-pop); animation: slideIn .18s ease-out }
+  #panel { position: fixed; z-index: 20; margin-left: 0; top: var(--headH); right: calc(1vw + clamp(12px, 1.4vw, 32px)); bottom: .625rem; height: auto; width: min(calc(100% - 2rem), 30rem); box-shadow: var(--shadow-pop); animation: slideIn .18s ease-out }
 }
 @keyframes slideIn { from { transform: translateX(1.5rem); opacity: 0 } }
 @keyframes slideUp { from { transform: translateY(1.5rem); opacity: 0 } }
 @media (max-width: 760px) {
-  #bar { gap: .5rem .75rem; padding: .625rem 0 }
+  #bar { gap: 0 .75rem; padding-top: .375rem }
+  .brand, #views a { min-height: 2.75rem }
+  #searchBox { margin: .375rem 0 .75rem }
   #views { order: 2; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent) }
   #searchBox { order: 3; flex-basis: 100%; max-width: none; margin-left: 0 }
   #qHint { display: none }
@@ -461,12 +481,11 @@ dialog h2 { font-size: var(--fs-5) }
   .filters > *, #iceSectors > *, .subnav > *, #views a { flex: none; white-space: nowrap }
   .credits { grid-template-columns: minmax(0, 1fr); gap: .125rem }
   .credits dd { margin-bottom: .75rem }
-  .stats { grid-template-columns: 1fr } .stats a + a { border-left: 0; border-top: 1px solid rgb(255 255 255 / 16%) }
-  .stats a { grid-template-columns: 5rem 1fr; align-items: center; column-gap: .75rem; padding: .75rem 1rem } .stats strong { grid-row: 1 / 3; font-size: 2.25rem } .stats span { margin-top: 0 }
+  .stats { grid-template-columns: minmax(0, 1fr) } .stats a, .stats a + a { padding: .875rem 0 1rem; border-left: 0 }
   .readGrid { grid-template-columns: minmax(0, 1fr) }
   .rail { position: static; max-height: 12rem; padding: .5rem; border: 1px solid var(--line); border-radius: var(--r-md) }
   .zoomTools { max-width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none } .zoomTools small { display: none }
-  .introSide .lead { font-size: var(--fs-3); line-height: 1.55 }
+  .intro .lead { font-size: var(--fs-3); line-height: 1.55 }
   .figBar .csv { margin-left: 0 }
   .facts { grid-template-columns: minmax(0, 1fr) }
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 62dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
@@ -499,7 +518,6 @@ dialog h2 { font-size: var(--fs-5) }
 /* laptop widths: the header keeps one row */
 @media (min-width: 761px) and (max-width: 1199px) {
   #bar { column-gap: .75rem }
-  #views a { padding-inline: .5rem }
   #qHint { display: none }
   #searchBox { flex-basis: 10rem }
 }
@@ -588,18 +606,19 @@ dialog h2 { font-size: var(--fs-5) }
         <div class="introMain">
           <p class="edition" data-t="ov.edition">Independent companion to the CEPS dataset, fifth edition, November 2026</p>
           <h1 id="ovTitle" data-t="ov.title">EU digital laws and governance</h1>
-          <p class="byline"><span data-t="ov.source">Source: <span data-slot="citation">Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.</span> Data as of <time data-slot="dataDate" datetime="2026-10-20">20 October 2026</time>.</span><span data-t="ov.made">Made by <span data-slot="maker"><a class="quiet" href="https://www.linkedin.com/in/bycsr/" target="_blank" rel="author noopener">Bo Yu</a> (<a class="quiet" href="https://www.futureproofsolutions.fr/" target="_blank" rel="noopener">Futureproof Solutions</a>)</span>. Guide updated <time data-slot="date" datetime="2026-12-18">18 December 2026</time>.</span></p>
-        </div>
-        <div class="introSide">
           <p class="lead" data-t="ov.lead">An interactive way to read the CEPS dataset of EU digital legislation: every law on the Green Wall, the bodies that govern it on the Governance Iceberg, and the impact-assessment and evaluation record for each. Start with a number below, search for a law or body, or open the Laws table.</p>
           <a class="btn" href="ceps/Dataset_112026-Policy-overview.pdf" target="_blank" rel="noopener"><span data-t="ov.pdf">Open the policy overview (PDF)</span><svg class="ic ext" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
+        <!-- beside the title: the three key figures, ruled, a label above each number, with the source and maker lines under them like a figure's source line -->
+        <div class="introSide">
+          <div class="stats">
+            <a href="#wall"><strong>171</strong><span data-t="stat.laws">Applicable laws</span><small data-t="stat.lawsNote">158 Green Wall entries; one can cover several acts</small></a>
+            <a href="#overview/figures/c4"><strong>89</strong><span data-t="stat.revision">Marked for revision</span><small data-t="stat.revisionNote">Of the 171 applicable laws · see Figure 4</small></a>
+            <a href="#iceberg"><strong>677</strong><span data-t="stat.mandates">Governance mandates</span><small data-t="stat.mandatesNote">Explore the Governance Iceberg</small></a>
+          </div>
+          <p class="byline"><span data-t="ov.source">Source: <span data-slot="citation">Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.</span> Data as of <time data-slot="dataDate" datetime="2026-10-20">20 October 2026</time>.</span><span data-t="ov.made">Made by <span data-slot="maker"><a class="quiet" href="https://www.linkedin.com/in/bycsr/" target="_blank" rel="author noopener">Bo Yu</a> (<a class="quiet" href="https://www.futureproofsolutions.fr/" target="_blank" rel="noopener">Futureproof Solutions</a>)</span>. Guide updated <time data-slot="date" datetime="2026-12-18">18 December 2026</time>.</span></p>
+        </div>
       </header>
-      <div class="stats">
-        <a href="#wall"><strong>171</strong><span data-t="stat.laws">Applicable laws</span><small data-t="stat.lawsNote">158 Green Wall entries; one can cover several acts</small></a>
-        <a href="#overview/figures/c4"><strong>89</strong><span data-t="stat.revision">Marked for revision</span><small data-t="stat.revisionNote">Of the 171 applicable laws · see Figure 4</small></a>
-        <a href="#iceberg"><strong>677</strong><span data-t="stat.mandates">Governance mandates</span><small data-t="stat.mandatesNote">Explore the Governance Iceberg</small></a>
-      </div>
       <nav class="tabs" aria-label="Overview sections" data-ta="aria-label:ov.tabs">
         <a href="#overview/figures" data-tab="figures" data-t="ov.figures">Figures &amp; tables</a>
         <a href="#overview/findings" data-tab="findings" data-t="ov.findings">Findings &amp; context</a>
@@ -608,7 +627,7 @@ dialog h2 { font-size: var(--fs-5) }
         <h2 class="sr" data-t="ov.figuresH">Figures from the policy overview</h2>
         <div id="charts"></div>
         <h2 id="tablesHeading" data-t="ov.tablesH">Tables from the policy overview</h2>
-        <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="Choose a table" data-ta="aria-label:ov.chooseTable"></div><div id="tableBody"></div></div>
+        <div class="card"><div class="segsRow"><div class="segs" id="tableSegs" role="group" aria-label="Choose a table" data-ta="aria-label:ov.chooseTable"></div><p class="tableLoc" id="tableLoc"></p></div><div id="tableBody"></div></div>
       </div>
       <div id="ovFindings" class="readGrid" hidden>
         <h2 class="sr" data-t="ov.findingsH">Findings and context</h2>
@@ -39329,7 +39348,7 @@ function s(tag, attrs, ...kids) {
 const icon = (name, cls) => s('svg', { class: 'ic' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, s('use', { href: '#i-' + name }));
 const btn = (label, onclick, cls = 'pill', ic) => h('button', { type: 'button', class: cls, onclick }, ic ? [icon(ic), h('span', { class: 'lab', text: label })] : label);
 function ext(url, label) {
-  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, label, icon('external', 'ext')) : h('span', { text: label });
+  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, label, '\u2060', icon('external', 'ext')) : h('span', { text: label });
 }
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
 // where a link goes, in words, for the services the workbook links to most; anything else shows its address
@@ -39345,7 +39364,7 @@ function paperLink(page, endPage) {
   let label = page > 2 ? t('paper.p', { p: page - 2 }) : page === 1 ? t('paper.cover') : t('paper.edition');
   if (endPage && endPage > page && page > 2) label = t('paper.pp', { from: page - 2, to: endPage - 2 });
   // it opens the CEPS paper in a new tab, so it carries the same mark as every other link that leaves the guide
-  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: t('paper.title'), target: '_blank', rel: 'noopener' }, label, icon('external', 'ext'));
+  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: t('paper.title'), target: '_blank', rel: 'noopener' }, label, '\u2060', icon('external', 'ext'));
 }
 
 /* ---------- data model ---------- */
@@ -40206,8 +40225,10 @@ function showTable(k) {
   tableIdx = k;
   const tb = policy.tables[k];
   [...$('tableSegs').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+  // the table's page in the paper sits at the right end of the button row, so the table and its notes start level
+  $('tableLoc').replaceChildren(paperLink(tb.page));
   $('tableBody').replaceChildren(
-    h('div', { class: 'tableMain' }, h('p', { class: 'tableLoc' }, paperLink(tb.page)),
+    h('div', { class: 'tableMain' },
       tb.parts.map(p => [p.title ? h('h3', { class: 'partTitle', text: p.title }) : null, tableNode(p)])),
     tb.note || tb.comparison ? h('aside', { class: 'tableSide' },
       tb.note ? guideNote(tx('table.' + k + '.note', tb.note)) : null,

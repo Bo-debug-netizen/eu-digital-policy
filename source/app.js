@@ -80,7 +80,7 @@ function s(tag, attrs, ...kids) {
 const icon = (name, cls) => s('svg', { class: 'ic' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, s('use', { href: '#i-' + name }));
 const btn = (label, onclick, cls = 'pill', ic) => h('button', { type: 'button', class: cls, onclick }, ic ? [icon(ic), h('span', { class: 'lab', text: label })] : label);
 function ext(url, label) {
-  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, label, icon('external', 'ext')) : h('span', { text: label });
+  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, label, '\u2060', icon('external', 'ext')) : h('span', { text: label });
 }
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
 // where a link goes, in words, for the services the workbook links to most; anything else shows its address
@@ -96,7 +96,7 @@ function paperLink(page, endPage) {
   let label = page > 2 ? t('paper.p', { p: page - 2 }) : page === 1 ? t('paper.cover') : t('paper.edition');
   if (endPage && endPage > page && page > 2) label = t('paper.pp', { from: page - 2, to: endPage - 2 });
   // it opens the CEPS paper in a new tab, so it carries the same mark as every other link that leaves the guide
-  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: t('paper.title'), target: '_blank', rel: 'noopener' }, label, icon('external', 'ext'));
+  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: t('paper.title'), target: '_blank', rel: 'noopener' }, label, '\u2060', icon('external', 'ext'));
 }
 
 /* ---------- data model ---------- */
@@ -957,8 +957,10 @@ function showTable(k) {
   tableIdx = k;
   const tb = policy.tables[k];
   [...$('tableSegs').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+  // the table's page in the paper sits at the right end of the button row, so the table and its notes start level
+  $('tableLoc').replaceChildren(paperLink(tb.page));
   $('tableBody').replaceChildren(
-    h('div', { class: 'tableMain' }, h('p', { class: 'tableLoc' }, paperLink(tb.page)),
+    h('div', { class: 'tableMain' },
       tb.parts.map(p => [p.title ? h('h3', { class: 'partTitle', text: p.title }) : null, tableNode(p)])),
     tb.note || tb.comparison ? h('aside', { class: 'tableSide' },
       tb.note ? guideNote(tx('table.' + k + '.note', tb.note)) : null,
