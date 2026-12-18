@@ -40179,7 +40179,7 @@ function buildSources() {
       h('dt', { text: 'Made by' }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), ' (', nameLink(MAKER[1]), ')', fpLogo()),
       h('dt', { text: 'Guide updated' }), h('dd', { text: '18 December 2026' }),
       h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
-      REPO ? [h('dt', { text: 'Source code' }), h('dd', {}, ext(REPO, 'GitHub repository'), ' · ', ext(REPO + '/issues', 'Report a problem'), ' · ', ext(REPO + '#changes', 'Changes'))] : null,
+      REPO ? [h('dt', { text: 'Source code' }), h('dd', {}, ext(REPO, 'GitHub repository'), ' · ', ext(REPO + '/issues', 'Report a problem'), ' · ', ext(REPO + '/commits/main', 'Changes'))] : null,
       h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset terms below.')));
   add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', {}, statusDefs(s))])),
     h('p', { class: 'plain' }, 'Every status is as of ' + DATA_DATE + '. Of the 89 laws marked for revision, Figure 4 counts 26 with no Commission proposal tabled yet. ', paperLink(11)),
