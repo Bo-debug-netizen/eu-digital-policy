@@ -276,6 +276,15 @@ async function run(wsUrl) {
     else if (r.live !== ui('en').ui['copy.linkDone'] && r.offered !== r.url) fail('copy link', 'the link was neither copied nor offered: ' + JSON.stringify(r));
     if (await evaluate(`!!document.getElementById('share')`)) fail('copy link', 'the header still has a Share button');
   } catch (e) { fail('copy link', e.message); }
+  // every link that leaves the guide carries the external-link mark, on every view (the maker's quiet credit links and logo excepted)
+  const EXT = ['#overview', '#overview/findings', '#laws~law/66', '#wall~law/91', '#iceberg~body/G-body-18', '#sources'];
+  for (const hash of EXT) {
+    try {
+      await open(hash, 1440, 900);
+      const bare = await evaluate(`[...document.querySelectorAll('a[target="_blank"]')].filter(a => a.getClientRects().length && !a.matches('.quiet, .fpLogo') && !a.querySelector('.ext')).map(a => a.textContent.trim().slice(0, 40))`);
+      if (bare.length) fail('external links ' + hash, bare.length + ' without the mark: ' + JSON.stringify(bare.slice(0, 4)));
+    } catch (e) { fail('external links ' + hash, e.message); }
+  }
   // one language: no picker, and nothing names a language in the links
   if (LANGS.length < 2) try {
     await open('#overview', 1440, 900);
@@ -334,7 +343,7 @@ async function run(wsUrl) {
     } catch (e) { fail(where, e.message); }
   }
   ws.close();
-  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + WHOLE.length + 6 + langChecks) + ' checks in ' + loads + ' page loads (languages: ' + LANGS.join(', ') + ')');
+  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + WHOLE.length + EXT.length + 6 + langChecks) + ' checks in ' + loads + ' page loads (languages: ' + LANGS.join(', ') + ')');
 }
 
 main().then(() => {

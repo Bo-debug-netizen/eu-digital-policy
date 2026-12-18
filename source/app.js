@@ -95,7 +95,8 @@ const UPDATED_DATE = fmtDate(isoDate('{{UPDATED_ISO}}'));
 function paperLink(page, endPage) {
   let label = page > 2 ? t('paper.p', { p: page - 2 }) : page === 1 ? t('paper.cover') : t('paper.edition');
   if (endPage && endPage > page && page > 2) label = t('paper.pp', { from: page - 2, to: endPage - 2 });
-  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: t('paper.title'), target: '_blank', rel: 'noopener', text: label });
+  // it opens the CEPS paper in a new tab, so it carries the same mark as every other link that leaves the guide
+  return h('a', { class: 'loc', href: PAPER + '#page=' + page, title: t('paper.title'), target: '_blank', rel: 'noopener' }, label, icon('external', 'ext'));
 }
 
 /* ---------- data model ---------- */
@@ -135,6 +136,16 @@ const CAUTION = t('caution', { date: DATA_DATE });
 // a quotation of CEPS wording, “…”, in English inside any language
 const quoted = text => enLang(h('span', { class: 'cq', text: '“' + text + '”' }));
 const isApplicable = status => status === 'Applicable law' || status === 'Updated law';
+// the Sources status key as a comparison: one ruled row per status, Figure 2's definition beside workbook Table 1's;
+// where the two say the same (or the workbook has none), one definition runs across both columns
+const noColon = s => s.replace(/\s*[:：]\s*$/, '');
+function statusKeyRow(status) {
+  const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
+  const def = (label, text) => h('div', { class: 'skDef' }, h('span', { class: 'skSrc', text: noColon(label) }), h('p', {}, quoted(text)));
+  return h('div', { class: 'skRow' + (!wb || same ? ' one' : '') }, h('dt', {}, badge(status)), h('dd', {},
+    same ? def(t('src.fig2table1'), fig) : !wb ? def(t('src.fig2'), fig)
+      : [def(t('src.fig2'), fig), def(wb.label !== status ? t('src.table1as', { label: wb.label }) : t('src.table1'), wb.text)]));
+}
 function statusDefs(status) {
   const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
   return [
@@ -1008,6 +1019,9 @@ function showOverview(sub, changed) {
 }
 
 /* ---------- Sources & method ---------- */
+// the section menu stays at the top while the page scrolls and wraps to two or three rows on narrower screens:
+// its height tells a section where to land when the menu jumps to it (styles.css, --subH)
+new ResizeObserver(([e]) => requestAnimationFrame(() => $('v-sources').style.setProperty('--subH', e.target.offsetHeight + 'px'))).observe($('srcNav'));
 function buildSources() {
   const body = $('srcBody'), add = (id, title, ...kids) => {
     const sec = h('section', { class: 'srcSec', id: 'src-' + id }, h('h2', { text: title }), kids);
@@ -1025,18 +1039,19 @@ function buildSources() {
       REPO ? [h('dt', { text: t('about.code') }), h('dd', {}, ext(REPO, t('about.repo')), ' · ', ext(REPO + '/issues', t('about.issue')), ' · ', ext(REPO + '/commits/main', t('about.changes')))] : null,
       h('dt', { text: t('about.licences') }), h('dd', {}, ...tNodes('about.licenceText', { cc: ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0') })),
       LANG !== 'en' ? [h('dt', { text: t('about.language') }), h('dd', { text: t('about.translation') })] : null));
-  add('status', t('src.status'), h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', {}, statusDefs(s))])),
-    h('p', { class: 'plain' }, t('status.asof', { date: DATA_DATE }) + ' ', paperLink(11)),
-    guideNote(CAUTION),
-    h('p', { class: 'plain' }, t('status.entries', { n: lawIds.length })));
+  add('status', t('src.status'), h('dl', { class: 'statusKey' }, STATUSES.map(statusKeyRow)),
+    h('div', { class: 'skNotes' },
+      h('p', {}, t('status.asof', { date: DATA_DATE }) + ' ', paperLink(11)),
+      h('p', {}, t('status.entries', { n: lawIds.length })),
+      guideNote(CAUTION)));
   if (workbook.bodyTypes) add('types', t('src.types'),
     h('p', { class: 'plain' }, t('types.intro')),
     h('dl', { class: 'typeKey' }, workbook.bodyTypes.items.map(x => h('div', {}, h('dt', { text: x.mark + ' ' + typeName(x) }), enLang(h('dd', { text: '“' + x.text + '”' }))))),
     h('p', { class: 'src', text: t('types.cells', { ref: workbook.bodyTypes.ref }) }));
   add('files', t('src.files'), h('ul', { class: 'fileList' },
-    h('li', {}, h('a', { href: PAPER, target: '_blank', rel: 'noopener' }, icon('file'), t('file.overview'))),
-    h('li', {}, h('a', { href: 'ceps/Figure-2-Green-Wall.pdf', target: '_blank', rel: 'noopener' }, icon('file'), t('fig.n', { n: 2 }) + ' · ' + t('view.wall'))),
-    h('li', {}, h('a', { href: 'ceps/Figure-3-Governance-Iceberg.pdf', target: '_blank', rel: 'noopener' }, icon('file'), t('fig.n', { n: 3 }) + ' · ' + t('view.iceberg'))),
+    h('li', {}, h('a', { href: PAPER, target: '_blank', rel: 'noopener' }, icon('file'), t('file.overview'), icon('external', 'ext'))),
+    h('li', {}, h('a', { href: 'ceps/Figure-2-Green-Wall.pdf', target: '_blank', rel: 'noopener' }, icon('file'), t('fig.n', { n: 2 }) + ' · ' + t('view.wall'), icon('external', 'ext'))),
+    h('li', {}, h('a', { href: 'ceps/Figure-3-Governance-Iceberg.pdf', target: '_blank', rel: 'noopener' }, icon('file'), t('fig.n', { n: 3 }) + ' · ' + t('view.iceberg'), icon('external', 'ext'))),
     h('li', {}, h('a', { href: 'ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx', download: '' }, icon('download'), t('file.workbook')))),
     LANG !== 'en' ? h('p', { class: 'plain small', text: t('file.english') }) : null);
   add('count', t('src.count'),
