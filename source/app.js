@@ -115,6 +115,7 @@ function go(o) {
   if (location.hash === next) render(); else location.hash = next;
 }
 const narrow = () => matchMedia('(max-width: 1099px)').matches;
+const pageScroll = () => matchMedia('(max-width: 760px), (max-height: 560px)').matches;   // the whole page scrolls (styles.css)
 const lawIdx = () => /^law\/\d+$/.test(R.panel) && cells[+R.panel.slice(4)]?.status ? +R.panel.slice(4) : -1;
 function nav(href) { if (location.hash === href) { lastKey = ''; render(); } else location.hash = href; }
 const sameHash = e => { const a = e.currentTarget; if (location.hash === a.getAttribute('href')) { e.preventDefault(); nav(location.hash); } };
@@ -434,8 +435,9 @@ function lawDiffs(i) {
   for (const j of notesForLaw(i)) out.push(guideNote(policy.comparisons[j].text, ' ', ...pageLinks(policy.comparisons[j].pages)));
   return out;
 }
+// the source reference sits beside the heading, not in it, so the heading reads as its title alone
 const sect = (id, title, ref, ...kids) => h('section', { class: 'pSec', id: 'ps-' + id, 'data-title': title },
-  h('h3', {}, title, ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
+  h('div', { class: 'secHead' }, h('h3', { text: title }), ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
 function passageSect(ids) {
   if (!ids.length) return null;
   return sect('passages', 'In the policy overview', ids.length + (ids.length === 1 ? ' passage' : ' passages'),
@@ -450,8 +452,9 @@ const nameLink = (m, rel) => m.url ? h('a', { class: 'quiet', href: m.url, targe
 function fpLogo() {
   const t = $('fpLogo');
   if (!t?.content.firstElementChild || !MAKER[1].url) return null;
-  const a = h('a', { class: 'fpLogo', href: MAKER[1].url, target: '_blank', rel: 'noopener', title: MAKER[1].name });
+  const a = h('a', { class: 'fpLogo', href: MAKER[1].url, target: '_blank', rel: 'noopener', title: MAKER[1].name, 'aria-label': MAKER[1].name });
   a.append(t.content.cloneNode(true));
+  a.querySelector('svg')?.setAttribute('aria-hidden', 'true');
   return a;
 }
 const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + (hash ?? location.hash);
@@ -461,11 +464,12 @@ function copyLink(b, url, idle) {
     lab.textContent = 'Link copied'; mark?.setAttribute('href', '#i-check'); $('live').textContent = 'Link copied';
     setTimeout(() => { lab.textContent = idle; if (was) mark.setAttribute('href', was); }, 1600);
   };
-  const legacy = () => {
-    const t = h('textarea', { value: url, className: 'sr' });
+  const legacy = () => {   // older browsers, or a refused clipboard: copy through a hidden field, then give focus back
+    const back = document.activeElement, t = h('textarea', { value: url, className: 'sr', 'aria-hidden': 'true' });
     document.body.append(t); t.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch {}
     t.remove();
+    (back?.isConnected ? back : b).focus({ preventScroll: true });
     if (ok) done(); else prompt('Copy this link', url);
   };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
@@ -783,7 +787,7 @@ function buildOverview() {
   showTable(0);
   let group = null;
   policy.sections.forEach((r, i) => {
-    if (r.group !== group) { group = r.group; $('rail').append(h('h4', { text: group })); }
+    if (r.group !== group) { group = r.group; $('rail').append(h('p', { class: 'railGrp', text: group })); }
     $('rail').append(h('a', { href: '#overview/findings/p' + i, 'data-p': i, text: headline(r), onclick: sameHash }));
     const bodyNames = new Map();
     for (const id of r.bodies) { const t = iceById.get(id); if (!bodyNames.has(t.label)) bodyNames.set(t.label, []); bodyNames.get(t.label).push(t); }
@@ -813,7 +817,7 @@ function buildOverview() {
         if (on && rail.scrollHeight > rail.clientHeight) rail.scrollTop = a.offsetTop - rail.clientHeight / 2;
       }
     }
-  }, { root: $('v-overview'), rootMargin: '-5% 0px -75% 0px' });
+  }, { rootMargin: '-5% 0px -75% 0px' });   // the viewport: on small screens the page itself scrolls, not the view
   for (const a of $('findings').children) spy.observe(a);
 }
 function flash(node) { node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); }
@@ -1019,7 +1023,7 @@ function runSearch() {
   const out = note ? [note] : [];
   for (const [label, hits] of groups) {
     const all = openGroups.has(label);
-    out.push(h('h4', {}, label, hits.length > 6
+    out.push(h('p', { class: 'rh' }, label, hits.length > 6
       ? h('button', { type: 'button', text: all ? 'Show fewer' : 'Show all ' + hits.length, onclick: e => { e.stopPropagation(); all ? openGroups.delete(label) : openGroups.add(label); runSearch(); q.focus(); } })
       : h('span', { text: String(hits.length) })));
     for (const it of all ? hits : hits.slice(0, 6)) out.push(h('a', { href: it.href(), onclick: e => { sameHash(e); pickResult(); } }, it.t, h('small', { text: it.s.length > 110 ? it.s.slice(0, 110) + '…' : it.s })));
@@ -1028,10 +1032,9 @@ function runSearch() {
   if (first) first.append(h('kbd', { class: 'enter', 'aria-hidden': 'true', title: 'Enter opens this result', text: 'Enter' }));
   results.replaceChildren(...(first ? out : [h('p', { text: 'No matches for “' + q.value.trim() + '”. Try part of a name, an act number such as 2016/679, or an acronym such as GDPR.' })]));
   results.hidden = false;
-  q.setAttribute('aria-expanded', 'true');
   $('live').textContent = first ? results.querySelectorAll('a').length + ' results shown' + (note ? ', for “' + qq.words.join(' ') + '”' : '') : 'No matches';
 }
-function closeSearch() { results.hidden = true; q.setAttribute('aria-expanded', 'false'); }
+function closeSearch() { results.hidden = true; }
 function pickResult() { q.value = ''; wall.mark(null); ice.mark(null); closeSearch(); }
 q.addEventListener('input', () => { openGroups.clear(); runSearch(); });
 q.addEventListener('focus', () => { if (q.value) runSearch(); });
@@ -1071,6 +1074,7 @@ function render() {
   const key = R.view + '/' + R.sub, changed = key !== lastKey, viewChanged = R.view !== lastKey.split('/')[0];
   lastKey = key;
   hideTip();
+  if (viewChanged && pageScroll()) scrollTo(0, 0);
   for (const v of VIEWS) $('v-' + v).hidden = v !== R.view;
   for (const a of $('views').children) {
     if (a.dataset.view === R.view) { a.setAttribute('aria-current', 'page'); if (viewChanged) a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }

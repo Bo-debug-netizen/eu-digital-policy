@@ -128,7 +128,13 @@ async function run(wsUrl) {
     ['SWD(2025) 836', 'ePrivacy Directive', 'listed'], ['edpb', 'European Data Protection Board (EDPB)', 'once'],
     ['zzzz', 'No matches', 'none']];
   const OVERFLOW = ['#overview', '#overview/findings', '#laws', '#laws~law/66', '#wall~law/66', '#iceberg~body/G-body-18', '#sources'];
-  const WIDTHS = [[375, 812], [1440, 900], [1920, 1080]];
+  const WIDTHS = [[375, 812], [1024, 768], [1440, 900], [1920, 1080]];
+  // small and short screens: the page scrolls as a whole, so content keeps the screen
+  const SMALL = [
+    ['#laws~law/66', 320, 256, `[getComputedStyle(document.querySelector('#v-laws')).height !== '0px' && document.scrollingElement.scrollHeight > 1000 || 'the page does not scroll as a whole',
+      getComputedStyle(document.getElementById('panel')).position === 'fixed' || 'the details panel is not a sheet']`],
+    ['#wall', 667, 375, `[document.querySelector('#v-wall .figPort').clientHeight >= 200 || 'figure area ' + document.querySelector('#v-wall .figPort').clientHeight + ' px high']`],
+    ['#laws', 1024, 768, `[document.getElementById('bar').offsetHeight < 80 || 'the header takes ' + document.getElementById('bar').offsetHeight + ' px']`]];
 
   for (const [hash, test, extra] of cases) {
     const where = hash + ' at 1440';
@@ -157,12 +163,21 @@ async function run(wsUrl) {
       await open(hash, w, hgt);
       const s = await evaluate(HELPERS);
       if (s.docOverflow > 0) fail(where, 'the page scrolls sideways by ' + s.docOverflow + ' px');
-      if (s.viewOverflow > 1) warnings.push(where + ': the view scrolls sideways by ' + s.viewOverflow + ' px');
+      if (s.viewOverflow > 1) fail(where, 'the view scrolls sideways by ' + s.viewOverflow + ' px');
       if (errors.length > before) fail(where, 'console error: ' + errors.slice(before).join(' | '));
     } catch (e) { fail(where, e.message); }
   }
+  for (const [hash, w, hgt, expr] of SMALL) {
+    const where = hash + ' at ' + w + ' × ' + hgt;
+    try {
+      await open(hash, w, hgt);
+      const s = await evaluate(HELPERS);
+      if (s.docOverflow > 0) fail(where, 'the page scrolls sideways by ' + s.docOverflow + ' px');
+      for (const r of await evaluate(expr)) if (r !== true) fail(where, r);
+    } catch (e) { fail(where, e.message); }
+  }
   ws.close();
-  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length) + ' checks in ' + loads + ' page loads');
+  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length) + ' checks in ' + loads + ' page loads');
 }
 
 main().then(() => {

@@ -50,6 +50,7 @@
   --shadow-pop: 0 18px 44px -10px rgb(20 43 37 / 26%), 0 2px 6px rgb(20 43 37 / 8%);
   --ease: .15s ease;
   --page-pad: clamp(1.25rem, 2.4vw, 2.5rem);
+  --pad-x: clamp(1rem, 2.8vw, 2.75rem);
 }
 [hidden] { display: none !important }
 html { -webkit-text-size-adjust: 100% }
@@ -81,9 +82,9 @@ a:hover { color: var(--brand) }
 #qHint { position: absolute; top: 50%; right: .5rem; transform: translateY(-50%); padding: .0625rem .375rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--tint); color: var(--ink-3); font: 400 var(--fs-1)/1.5 var(--font); pointer-events: none }
 #q:focus ~ #qHint, #q:not(:placeholder-shown) ~ #qHint { display: none }
 #results { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: min(38rem, 92vw); max-height: min(70vh, 34rem); overflow: auto; padding: .375rem; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-md); box-shadow: var(--shadow-pop) }
-#results h4 { display: flex; justify-content: space-between; align-items: baseline; margin: .625rem .625rem .25rem; color: var(--ink-3); font-size: var(--fs-1); letter-spacing: 0 }
-#results h4 span { font-weight: 400; font-variant-numeric: tabular-nums }
-#results h4 button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 400; text-decoration: underline; cursor: pointer }
+#results .rh { display: flex; justify-content: space-between; align-items: baseline; margin: .625rem .625rem .25rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: var(--bold) }
+#results .rh span { font-weight: 400; font-variant-numeric: tabular-nums }
+#results .rh button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 400; text-decoration: underline; cursor: pointer }
 #results a { display: block; padding: .5rem .625rem; border-radius: var(--r-sm); color: var(--ink); line-height: 1.35; text-decoration: none }
 #results a small { display: block; margin-top: .125rem; color: var(--ink-3); font-size: var(--fs-1) }
 #results a:hover, #results a:focus-visible { background: var(--tint-2) }
@@ -109,7 +110,7 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 #main { min-width: 0; min-height: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; container-type: inline-size }
 :is(#main, h1, h2, h3)[tabindex="-1"]:focus { outline: none }
 .view { height: 100%; overflow: auto; scrollbar-color: var(--line-2) transparent }
-.view.page { padding: var(--page-pad) clamp(1rem, 2.8vw, 2.75rem) 4rem }
+.view.page { padding: var(--page-pad) var(--pad-x) 4rem }
 .view.fig { display: flex; flex-direction: column; overflow: hidden }
 .view.page > h1 { font-size: var(--fs-7); line-height: 1.1; letter-spacing: -.03em }
 .view.page h2 { margin: 2.5rem 0 .875rem; font-size: var(--fs-6); letter-spacing: -.02em; scroll-margin-top: 4.5rem }
@@ -232,8 +233,8 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .legend b { font-variant-numeric: tabular-nums }
 .readGrid { display: grid; grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: start }
 .rail { position: sticky; top: 0; max-height: calc(100dvh - 7rem); overflow: auto; padding-right: .25rem; font-size: var(--fs-2); scrollbar-width: thin }
-.rail h4 { margin: 1.125rem 0 .375rem; color: var(--ink-3); font-size: var(--fs-1); letter-spacing: 0 }
-.rail h4:first-child { margin-top: 0 }
+.rail .railGrp { margin: 1.125rem 0 .375rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: var(--bold) }
+.rail .railGrp:first-child { margin-top: 0 }
 .rail a { display: block; padding: .3rem .625rem; border-left: 2px solid var(--line); color: var(--ink-2); line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease) }
 .rail a:hover { background: var(--tint); color: var(--ink) }
 .rail a.on { border-left-color: var(--accent); background: var(--tint-2); color: var(--ink) }
@@ -261,15 +262,16 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .figBar .csv { margin-left: auto }
 .lawsHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; min-width: 0 }
 #lawsTitle { font-size: var(--fs-5) }
-#v-laws { padding-top: 0; overflow: auto; scroll-padding-top: calc(var(--barH, 3.5rem) + 3rem) }
-#v-laws .figBar { position: sticky; top: 0; left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: 0; background: var(--paper) }
+/* the side padding lives on the bar and the table wrapper, so rows scrolling under the sticky header never show beside it */
+#v-laws { padding-top: 0; padding-inline: 0; overflow: auto; scroll-padding-top: calc(var(--barH, 3.5rem) + 3rem) }
+#v-laws .figBar { position: sticky; top: 0; left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: var(--pad-x); background: var(--paper) }
 #v-laws .figBar .filters { grid-column: 1 / -1 }
 #v-laws .figBar .csv { grid-area: 1 / 2 }
-#v-laws .tableWrap { overflow: visible }
+#v-laws .tableWrap { overflow: visible; padding-inline: var(--pad-x) }
 #lawsTable { min-width: 46rem; margin-top: 0 }
 #lawsTable thead th { position: sticky; top: var(--barH, 3.5rem); z-index: 2; padding: 0 }
 #lawsTable th.n { text-align: right }
-#lawsTable thead button { width: 100%; padding: .625rem .75rem; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--bold); text-align: inherit; white-space: nowrap; cursor: pointer; transition: background-color var(--ease) }
+#lawsTable thead button { width: 100%; padding: .625rem .75rem; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--bold); text-align: inherit; white-space: normal; cursor: pointer; transition: background-color var(--ease) }
 #lawsTable thead button::after { content: ""; display: inline-block; width: .875em; height: .875em; margin-left: .25em; background: currentColor; opacity: .45; vertical-align: -.12em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat }
 #lawsTable th[aria-sort] button::after { opacity: 1 }
 #lawsTable th[aria-sort=ascending] button::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14.5l5-5 5 5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14.5l5-5 5 5'/%3E%3C/svg%3E") }
@@ -362,7 +364,9 @@ ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
 .pNav button:hover { background: var(--tint-3); color: var(--ink) }
 .pSec { margin-top: 1.125rem; padding: 1.125rem 0 .25rem; border-top: 1px solid var(--line); scroll-margin-top: 3.25rem }
 .pNav + .pSec { margin-top: 0; border-top: 0 }
-.pSec > h3 { margin-bottom: .5rem; font-size: var(--fs-4); letter-spacing: -.005em }
+.secHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .5rem; margin-bottom: .5rem }
+.secHead h3 { font-size: var(--fs-4); letter-spacing: -.005em }
+.secHead .ref { margin-left: 0 }
 .orig { margin: .375rem 0 .5rem; white-space: pre-wrap; overflow-wrap: anywhere }
 .recLink { margin: .375rem 0 .625rem; font-size: var(--fs-2) }
 ul.notes { list-style: none; margin: .5rem 0 .75rem; padding: 0 }
@@ -382,6 +386,7 @@ dialog h2 { font-size: var(--fs-5) }
 .chartScroll.actual { max-height: 65dvh } .chartScroll.actual img { width: auto; max-width: none }
 
 /* ---------- wide main column: use the width with columns, never with longer lines ---------- */
+@container (min-width: 70rem) { #lawsTable thead button { white-space: nowrap } }
 @container (min-width: 64rem) {
   .intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end }
   #tableBody:has(.tableSide) { grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr) }
@@ -402,7 +407,6 @@ dialog h2 { font-size: var(--fs-5) }
 /* ---------- narrower main column: drop table columns the panel already shows ---------- */
 @container (max-width: 56rem) {
   #lawsTable { min-width: 0 }
-  #lawsTable thead button { white-space: normal }
   #lawsTable :is(th, td):nth-child(4), #lawsTable :is(th, td):nth-child(5) { display: none }
 }
 @container (max-width: 62rem) { .zoomTools small { display: none } }
@@ -433,9 +437,30 @@ dialog h2 { font-size: var(--fs-5) }
   .introSide .lead { font-size: var(--fs-3); line-height: 1.55 }
   .figBar .csv { margin-left: 0 }
   .facts { grid-template-columns: minmax(0, 1fr) }
-  #panel { top: auto; left: 0; bottom: .625rem; width: 100%; height: 62%; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
+  #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 62dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
 }
 @media (max-width: 760px), (max-height: 560px) { #v-laws .figBar, #lawsTable thead th, .subnav, .pNav { position: static } }
+/* small or short screens (phones, landscape, 200 to 400% zoom): the whole page scrolls, header and footer included,
+   so the content keeps the screen; the details panel becomes a sheet over it */
+@media (max-width: 760px), (max-height: 560px) {
+  body, #wrap { height: auto; min-height: 100dvh }
+  #stage { display: block; flex: none }
+  #main { overflow: visible }
+  .view.page { height: auto; overflow: visible }
+  .view.fig { height: max(18rem, 100dvh) }
+  .rail { max-height: none }
+  #panel { position: fixed; z-index: 40 }
+}
+@media (max-height: 560px) and (min-width: 761px) {
+  #panel { top: 0; right: 0; bottom: 0; height: auto; width: min(100%, 30rem); border-radius: 0 }
+}
+/* laptop widths: the header keeps one row */
+@media (min-width: 761px) and (max-width: 1199px) {
+  #bar { column-gap: .75rem }
+  #views a { padding-inline: .5rem }
+  #share .lab, #qHint { display: none }
+  #searchBox { flex-basis: 10rem }
+}
 @media (pointer: coarse) {
   #views a { padding-block: .7rem } .pill { min-height: 2.5rem } .pNav button { padding: .5rem .8rem }
   .pHead > button { min-height: 2.75rem } .rail a, #results a { padding-block: .6rem } #qHint { display: none }
@@ -501,7 +526,7 @@ dialog h2 { font-size: var(--fs-5) }
   </nav>
   <div id="searchBox" role="search">
     <svg class="ic qIcon" aria-hidden="true"><use href="#i-search"/></svg>
-    <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-expanded="false" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
     <kbd id="qHint" aria-hidden="true">Ctrl K</kbd>
     <div id="results" hidden></div>
   </div>
@@ -531,11 +556,13 @@ dialog h2 { font-size: var(--fs-5) }
         <a href="#overview/findings" data-tab="findings">Findings &amp; context</a>
       </nav>
       <div id="ovFigures">
+        <h2 class="sr">Figures from the policy overview</h2>
         <div id="charts"></div>
         <h2 id="tablesHeading">Tables from the policy overview</h2>
         <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="Choose a table"></div><div id="tableBody"></div></div>
       </div>
       <div id="ovFindings" class="readGrid" hidden>
+        <h2 class="sr">Findings and context</h2>
         <p class="lead wide">These passages are summaries written for this guide, not the authors’ wording. Each links to the page it summarises; quote from the original.</p>
         <nav class="rail" id="rail" aria-label="Findings index"></nav>
         <div id="findings"></div>
@@ -39286,6 +39313,7 @@ function go(o) {
   if (location.hash === next) render(); else location.hash = next;
 }
 const narrow = () => matchMedia('(max-width: 1099px)').matches;
+const pageScroll = () => matchMedia('(max-width: 760px), (max-height: 560px)').matches;   // the whole page scrolls (styles.css)
 const lawIdx = () => /^law\/\d+$/.test(R.panel) && cells[+R.panel.slice(4)]?.status ? +R.panel.slice(4) : -1;
 function nav(href) { if (location.hash === href) { lastKey = ''; render(); } else location.hash = href; }
 const sameHash = e => { const a = e.currentTarget; if (location.hash === a.getAttribute('href')) { e.preventDefault(); nav(location.hash); } };
@@ -39605,8 +39633,9 @@ function lawDiffs(i) {
   for (const j of notesForLaw(i)) out.push(guideNote(policy.comparisons[j].text, ' ', ...pageLinks(policy.comparisons[j].pages)));
   return out;
 }
+// the source reference sits beside the heading, not in it, so the heading reads as its title alone
 const sect = (id, title, ref, ...kids) => h('section', { class: 'pSec', id: 'ps-' + id, 'data-title': title },
-  h('h3', {}, title, ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
+  h('div', { class: 'secHead' }, h('h3', { text: title }), ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
 function passageSect(ids) {
   if (!ids.length) return null;
   return sect('passages', 'In the policy overview', ids.length + (ids.length === 1 ? ' passage' : ' passages'),
@@ -39621,8 +39650,9 @@ const nameLink = (m, rel) => m.url ? h('a', { class: 'quiet', href: m.url, targe
 function fpLogo() {
   const t = $('fpLogo');
   if (!t?.content.firstElementChild || !MAKER[1].url) return null;
-  const a = h('a', { class: 'fpLogo', href: MAKER[1].url, target: '_blank', rel: 'noopener', title: MAKER[1].name });
+  const a = h('a', { class: 'fpLogo', href: MAKER[1].url, target: '_blank', rel: 'noopener', title: MAKER[1].name, 'aria-label': MAKER[1].name });
   a.append(t.content.cloneNode(true));
+  a.querySelector('svg')?.setAttribute('aria-hidden', 'true');
   return a;
 }
 const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + (hash ?? location.hash);
@@ -39632,11 +39662,12 @@ function copyLink(b, url, idle) {
     lab.textContent = 'Link copied'; mark?.setAttribute('href', '#i-check'); $('live').textContent = 'Link copied';
     setTimeout(() => { lab.textContent = idle; if (was) mark.setAttribute('href', was); }, 1600);
   };
-  const legacy = () => {
-    const t = h('textarea', { value: url, className: 'sr' });
+  const legacy = () => {   // older browsers, or a refused clipboard: copy through a hidden field, then give focus back
+    const back = document.activeElement, t = h('textarea', { value: url, className: 'sr', 'aria-hidden': 'true' });
     document.body.append(t); t.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch {}
     t.remove();
+    (back?.isConnected ? back : b).focus({ preventScroll: true });
     if (ok) done(); else prompt('Copy this link', url);
   };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
@@ -39954,7 +39985,7 @@ function buildOverview() {
   showTable(0);
   let group = null;
   policy.sections.forEach((r, i) => {
-    if (r.group !== group) { group = r.group; $('rail').append(h('h4', { text: group })); }
+    if (r.group !== group) { group = r.group; $('rail').append(h('p', { class: 'railGrp', text: group })); }
     $('rail').append(h('a', { href: '#overview/findings/p' + i, 'data-p': i, text: headline(r), onclick: sameHash }));
     const bodyNames = new Map();
     for (const id of r.bodies) { const t = iceById.get(id); if (!bodyNames.has(t.label)) bodyNames.set(t.label, []); bodyNames.get(t.label).push(t); }
@@ -39984,7 +40015,7 @@ function buildOverview() {
         if (on && rail.scrollHeight > rail.clientHeight) rail.scrollTop = a.offsetTop - rail.clientHeight / 2;
       }
     }
-  }, { root: $('v-overview'), rootMargin: '-5% 0px -75% 0px' });
+  }, { rootMargin: '-5% 0px -75% 0px' });   // the viewport: on small screens the page itself scrolls, not the view
   for (const a of $('findings').children) spy.observe(a);
 }
 function flash(node) { node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); }
@@ -40190,7 +40221,7 @@ function runSearch() {
   const out = note ? [note] : [];
   for (const [label, hits] of groups) {
     const all = openGroups.has(label);
-    out.push(h('h4', {}, label, hits.length > 6
+    out.push(h('p', { class: 'rh' }, label, hits.length > 6
       ? h('button', { type: 'button', text: all ? 'Show fewer' : 'Show all ' + hits.length, onclick: e => { e.stopPropagation(); all ? openGroups.delete(label) : openGroups.add(label); runSearch(); q.focus(); } })
       : h('span', { text: String(hits.length) })));
     for (const it of all ? hits : hits.slice(0, 6)) out.push(h('a', { href: it.href(), onclick: e => { sameHash(e); pickResult(); } }, it.t, h('small', { text: it.s.length > 110 ? it.s.slice(0, 110) + '…' : it.s })));
@@ -40199,10 +40230,9 @@ function runSearch() {
   if (first) first.append(h('kbd', { class: 'enter', 'aria-hidden': 'true', title: 'Enter opens this result', text: 'Enter' }));
   results.replaceChildren(...(first ? out : [h('p', { text: 'No matches for “' + q.value.trim() + '”. Try part of a name, an act number such as 2016/679, or an acronym such as GDPR.' })]));
   results.hidden = false;
-  q.setAttribute('aria-expanded', 'true');
   $('live').textContent = first ? results.querySelectorAll('a').length + ' results shown' + (note ? ', for “' + qq.words.join(' ') + '”' : '') : 'No matches';
 }
-function closeSearch() { results.hidden = true; q.setAttribute('aria-expanded', 'false'); }
+function closeSearch() { results.hidden = true; }
 function pickResult() { q.value = ''; wall.mark(null); ice.mark(null); closeSearch(); }
 q.addEventListener('input', () => { openGroups.clear(); runSearch(); });
 q.addEventListener('focus', () => { if (q.value) runSearch(); });
@@ -40242,6 +40272,7 @@ function render() {
   const key = R.view + '/' + R.sub, changed = key !== lastKey, viewChanged = R.view !== lastKey.split('/')[0];
   lastKey = key;
   hideTip();
+  if (viewChanged && pageScroll()) scrollTo(0, 0);
   for (const v of VIEWS) $('v-' + v).hidden = v !== R.view;
   for (const a of $('views').children) {
     if (a.dataset.view === R.view) { a.setAttribute('aria-current', 'page'); if (viewChanged) a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }

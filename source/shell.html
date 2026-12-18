@@ -12,7 +12,7 @@
   </nav>
   <div id="searchBox" role="search">
     <svg class="ic qIcon" aria-hidden="true"><use href="#i-search"/></svg>
-    <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-expanded="false" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" aria-label="Search laws, bodies, findings and tables" aria-controls="results" placeholder="Search laws, bodies, findings…" autocomplete="off" spellcheck="false">
     <kbd id="qHint" aria-hidden="true">Ctrl K</kbd>
     <div id="results" hidden></div>
   </div>
@@ -42,11 +42,13 @@
         <a href="#overview/findings" data-tab="findings">Findings &amp; context</a>
       </nav>
       <div id="ovFigures">
+        <h2 class="sr">Figures from the policy overview</h2>
         <div id="charts"></div>
         <h2 id="tablesHeading">Tables from the policy overview</h2>
         <div class="card"><div class="segs" id="tableSegs" role="group" aria-label="Choose a table"></div><div id="tableBody"></div></div>
       </div>
       <div id="ovFindings" class="readGrid" hidden>
+        <h2 class="sr">Findings and context</h2>
         <p class="lead wide">These passages are summaries written for this guide, not the authors’ wording. Each links to the page it summarises; quote from the original.</p>
         <nav class="rail" id="rail" aria-label="Findings index"></nav>
         <div id="findings"></div>
