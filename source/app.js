@@ -1,7 +1,7 @@
 'use strict';
 // if anything stops the guide from starting, say so and point to the CEPS files themselves
 let started = false;
-addEventListener('error', () => { if (!started) startFailed(); });
+addEventListener('error', e => { if (!started && !/ResizeObserver/.test(e.message || '')) startFailed(); });
 function startFailed() {
   const main = document.getElementById('main');
   if (!main || document.getElementById('failed')) return;
@@ -766,7 +766,8 @@ function lawsCsv() {
 const csvBtn = btn('CSV', lawsCsv, 'btn csv', 'download');
 csvBtn.title = 'Download this table as CSV'; csvBtn.setAttribute('aria-label', 'Download this table as CSV');
 $('v-laws').querySelector('.figBar').append(csvBtn);
-new ResizeObserver(([e]) => $('v-laws').style.setProperty('--barH', e.target.offsetHeight + 'px')).observe($('v-laws').querySelector('.figBar'));
+// resize work waits a frame, so a change it causes is not reported back in the same pass (Safari logs that as an error)
+new ResizeObserver(([e]) => requestAnimationFrame(() => $('v-laws').style.setProperty('--barH', e.target.offsetHeight + 'px'))).observe($('v-laws').querySelector('.figBar'));
 
 /* ---------- Overview: charts, tables, findings ---------- */
 function tableNode(t) {
@@ -849,7 +850,7 @@ function buildCharts() {
   const c1 = policy.charts['1'], c4 = policy.charts['4'];
   const fig1Host = h('div', { class: 'fig1Host' });
   let fig1W = 0;
-  new ResizeObserver(() => { const w = Math.round(fig1Host.clientWidth); if (w !== fig1W) { fig1W = w; drawFig1(fig1Host); } }).observe(fig1Host);
+  new ResizeObserver(() => requestAnimationFrame(() => { const w = Math.round(fig1Host.clientWidth); if (w !== fig1W) { fig1W = w; drawFig1(fig1Host); } })).observe(fig1Host);
   const head = (id, c, label) => h('header', {}, h('div', {}, h('small', { class: 'fig' }, 'Figure ' + id + ' · ', paperLink(c.pdfPage)), h('h3', { text: label }), h('p', { class: 'sub', text: c.title })),
     btn('View original figure', () => openChart(id), 'btn'));
   $('charts').append(
