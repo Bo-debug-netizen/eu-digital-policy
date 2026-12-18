@@ -8,14 +8,16 @@
 @font-face { font-family: "Instrument Sans"; font-weight: 700; src: url(fonts/InstrumentSans-Bold.ttf) }
 * { box-sizing: border-box; margin: 0 }
 html, body { width: 1200px; height: 630px; overflow: hidden }
-body { display: flex; flex-direction: column; padding: 56px 64px 48px; background: #fdfefc; color: #152a25; font: 400 24px/1.35 "Instrument Sans", sans-serif; -webkit-font-smoothing: antialiased }
+body { display: flex; flex-direction: column; padding: 56px 64px 48px; background: #f4f7f3; color: #152a25; font: 400 24px/1.35 "Instrument Sans", sans-serif; -webkit-font-smoothing: antialiased }
 .brand { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; letter-spacing: -.01em }
 .brand img { display: block; width: 52px; height: 52px }
 h1 { margin-top: 38px; font-size: 76px; line-height: 1.04; letter-spacing: -.035em }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; background: #1c4238; border-radius: 22px; color: #fff }
-.stats div { padding: 26px 36px 28px } .stats div + div { border-left: 1px solid rgb(255 255 255 / 16%) }
-.stats b { display: block; font-size: 84px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums }
-.stats span { display: block; margin-top: 10px; font-size: 23px; font-weight: 700 }
+/* the guide's ruled key figures: thin rules, a label above each number, the lead figure in green */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; border-top: 2px solid #b7c6bb; border-bottom: 2px solid #b7c6bb }
+.stats div { display: flex; flex-direction: column; padding: 22px 32px 26px 0 } .stats div + div { padding-left: 32px; border-left: 2px solid #d8e0d9 }
+.stats b { order: 2; display: block; margin-top: 12px; font-size: 92px; line-height: 1; letter-spacing: -.045em; font-variant-numeric: lining-nums tabular-nums }
+.stats div:first-child b { color: #1d6252 }
+.stats span { order: 1; display: block; color: #5a6b62; font-size: 23px; font-weight: 700 }
 .by { display: inline-flex; align-items: center; gap: 9px } .by svg { width: 17px; height: 17px; fill: #40544b }
 .foot { display: flex; justify-content: space-between; gap: 32px; margin-top: 26px; color: #40544b; font-size: 19px; white-space: nowrap }
 </style>
