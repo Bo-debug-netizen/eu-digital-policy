@@ -287,6 +287,10 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 .stickyRow { position: sticky; top: 0; z-index: 4; height: 0; visibility: hidden }
 .stickyRow.on { visibility: visible }
 .stickyRow span { position: absolute; top: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-height: 2.9em; padding: .25em .3em; overflow: hidden; border-right: 1px solid rgb(255 255 255 / 18%); background: var(--brand); color: #fff; font-weight: var(--bold); line-height: 1.2; text-align: center }
+#notice { position: fixed; z-index: 60; left: 50%; bottom: 1.5rem; width: max-content; max-width: min(34rem, calc(100% - 2rem)); margin: 0; padding: .625rem 1rem; transform: translateX(-50%); border-radius: var(--r-md); background: #10221d; color: #fff; font-size: var(--fs-3); line-height: 1.45; box-shadow: var(--shadow-pop) }
+.view.fig.loading .figPort { cursor: progress }
+.view.fig.loading .figPort::before { content: "Loading the Governance Iceberg…"; position: sticky; top: 3rem; z-index: 5; display: block; width: max-content; margin: 3rem auto 0; padding: .75rem 1.25rem; border-radius: var(--r-md); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-pop) }
+#failed h1 { font-size: var(--fs-7); line-height: 1.1 }
 #tip { position: fixed; z-index: 50; max-width: 22rem; padding: .5rem .75rem; border-radius: var(--r-sm); background: #10221d; color: #fff; font-size: var(--fs-2); line-height: 1.4; pointer-events: none; box-shadow: var(--shadow-pop) }
 #tip b { display: block; font-size: var(--fs-3) } #tip small { display: block; color: rgb(255 255 255 / 74%); font-size: var(--fs-1) }
 

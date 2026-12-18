@@ -16,5 +16,24 @@
   "company": {
     "name": "Futureproof Solutions",
     "url": "https://www.futureproofsolutions.fr/"
+  },
+  "repo": "https://github.com/Bo-debug-netizen/eu-digital-policy",
+  "expect": {
+    "edition": "Fifth Edition, data as of 20 October 2026",
+    "entries": 158,
+    "statuses": {
+      "Applicable law": 66,
+      "Updated law": 67,
+      "In process": 17,
+      "Planned initiative": 8
+    },
+    "sectors": 12,
+    "iceberg": {
+      "law": 131,
+      "group": 131,
+      "body": 479
+    },
+    "laws": 171,
+    "mandates": 677
   }
 }

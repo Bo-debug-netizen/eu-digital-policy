@@ -1,4 +1,16 @@
 'use strict';
+// if anything stops the guide from starting, say so and point to the CEPS files themselves
+let started = false;
+addEventListener('error', () => { if (!started) startFailed(); });
+function startFailed() {
+  const main = document.getElementById('main');
+  if (!main || document.getElementById('failed')) return;
+  for (const v of main.querySelectorAll('.view')) v.hidden = true;
+  main.insertAdjacentHTML('afterbegin', '<section id="failed" class="view page" role="alert"><h1>EU Digital Policy could not start</h1>' +
+    '<p class="lead">The CEPS data is still available: the <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, the ' +
+    '<a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a>, <a href="ceps/Figure-2-Green-Wall.pdf">Figure 2</a> and ' +
+    '<a href="ceps/Figure-3-Governance-Iceberg.pdf">Figure 3</a>. Reloading the page, or opening it in another browser, may help.</p></section>');
+}
 const $ = id => document.getElementById(id);
 const load = id => JSON.parse($(id).textContent);
 const cells = load('d-cells'), workbook = load('d-workbook'), iceData = load('d-ice'), policy = load('d-policy');
@@ -127,7 +139,25 @@ function go(o) {
 }
 const narrow = () => matchMedia('(max-width: 1099px)').matches;
 const pageScroll = () => matchMedia('(max-width: 760px), (max-height: 560px)').matches;   // the whole page scrolls (styles.css)
-const lawIdx = () => /^law\/\d+$/.test(R.panel) && cells[+R.panel.slice(4)]?.status ? +R.panel.slice(4) : -1;
+const lawIdx = () => {   // the open law: by its number in this edition, or by its name in a shared link
+  const m = R.panel.match(/^law\/(.+)$/), i = m && (/^\d+$/.test(m[1]) ? +m[1] : lawBySlug.get(m[1]));
+  return i != null && cells[i]?.status ? i : -1;
+};
+
+/* ---------- addresses to share name the law or body, so they survive a new edition; numbers keep working ---------- */
+const slug = v => norm(v).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+const lawSlug = new Map(lawIds.map(i => [i, slug(lawName(i))]));
+const lawBySlug = new Map([...lawSlug].map(([i, sl]) => [sl, i]));
+const bodySlug = new Map(), bodyBySlug = new Map();
+{   // a body is named with its law group; the sector letter is added only where two groups share a label (build.js checks)
+  const base = iceData.tiles.filter(t => t.kind === 'body').map(t => [t, slug(t.label) + '-in-' + slug(groupOfIce(t).label)]);
+  const seen = new Map();
+  for (const [, b] of base) seen.set(b, (seen.get(b) || 0) + 1);
+  for (const [t, b] of base) { const sl = seen.get(b) > 1 ? b + '-' + t.sector.toLowerCase() : b; bodySlug.set(t.id, sl); bodyBySlug.set(sl, t.id); }
+}
+const bodyTile = v => iceById.get(v) || iceById.get(bodyBySlug.get(v));
+const named = hash => hash.replace(/~law\/(\d+)$/, (m, n) => lawSlug.has(+n) ? '~law/' + lawSlug.get(+n) : m)
+  .replace(/~body\/([\w-]+)$/, (m, id) => bodySlug.has(id) ? '~body/' + bodySlug.get(id) : m);
 function nav(href) { if (location.hash === href) { lastKey = ''; render(); } else location.hash = href; }
 const sameHash = e => { const a = e.currentTarget; if (location.hash === a.getAttribute('href')) { e.preventDefault(); nav(location.hash); } };
 
@@ -457,7 +487,7 @@ function passageSect(ids) {
 const crumbBtn = (label, panel) => h('button', { type: 'button', text: label, onclick: () => go({ panel }) });
 const sectorCrumb = s => crumbBtn('Sector ' + s + ' · ' + sectorName(s), 'sector/' + s);
 
-const PUBLIC_URL = '{{URL}}';
+const PUBLIC_URL = '{{URL}}', REPO = '{{REPO}}';
 const MAKER = JSON.parse('{{MAKER_JSON}}');   // [person, company], each { name, url }
 const nameLink = (m, rel) => m.url ? h('a', { class: 'quiet', href: m.url, target: '_blank', rel: rel || 'noopener', text: m.name }) : m.name;
 function fpLogo() {
@@ -468,7 +498,7 @@ function fpLogo() {
   a.querySelector('svg')?.setAttribute('aria-hidden', 'true');
   return a;
 }
-const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + (hash ?? location.hash);
+const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + named(hash ?? location.hash);
 function copyText(b, text, idle, doneLabel) {
   const lab = b.querySelector('.lab') || b, mark = b.querySelector('use'), was = mark?.getAttribute('href');
   const done = () => {
@@ -481,7 +511,8 @@ function copyText(b, text, idle, doneLabel) {
     let ok = false; try { ok = document.execCommand('copy'); } catch {}
     t.remove();
     (back?.isConnected ? back : b).focus({ preventScroll: true });
-    if (ok) done(); else prompt('Copy this text', text);
+    if (ok) return done();
+    try { prompt('Copy this text', text); } catch { notice('Copying is blocked in this browser. Select and copy: ' + text); }   // some in-app browsers refuse both
   };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, legacy); else legacy();
 }
@@ -590,9 +621,10 @@ function lawPanel(i) {
       ...secs]
   };
 }
-function bodyPanel(id) {
-  const t = iceById.get(id);
+function bodyPanel(key) {
+  const t = bodyTile(key);
   if (!t) return null;
+  const id = t.id;
   const g = groupOfIce(t), j = join(t.id), li = j.law, twins = iceData.tiles.filter(x => x.kind === 'body' && x.label.toLowerCase() === t.label.toLowerCase() && x !== t);
   const facts = [['Institutional type', t.category], ['Figure shading', t.classification], ['Badge on the figure', t.countMark], ['Law group', g?.label]].filter(x => x[1]);
   const secs = [];
@@ -655,6 +687,7 @@ function renderPanel() {
   const li = lawIdx();
   const made = li >= 0 ? lawPanel(li) : kind === 'body' ? bodyPanel(id) : kind === 'sector' ? sectorPanel(id) : null;
   if (!made) {
+    if (R.panel) notice('This link names a record that is not in this edition of the dataset. Search for it by name instead.');
     panel.hidden = true; trail = []; lastPanel = '';
     if (viaPanel) (opener?.isConnected && !opener.closest('[hidden]') ? opener : $('main')).focus({ preventScroll: true });
     return;
@@ -919,6 +952,7 @@ function buildSources() {
       h('dt', { text: 'Made by' }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), ' (', nameLink(MAKER[1]), ')', fpLogo()),
       h('dt', { text: 'Guide updated' }), h('dd', { text: '{{UPDATED}}' }),
       h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
+      REPO ? [h('dt', { text: 'Source code' }), h('dd', {}, ext(REPO, 'GitHub repository'), ' · ', ext(REPO + '/issues', 'Report a problem'), ' · ', ext(REPO + '#changes', 'Changes'))] : null,
       h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset terms below.')));
   add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', {}, statusDefs(s))])),
     h('p', { class: 'plain' }, 'Every status is as of ' + DATA_DATE + '. Of the 89 laws marked for revision, Figure 4 counts 26 with no Commission proposal tabled yet. ', paperLink(11)),
@@ -1143,6 +1177,29 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- render ---------- */
+function renderIceberg(li) {
+  ice.show();
+  ice.mark(figureTest(iceDocs));
+  focusSector(SECTORS.includes(R.sub) ? R.sub : '');
+  const body = R.panel.match(/^body\/(.+)/);
+  const isec = R.panel.match(/^sector\/([A-L])$/);
+  const t = li >= 0 ? iceLawOf.get(li) : body ? bodyTile(body[1]) : isec ? iceData.sectors.find(x => x.sector === isec[1]) : null;
+  const rel = new Set();
+  if (t && t.kind !== 'sector') {
+    const group = t.kind === 'body' ? iceById.get(t.group) : groupForLaw.get(t.id);
+    const lawTile = t.kind === 'body' ? iceById.get(group?.law) : t;
+    for (const x of [lawTile, group, ...(t.kind === 'body' ? [] : bodiesOfGroup(group))]) if (x && x !== t) rel.add(iceItems.indexOf(x));
+  }
+  ice.relate(rel);
+  ice.select(t ? iceItems.indexOf(t) : -1);
+}
+// a short message at the foot of the screen, also read out
+function notice(text) {
+  const n = $('notice');
+  n.textContent = text; n.hidden = false; $('live').textContent = text;
+  clearTimeout(notice.timer);
+  notice.timer = setTimeout(() => { n.hidden = true; }, 7000);
+}
 let lastKey = '';
 function render() {
   R = parse();
@@ -1172,20 +1229,13 @@ function render() {
     wall.select(li >= 0 ? li : wsec ? cells.indexOf(headings[SECTORS.indexOf(wsec[1])]) : -1);
   }
   if (R.view === 'iceberg') {
-    ice.show();
-    ice.mark(figureTest(iceDocs));
-    focusSector(SECTORS.includes(R.sub) ? R.sub : '');
-    const body = R.panel.match(/^body\/(.+)/);
-    const isec = R.panel.match(/^sector\/([A-L])$/);
-    const t = li >= 0 ? iceLawOf.get(li) : body ? iceById.get(body[1]) : isec ? iceData.sectors.find(x => x.sector === isec[1]) : null;
-    const rel = new Set();
-    if (t && t.kind !== 'sector') {
-      const group = t.kind === 'body' ? iceById.get(t.group) : groupForLaw.get(t.id);
-      const lawTile = t.kind === 'body' ? iceById.get(group?.law) : t;
-      for (const x of [lawTile, group, ...(t.kind === 'body' ? [] : bodiesOfGroup(group))]) if (x && x !== t) rel.add(iceItems.indexOf(x));
+    if (ice.built) renderIceberg(li);
+    else if (!$('v-iceberg').classList.contains('loading')) {
+      // the Iceberg is about 27,000 drawn shapes: say so first, let that paint, then build it
+      $('v-iceberg').classList.add('loading');
+      $('live').textContent = 'Loading the Governance Iceberg';
+      requestAnimationFrame(() => setTimeout(() => { $('v-iceberg').classList.remove('loading'); if (R.view === 'iceberg') renderIceberg(lawIdx()); }, 0));
     }
-    ice.relate(rel);
-    ice.select(t ? iceItems.indexOf(t) : -1);
   }
   if (R.view === 'sources' && changed) {
     const n = $('n-' + R.sub.slice(1));
@@ -1202,3 +1252,4 @@ buildSources();
 applyFilters();
 addEventListener('hashchange', render);
 render();
+started = true;

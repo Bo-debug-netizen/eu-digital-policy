@@ -81,6 +81,7 @@ async function run(wsUrl) {
       if (await until('document.readyState === "complete" && /EU Digital Policy$/.test(document.title)', 30000)) break;
       if (attempt === 2) throw new Error('the page did not finish loading');
     }
+    if (!await until('!document.querySelector(".view.loading")', 30000)) throw new Error('the Iceberg did not finish building');
     await sleep(150);   // let the resize observers and the first frame settle
   }
   const HELPERS = `(() => {
@@ -112,7 +113,7 @@ async function run(wsUrl) {
       /as of 20 October 2026/.test(s.panelText) || 'no status date in the record', /Guide’s note/.test(s.panelText) || 'no guide’s note in the record'],
       `(() => { const c = citeFor('law', 66);
         return [c.startsWith(CITATION + ' Workbook Table 1, cell G7: General Data Protection Regulation (GDPR), (EU) 2016/679; status ‘Updated law’ as of 20 October 2026.') || 'citation: ' + c,
-          c.includes(PUBLIC_URL + '#laws~law/66') || 'citation lacks the link',
+          c.includes(PUBLIC_URL + '#laws~law/general-data-protection-regulation-gdpr') || 'citation lacks the named link',
           [...document.querySelectorAll('#ps-conn .conn b')].some(b => b.textContent === 'ePrivacy Directive') || 'connected laws lack the ePrivacy Directive',
           [...document.querySelectorAll('#ps-gov .type')].some(t => t.textContent === '❹ EU Body') || 'governance records lack their type'] })()`],
     ['#wall~law/122', s => [s.panel === 'AI Act' || 'panel ' + s.panel, /Finding 3 names the 2024 AI Act/.test(s.panelText) || 'AI Act note missing'],
@@ -122,7 +123,18 @@ async function run(wsUrl) {
       `[document.querySelectorAll('#v-iceberg button.tile').length === 753 || 'iceberg boxes ' + document.querySelectorAll('#v-iceberg button.tile').length]`],
     ['#sources', s => [s.view === 'v-sources' || 'view ' + s.view],
       `[document.querySelectorAll('#src-status .statusKey dt').length === 4 || 'status key', document.querySelectorAll('#src-names tbody tr').length === 17 || 'name differences ' + document.querySelectorAll('#src-names tbody tr').length]`],
-    ['#laws~law/99999', s => [s.panel === null || 'a missing record opened a panel']],
+    ['#laws~law/99999', s => [s.panel === null || 'a missing record opened a panel'],
+      `[!document.getElementById('notice').hidden || 'no notice for a missing record']`],
+    // shared links carry names; numbered links still open
+    ['#wall~law/general-data-protection-regulation-gdpr', s => [s.panel === 'General Data Protection Regulation (GDPR)' || 'panel ' + s.panel],
+      `[document.querySelector('#v-wall .tile.current')?.getAttribute('aria-label').startsWith('General Data Protection') || 'the box is not selected']`],
+    ['#iceberg~body/european-data-protection-board-edpb-in-gdpr', s => [s.panel === 'European Data Protection Board (EDPB)' || 'panel ' + s.panel],
+      `[shareUrl().endsWith('#iceberg~body/european-data-protection-board-edpb-in-gdpr') || 'share link ' + shareUrl()]`],
+    ['#laws~law/122', s => [s.panel === 'AI Act' || 'panel ' + s.panel],
+      `[shareUrl().endsWith('#laws~law/ai-act') || 'share link ' + shareUrl(), citeFor('law', 122).includes('#laws~law/ai-act') || 'citation link']`],
+    ['#sources', s => [s.view === 'v-sources' || 'view ' + s.view],
+      `(() => { startFailed(); const f = document.getElementById('failed');
+        return [!!f && /could not start/.test(f.textContent) && f.querySelectorAll('a[href^="ceps/"]').length === 4 || 'no start-up fallback'] })()`],
     ['#wall', s => [s.view === 'v-wall' || 'view ' + s.view], `(() => { const q = document.getElementById('q'); q.value = 'e-privacy'; q.dispatchEvent(new Event('input', { bubbles: true }));
       const m = [...document.querySelectorAll('#v-wall .tile.match')].map(b => b.getAttribute('aria-label').split(' · ')[0]);
       return [(m.length === 1 && m[0] === 'ePrivacy Directive 2002/58/EC') || 'e-privacy marks ' + JSON.stringify(m)]; })()`]
@@ -195,11 +207,11 @@ async function run(wsUrl) {
     if ((all.match(/(^|,)"'-/gm) || []).length < 13) fail('CSV', 'cells starting with a hyphen are not kept as text');
   } catch (e) { fail('CSV', e.message); }
   // print to PDF: a law record on few pages, with where it came from
-  for (const [hash, maxPages] of [['#laws~law/66', 3], ['#overview', 14]]) {
+  for (const [hash, link, maxPages] of [['#laws~law/66', '#laws~law/general-data-protection-regulation-gdpr', 3], ['#overview', '#overview', 14]]) {
     try {
       await open(hash, 1440, 900);
       const head = await evaluate(`document.getElementById('printHead').textContent`);
-      if (!head.includes(hash) || !head.includes('20 October 2026')) fail('print ' + hash, 'print header: ' + head);
+      if (!head.includes(link + ' ') || !head.includes('20 October 2026')) fail('print ' + hash, 'print header: ' + head);
       const { data: pdf } = await send('Page.printToPDF', { printBackground: true });
       const pages = (Buffer.from(pdf, 'base64').toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
       if (!pages || pages > maxPages) fail('print ' + hash, pages + ' pages');
