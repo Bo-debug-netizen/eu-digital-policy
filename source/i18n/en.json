@@ -71,6 +71,7 @@
     "site.op": "Publications Office of the EU",
     "site.ec": "European Commission",
     "link": "Link",
+    "link.many": "Links",
     "paper.p": "Paper p. {p}",
     "paper.pp": "Paper pp. {from}–{to}",
     "paper.cover": "Cover",
@@ -343,6 +344,7 @@
     "wb.cells": "Table {n}, {cells}",
     "paper.editionInline": "Edition statement",
     "punct.parenOpen": " (",
-    "punct.parenClose": ")"
+    "punct.parenClose": ")",
+    "punct.num": ". "
   }
 }

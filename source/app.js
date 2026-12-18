@@ -51,6 +51,7 @@ function tNodes(key, slots) {
 const tx = (key, en) => LANG === 'en' || en == null || en === '' ? en : L.text?.[key] ?? en;
 // CEPS wording stays in English: it is marked so that screen readers and translators treat it as English
 const enLang = node => { if (LANG !== 'en' && node && node.setAttribute) node.setAttribute('lang', 'en'); return node; };
+const PCT = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
 const fmtDate = d => new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 const isoDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 // every link carries the language once there is more than one, so a link opens in the language it was copied in
@@ -78,7 +79,7 @@ function s(tag, attrs, ...kids) {
 }
 // icons live in one sprite (source/brand/icons.svg) and take the surrounding text colour
 const icon = (name, cls) => s('svg', { class: 'ic' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, s('use', { href: '#i-' + name }));
-const btn = (label, onclick, cls = 'pill', ic) => h('button', { type: 'button', class: cls, onclick }, ic ? [icon(ic), h('span', { class: 'lab', text: label })] : label);
+const btn = (label, onclick, cls = 'pill', ic) => h('button', { type: 'button', class: cls, onclick }, ic ? [icon(ic), h('span', { class: 'lab', text: label })] : Array.isArray(label) ? h('span', {}, label) : label);
 function ext(url, label) {
   return /^https?:\/\//i.test(url || '') ? h('a', { href: localUrl(url), target: '_blank', rel: 'noopener noreferrer', title: localUrl(url) }, label, '\u2060', icon('external', 'ext')) : h('span', { text: label });
 }
@@ -121,7 +122,8 @@ const lawLabel = (i, inline) => {
   const d = DISPLAY?.[i];
   if (!d || !(d.short || d.designation)) return lawName(i);
   const acr = (name, a) => a ? t('name.acr', { name, acr: a }) : name, cased = s => inline ? lowFirst(s) : capFirst(s);
-  const name = d.short ? acr(cased(d.short), d.acronym && !d.short.includes(d.acronym) ? d.acronym : null) : acr(inline ? lowFirst(d.designation) : d.designation, d.acronym);
+  const short = inline && d.inline ? d.inline : d.short;
+  const name = short ? acr(cased(short), d.acronym && !d.short.includes(d.acronym) ? d.acronym : null) : acr(inline ? lowFirst(d.designation) : d.designation, d.acronym);
   // an entry that stands for several acts says so, since its name is the first act's (the Radio Spectrum Framework is four)
   return d.also ? tn('law.also', d.also, { label: name }) : name;
 };
@@ -129,7 +131,7 @@ const lawIsEn = i => LANG !== 'en' && lawLabel(i) === lawName(i);
 // the act numbers under a translated name; CEPS prints some on the name's own line (« European Innovation Act 2026/0264(COD) »)
 const refsShown = i => lawRefs(i) || (LANG === 'en' || lawIsEn(i) ? '' : (lawName(i).match(/\s((?:\(E[UC]\)\s*)?(?:No\s*)?\d{1,4}\/\d{1,4}\b.*)$/) || [])[1] || '');
 const bodyName = x => (x.kind === 'body' && BODIES?.[x.label]?.[LANG]) || x.label;
-const bodyIsEn = x => LANG !== 'en' && bodyName(x) === x.label;
+const bodyIsEn = x => LANG !== 'en' && !(x.kind === 'body' && BODIES?.[x.label]?.[LANG]);
 // a name that stays in CEPS’s English inside a translated page carries lang="en" wherever it is shown, in lists and in sentences
 const enIf = (isEn, text) => isEn ? enLang(h('span', { text })) : text;
 const lawNode = (i, inline) => enIf(lawIsEn(i), lawLabel(i, inline));
@@ -189,18 +191,20 @@ const isApplicable = status => status === 'Applicable law' || status === 'Update
 // the Sources status key as a comparison: one ruled row per status, Figure 2's definition beside workbook Table 1's;
 // where the two say the same (or the workbook has none), one definition runs across both columns
 const noColon = s => s.replace(/\s*[:：]\s*$/, '');
+// a source line that quotes a CEPS label: the label keeps its English (lang="en"); in a key list the closing colon goes
+const srcNodes = (key, label, drop) => { const n = tNodes(key, { label: enLang(h('span', { text: label })) }); if (drop && typeof n[n.length - 1] === 'string') n[n.length - 1] = noColon(n[n.length - 1]); return n; };
 function statusKeyRow(status) {
   const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
-  const def = (label, text, g) => h('div', { class: 'skDef' }, h('span', { class: 'skSrc', text: noColon(label) }), h('p', {}, quoted(text), gloss(g)));
+  const def = (label, text, g) => h('div', { class: 'skDef' }, h('span', { class: 'skSrc' }, typeof label === 'string' ? noColon(label) : label), h('p', {}, quoted(text), gloss(g)));
   return h('div', { class: 'skRow' + (!wb || same ? ' one' : '') }, h('dt', {}, badge(status)), h('dd', {},
     same ? def(t('src.fig2table1'), fig, 'gloss.statusFig.' + status) : !wb ? def(t('src.fig2'), fig, 'gloss.statusFig.' + status)
-      : [def(t('src.fig2'), fig, 'gloss.statusFig.' + status), def(wb.label !== status ? t('src.table1as', { label: wb.label }) : t('src.table1'), wb.text, 'gloss.statusWb.' + status)]));
+      : [def(t('src.fig2'), fig, 'gloss.statusFig.' + status), def(wb.label !== status ? srcNodes('src.table1as', wb.label, true) : t('src.table1'), wb.text, 'gloss.statusWb.' + status)]));
 }
 function statusDefs(status) {
   const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
   return [
     h('p', { class: 'def' }, h('span', { class: 'src', text: same ? t('src.fig2table1') : t('src.fig2') }), t('punct.space'), quoted(fig), gloss('gloss.statusFig.' + status)),
-    wb && !same ? h('p', { class: 'def' }, h('span', { class: 'src', text: wb.label !== status ? t('src.table1as', { label: wb.label }) : t('src.table1') }), t('punct.space'), quoted(wb.text), gloss('gloss.statusWb.' + status)) : null];
+    wb && !same ? h('p', { class: 'def' }, h('span', { class: 'src' }, wb.label !== status ? srcNodes('src.table1as', wb.label) : t('src.table1')), t('punct.space'), quoted(wb.text), gloss('gloss.statusWb.' + status)) : null];
 }
 
 const iceItems = [...iceData.tiles, ...iceData.sectors];
@@ -228,9 +232,9 @@ function recBody(record, i) {
 }
 const passagesFor = (law, body) => policy.sections.map((r, i) => i).filter(i =>
   (law != null && policy.sections[i].laws.includes(law)) || (body && policy.sections[i].bodies.includes(body)));
-const headline = r => r.number ? r.number + '. ' + r.title : r.title;
+const headline = r => r.number ? r.number + t('punct.num') + r.title : r.title;
 // the guide's own titles for the passages, in the reader's language
-const headlineOf = i => { const r = policy.sections[i], title = tx('section.' + i + '.title', r.title); return r.number ? r.number + '. ' + title : title; };
+const headlineOf = i => { const r = policy.sections[i], title = tx('section.' + i + '.title', r.title); return r.number ? r.number + t('punct.num') + title : title; };
 const secGroup = i => tx('section.' + i + '.group', policy.sections[i].group);
 
 /* ---------- routing ---------- */
@@ -300,7 +304,7 @@ function Figure(o) {
     if (v !== stuck) stickyRow.classList.toggle('on', stuck = v);
   }
   function sized() {
-    out.textContent = Math.round(z * 100) + '%';
+    out.textContent = PCT.format(z);
     zOut.disabled = z <= 1; zIn.disabled = z >= 8;
     stickyRow.style.fontSize = Math.max(9, Math.min(13, o.sticky[0].w / o.W * page.clientWidth / 8.5)) + 'px';
     upd();
@@ -556,8 +560,8 @@ function noteNode(text) {
     for (const m of line.matchAll(/https?:\/\/[^\s<>]+/g)) {
       let before = line.slice(start, m.index), label = '';
       const lab = before.match(/\b(links?)\s*:\s*$/i);
-      if (lab) { label = (LANG === 'en' ? lab[1] : t('link')) + ' · '; before = before.slice(0, lab.index); }
-      li.append(before, ext(m[0], label + siteName(m[0])));
+      if (lab) { label = (LANG === 'en' ? lab[1] : t(/s$/i.test(lab[1]) ? 'link.many' : 'link')) + ' · '; before = before.slice(0, lab.index); }
+      li.append(before, ext(m[0], LANG === 'en' ? label + siteName(m[0]) : h('span', { lang: L.htmlLang, text: label + siteName(m[0]) })));
       start = m.index + m[0].length;
     }
     li.append(line.slice(start));
@@ -608,7 +612,7 @@ function passageSect(ids) {
   return sect('passages', t('sec.passages'), tn('count.passages', ids.length),
     h('div', { class: 'stack' }, ids.map(i => btn(headlineOf(i), () => go({ view: 'overview', sub: 'findings/p' + i, panel: narrow() ? '' : R.panel })))));
 }
-const crumbBtn = (label, panel) => h('button', { type: 'button', text: label, onclick: () => go({ panel }) });
+const crumbBtn = (label, panel, lang) => h('button', { type: 'button', text: label, lang, onclick: () => go({ panel }) });
 const sectorCrumb = s => crumbBtn(t('sector.n', { s }) + ' · ' + sectorName(s), 'sector/' + s);
 
 const PUBLIC_URL = '{{URL}}', REPO = '{{REPO}}';
@@ -695,13 +699,13 @@ function connectedSect(i) {
 }
 const keyLine = (kind, status) => {   // the workbook's own key to how Table 2 or 3 records a law of this status
   const k = workbook.recordKeys?.[kind]?.items.find(x => x.status === status);
-  return k ? h('p', { class: 'def' }, h('span', { class: 'src', text: t(kind === 'assessment' ? 'src.key2' : 'src.key3', { label: k.label }) }), t('punct.space'), quoted(k.text), gloss('gloss.key.' + kind + '.' + status)) : null;
+  return k ? h('p', { class: 'def' }, h('span', { class: 'src' }, srcNodes(kind === 'assessment' ? 'src.key2' : 'src.key3', k.label)), t('punct.space'), quoted(k.text), gloss('gloss.key.' + kind + '.' + status)) : null;
 };
 function lawPanel(i) {
   const r = rec(i), c = cells[i], s = sectorOf(i), iceLaw = iceLawOf.get(i), bodies = bodiesOfLaw(i);
   const ia = recBody(r.assessment, i), ev = recBody(r.evaluation, i);
   const jump = id => () => $('ps-' + id)?.scrollIntoView({ block: 'start' });
-  const fact = (k, v, id) => h(id ? 'button' : 'div', { type: id ? 'button' : null, onclick: id ? jump(id) : null }, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v }));
+  const fact = (k, v, id, ceps) => h(id ? 'button' : 'div', { type: id ? 'button' : null, onclick: id ? jump(id) : null }, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v, lang: ceps && LANG !== 'en' ? 'en' : null }));
   const wt = (n, ref) => t('ref.table', { n, ref });
   const secs = [sect('entry', t('sec.entry'), wt(1, r.law.ref), recordNodes(r.law, null, true))];
   const diffs = lawDiffs(i);
@@ -743,8 +747,8 @@ function lawPanel(i) {
       h('h2', { text: lawLabel(i), tabIndex: -1, lang: lawIsEn(i) ? 'en' : null }), refsShown(i) ? enLang(h('p', { class: 'refs', text: refsShown(i) })) : null, officialNode(i),
       h('div', { class: 'statusNote' }, statusDefs(c.status), isApplicable(c.status) ? guideNote(CAUTION) : null),
       h('div', { class: 'facts' },
-        fact(t('sec.ia'), ia || t('fact.noRecord'), r.assessment && 'ia'),
-        fact(t('sec.eval'), ev || t('fact.noRecord'), r.evaluation && 'eval'),
+        fact(t('sec.ia'), ia || t('fact.noRecord'), r.assessment && 'ia', !!ia),
+        fact(t('sec.eval'), ev || t('fact.noRecord'), r.evaluation && 'eval', !!ev),
         fact(t('fact.govRecords'), r.governance ? String(govCount(i)) : t('fact.noneListed'), r.governance && 'gov'),
         fact(t('fact.iceBodies'), iceLaw ? String(bodies.length) : t('fact.notSeparate'), 'ice')),
       h('div', { class: 'pActions' },
@@ -772,16 +776,16 @@ function bodyPanelOf(tile) {
   else secs.push(sect('rec', tn('sec.matched', 1), t4, guideNote(t('body.noRecord'))));
   const flags = flagNodes([joinNote(id), ...iceData.flags.filter(f => f.tile === id).map(flagNote)]);
   if (flags.length) secs.push(sect('diff', t('sec.diff'), null, flags));
-  if (li != null) secs.push(sect('law', t('sec.law'), t('view.wall'), enLang(h('p', { class: 'orig', text: rec(li).law.text })), btn(t('open.name', { name: lawLabel(li) }), () => go({ panel: 'law/' + li }))));
+  if (li != null) secs.push(sect('law', t('sec.law'), t('view.wall'), enLang(h('p', { class: 'orig', text: rec(li).law.text })), btn(t('open.name', { name: lawLabel(li, LANG === 'zh') }), () => go({ panel: 'law/' + li }))));
   const fw = Object.entries(iceData.bodyMentions).find(([, ids]) => ids.includes(id));
   if (fw) secs.push(sect('fw', t('sec.undertaking'), null, btn(lawNode(+fw[0]), () => go({ panel: 'law/' + fw[0] }))));
   if (twins.length) secs.push(sect('twins', t('sec.twins'), String(twins.length),
-    h('div', { class: 'stack' }, twins.map(x => btn((groupLaw(x) || groupOfIce(x).label) + ' · ' + t('sector.n', { s: x.sector }), () => go({ panel: 'body/' + x.id }))))));
+    h('div', { class: 'stack' }, twins.map(x => btn([groupLawIdx(x) != null ? lawNode(groupLawIdx(x)) : enIf(LANG !== 'en', groupOfIce(x).label), ' · ' + t('sector.n', { s: x.sector })], () => go({ panel: 'body/' + x.id }))))));
   const pas = passageSect(passagesFor(null, T.id));
   if (pas) secs.push(pas);
   const ty = typeOf(recordsByRef.get(j.refs?.[0])) || BODY_TYPES[CATEGORY_MARK[T.category]];
   return {
-    crumbs: [sectorCrumb(T.sector), li != null ? crumbBtn(g.label, 'law/' + li) : null],
+    crumbs: [sectorCrumb(T.sector), li != null ? crumbBtn(g.label, 'law/' + li, LANG !== 'en' ? 'en' : null) : null],
     body: [
       h('span', { class: 'badge', text: T.kind === 'body' ? t('body.badge') : t('body.box') }), h('h2', { text: bodyName(T), tabIndex: -1, lang: bodyIsEn(T) ? 'en' : null }), LANG !== 'en' && !bodyIsEn(T) ? enLang(h('p', { class: 'refs', text: T.label })) : null,
       h('div', { class: 'facts' }, facts.map(([k, v, cepsLabel]) => h('div', {}, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v, lang: cepsLabel && LANG !== 'en' ? 'en' : null })))),
@@ -1098,8 +1102,8 @@ function buildSources() {
     h('p', { class: 'plain' }, t('about.1')),
     h('p', { class: 'plain' }, t('about.2')),
     h('dl', { class: 'credits' },
-      h('dt', { text: t('about.source') }), h('dd', {}, enLang(h('span', { text: CITATION })), ' ' + t('about.asof', { date: DATA_DATE })),
-      h('dt', { text: t('about.madeBy') }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), ' (', nameLink(MAKER[1]), ')', fpLogo()),
+      h('dt', { text: t('about.source') }), h('dd', {}, enLang(h('span', { text: CITATION })), t('punct.space') + t('about.asof', { date: DATA_DATE })),
+      h('dt', { text: t('about.madeBy') }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), t('punct.parenOpen'), nameLink(MAKER[1]), t('punct.parenClose'), fpLogo()),
       h('dt', { text: t('about.updated') }), h('dd', { text: UPDATED_DATE }),
       h('dt', { text: t('about.typeface') }), h('dd', { text: t('about.font') }),
       REPO ? [h('dt', { text: t('about.code') }), h('dd', {}, ext(REPO, t('about.repo')), ' · ', ext(REPO + '/issues', t('about.issue')), ' · ', ext(REPO + '/commits/main', t('about.changes')))] : null,

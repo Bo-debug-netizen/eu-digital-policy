@@ -8,7 +8,7 @@ An independent, interactive guide to EU digital legislation and the bodies that 
 
 **Data as of:** 20 October 2026 (CEPS dataset, Fifth Edition)
 
-**Guide last updated:** 18 December 2026
+**Guide last updated:** 19 December 2026
 
 ## Scope
 
