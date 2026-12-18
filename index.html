@@ -18,7 +18,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="EU Digital Policy: 171 applicable EU digital laws, 89 marked for revision, 677 governance mandates.">
-<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-18">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="EU Digital Policy · Independent guide to the CEPS dataset of EU digital laws">
 <meta name="twitter:description" content="An independent interactive guide to the CEPS dataset of EU digital laws (Zenner and Marcus, 2026, Fifth Edition): 171 applicable laws and 677 governance mandates, searchable by law, sector and body.">
@@ -494,7 +494,7 @@ dialog h2 { font-size: var(--fs-5) }
         <div class="introMain">
           <p class="edition">Independent companion to the CEPS dataset, fifth edition, November 2026</p>
           <h1 id="ovTitle">EU digital laws and governance</h1>
-          <p class="byline"><span>Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Data as of 20 October 2026.</span><span>Made by <a class="quiet" href="https://www.linkedin.com/in/bycsr/" target="_blank" rel="author noopener">Bo Yu</a> (<a class="quiet" href="https://www.futureproofsolutions.fr/" target="_blank" rel="noopener">Futureproof Solutions</a>). Updated <time datetime="2026-12-17">17 December 2026</time>.</span></p>
+          <p class="byline"><span>Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS. Data as of 20 October 2026.</span><span>Made by <a class="quiet" href="https://www.linkedin.com/in/bycsr/" target="_blank" rel="author noopener">Bo Yu</a> (<a class="quiet" href="https://www.futureproofsolutions.fr/" target="_blank" rel="noopener">Futureproof Solutions</a>). Updated <time datetime="2026-12-18">18 December 2026</time>.</span></p>
         </div>
         <div class="introSide">
           <p class="lead">An interactive way to read the CEPS dataset of EU digital legislation: every law on the Green Wall, the bodies that govern it on the Governance Iceberg, and the impact-assessment and evaluation record for each. Start with a number below, search for a law or body, or open the Laws table.</p>
@@ -560,7 +560,7 @@ dialog h2 { font-size: var(--fs-5) }
 <footer id="foot">
   <span class="cite">Source: Zenner, K. and Marcus, J.S. (2026), CEPS dataset, Fifth Edition. Not produced or endorsed by CEPS.</span>
   <span class="made"><svg class="fpMark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1 15V1H9.4L8 4H4V7H6.6L5.2 10H4V15Z"/><path opacity=".6" d="M7 15V10L8.4 7H11A1.5 1.5 0 0 0 11 4H9.8L11.2 1A4.5 4.5 0 0 1 11.2 10H10V15Z"/></svg><span>Made by <a class="quiet" href="https://www.linkedin.com/in/bycsr/" target="_blank" rel="author noopener">Bo Yu</a> (<a class="quiet" href="https://www.futureproofsolutions.fr/" target="_blank" rel="noopener">Futureproof Solutions</a>)</span></span>
-  <span>Updated <time datetime="2026-12-17">17 December 2026</time></span>
+  <span>Updated <time datetime="2026-12-18">18 December 2026</time></span>
   <a href="#sources">About, sources and terms</a>
 </footer>
 </div>
@@ -39957,7 +39957,7 @@ function buildSources() {
     h('dl', { class: 'credits' },
       h('dt', { text: 'Source' }), h('dd', { text: CITATION + ' Data as of 20 October 2026.' }),
       h('dt', { text: 'Made by' }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), ' (', nameLink(MAKER[1]), ')', fpLogo()),
-      h('dt', { text: 'Last updated' }), h('dd', { text: '17 December 2026' }),
+      h('dt', { text: 'Last updated' }), h('dd', { text: '18 December 2026' }),
       h('dt', { text: 'Typeface' }), h('dd', { text: 'Instrument Sans, SIL Open Font License 1.1' }),
       h('dt', { text: 'Licences' }), h('dd', {}, 'Code: MIT. This guide’s summaries, discrepancy notes and cross-references: ', ext('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), '. CEPS material: the dataset terms below.')));
   add('status', 'Status key', h('dl', { class: 'statusKey' }, STATUSES.flatMap(s => [h('dt', {}, badge(s)), h('dd', { text: SDEF[s] || '' })])),
@@ -39986,7 +39986,7 @@ function buildSources() {
       f.tile ? btn('View figure box', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('View entry', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
   add('listed', 'General sources listed in the workbook', h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, ext(g.url, g.text), h('small', { class: 'ref', text: g.ref })))));
   add('terms', 'Dataset terms',
-    h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use. The views expressed are the authors’ own and do not represent the position of the European Parliament or the EPP Group. No warranty, express or implied, is given as to the accuracy of the content.'),
+    h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use.'),
     h('p', { class: 'plain' }, 'Cite as: ' + CITATION),
     h('p', { class: 'plain' }, 'Full notice: ', paperLink(policy.notice.page), ' of the policy overview.'));
 }

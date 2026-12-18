@@ -835,7 +835,7 @@ function buildSources() {
       f.tile ? btn('View figure box', () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn('View entry', () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
   add('listed', 'General sources listed in the workbook', h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, ext(g.url, g.text), h('small', { class: 'ref', text: g.ref })))));
   add('terms', 'Dataset terms',
-    h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use. The views expressed are the authors’ own and do not represent the position of the European Parliament or the EPP Group. No warranty, express or implied, is given as to the accuracy of the content.'),
+    h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use.'),
     h('p', { class: 'plain' }, 'Cite as: ' + CITATION),
     h('p', { class: 'plain' }, 'Full notice: ', paperLink(policy.notice.page), ' of the policy overview.'));
 }

@@ -6,7 +6,7 @@ An independent, interactive guide to EU digital legislation and the bodies that 
 
 [![EU Digital Policy: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/)
 
-**Last updated:** 17 December 2026
+**Last updated:** 18 December 2026
 
 ## What is in it
 
@@ -40,7 +40,7 @@ When you cite the data, use the citation the dataset asks for:
 
 > Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.
 
-EU Digital Policy is an independent, unofficial companion. It is not produced, reviewed or endorsed by CEPS or the authors. The views in the dataset are the authors' own and do not represent the position of the European Parliament or the EPP Group. The authors give no warranty as to the accuracy of the content, and neither does this guide. Its summaries, cross-references and discrepancy notes are its own and should be checked against the original publication before being cited.
+EU Digital Policy is an independent, unofficial companion. It is not produced, reviewed or endorsed by CEPS or the authors. Its summaries, cross-references and discrepancy notes are its own, come without warranty, and should be checked against the original publication before being cited.
 
 ## Licences
 
@@ -50,7 +50,7 @@ Different terms apply to different parts of this repository.
 |---|---|
 | The code: `source/app.js`, `styles.css`, `shell.html`, `build.js`, `publish.js`, `social-card.html`, `404.html`, and the same code inside `index.html` | [MIT](LICENSE), © 2026 Bo Yu (Futureproof Solutions) |
 | This guide's own text: the summaries of the policy overview, the discrepancy notes and the cross-references between laws, bodies and passages | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit "Bo Yu (Futureproof Solutions), EU Digital Policy" and link to the site |
-| The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | Copyright CEPS 2026. Free to use for any purpose, unchanged or modified, and to distribute, provided the source is properly attributed and nothing suggests that CEPS endorses the use. No warranty as to accuracy. Full notice: page 2 of the [policy overview](ceps/Dataset_112026-Policy-overview.pdf) |
+| The CEPS dataset: workbook records, figures, tables and the files in [`ceps/`](ceps/) | Copyright CEPS 2026. Free to use for any purpose, unchanged or modified, and to distribute, provided the source is properly attributed and nothing suggests that CEPS endorses the use. Full notice: page 2 of the [policy overview](ceps/Dataset_112026-Policy-overview.pdf) |
 | Instrument Sans | [SIL Open Font License 1.1](source/fonts/OFL.txt) |
 | The EU Digital Policy logo | © 2026 Bo Yu (Futureproof Solutions). Use it to refer or link to this guide. The icon set is part of the code (MIT) |
 | The Futureproof Solutions name, symbol and wordmark | © Futureproof Solutions. Not covered by the licences above |
