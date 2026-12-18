@@ -318,6 +318,7 @@ async function run(wsUrl) {
             !!pick && !pick.closest('[hidden]') && pick.querySelector('[aria-pressed=true]')?.dataset.lang === ${JSON.stringify(l)} || 'the language switch is missing or wrong',
             new URLSearchParams(location.search).get('lang') === ${JSON.stringify(l)} || 'the address lacks lang=' + ${JSON.stringify(l)},
             shareUrl().includes('lang=' + ${JSON.stringify(l)}) || 'share link ' + shareUrl(),
+            [...document.querySelectorAll('a[href*="futureproofsolutions"]')].every(a => a.getAttribute('href') === ${JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', l + '.json'), 'utf8')).companyUrl || meta.company.url)}) || 'the company link does not open the site in this language',
             ...${JSON.stringify(TYPO[l] || [])}.map(([src, msg]) => { const m = text.match(new RegExp('.{0,24}(?:' + src + ').{0,24}')); return !m || msg + ': ' + m[0]; })]; })()`);
         for (const x of r) if (x !== true) fail(where, x);
         if (errors.length > before) fail(where, 'console error: ' + errors.slice(before).join(' | '));

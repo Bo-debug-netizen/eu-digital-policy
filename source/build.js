@@ -127,6 +127,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const pretty = prettyOf(meta.updated);
 const CITATION = 'Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.';
 const people = [meta.person, meta.company];
+for (const l of LANGS) if (i18n[l].companyUrl && !/^https:\/\/[^\s"'<>]+$/.test(i18n[l].companyUrl)) throw new Error(l + ': companyUrl must be a plain https address');
 for (const o of [...people, { url: meta.repo }]) if (o.url && !/^https:\/\/[^\s"'<>]+$/.test(o.url)) throw new Error('maker and repository links must be plain https addresses: ' + o.url);
 const aLink = (o, rel) => o.url ? '<a class="quiet" href="' + o.url + '" target="_blank" rel="' + (rel || 'noopener') + '">' + o.name + '</a>' : o.name;
 const mdLink = o => o.url ? '[' + o.name + '](' + o.url + ')' : o.name;

@@ -5,6 +5,7 @@
   "htmlLang": "fr",
   "locale": "fr-FR",
   "pickLabel": "Langue",
+  "companyUrl": "https://www.futureproofsolutions.fr/fr/",
   "_about": "French version of EU Digital Policy. ui and text are the guide's translations (English authoritative). titles: official French titles from EUR-Lex / Publications Office (CELLAR), each checked on the EUR-Lex French page, 2026-12-18. bodies: official French names from the founding act, the EU institutions list, the Comitology Register or IATE (reliability 3+); null keeps the English name.",
   "titles": {
     "12": {

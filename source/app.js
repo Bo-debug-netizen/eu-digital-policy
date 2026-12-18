@@ -608,6 +608,10 @@ const sectorCrumb = s => crumbBtn(t('sector.n', { s }) + ' · ' + sectorName(s),
 
 const PUBLIC_URL = '{{URL}}', REPO = '{{REPO}}';
 const MAKER = JSON.parse('{{MAKER_JSON}}');   // [person, company], each { name, url }
+// the company's site in the reader's language: its bare address always opens French, so meta.json gives the English one
+// (English and Chinese readers) and a language file may give its own (French: /fr/)
+const COMPANY_EN = MAKER[1]?.url;
+if (L.companyUrl && MAKER[1]) MAKER[1].url = L.companyUrl;
 const nameLink = (m, rel) => m.url ? h('a', { class: 'quiet', href: m.url, target: '_blank', rel: rel || 'noopener', text: m.name }) : m.name;
 function fpLogo() {
   const t = $('fpLogo');
@@ -1323,6 +1327,7 @@ function translateShell() {
       el.replaceChildren(...tNodes(el.dataset.t, slots));
     }
     for (const el of document.querySelectorAll('[data-ta]')) for (const pair of el.dataset.ta.split(';')) { const [attr, key] = pair.split(':'); el.setAttribute(attr, t(key)); }
+    if (COMPANY_EN && L.companyUrl) for (const el of document.querySelectorAll('a[href="' + COMPANY_EN + '"]')) el.href = L.companyUrl;
     for (const el of document.querySelectorAll('[data-slot=maker]')) for (const n of el.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(' (', t('punct.parenOpen')).replace(')', t('punct.parenClose'));
     for (const el of document.querySelectorAll('[data-slot=citation]')) el.setAttribute('lang', 'en');
     for (const sel of ['#wallTpl', '#iceTpl']) $(sel.slice(1)).content.firstElementChild?.setAttribute('lang', 'en');   // the figures are CEPS's, in English

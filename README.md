@@ -39,7 +39,7 @@ Cite the data in the form the dataset asks for:
 ## Credits and licences
 
 - **Data, figures and policy overview:** Copyright CEPS 2026. Free to use for any purpose, unchanged or modified, provided the source is properly attributed and nothing suggests that CEPS endorses the use ([full notice](ceps/Dataset_112026-Policy-overview.pdf), page 2).
-- **EU Digital Policy (this guide):** made by [Bo Yu](https://www.linkedin.com/in/bycsr/) ([Futureproof Solutions](https://www.futureproofsolutions.fr/)).
+- **EU Digital Policy (this guide):** made by [Bo Yu](https://www.linkedin.com/in/bycsr/) ([Futureproof Solutions](https://www.futureproofsolutions.fr/?lang=en)).
 - **Licences:** code [MIT](LICENSE); the guide's own text [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited to Bo Yu (Futureproof Solutions), EU Digital Policy; Instrument Sans [SIL OFL 1.1](source/fonts/OFL.txt). The logo and the Futureproof Solutions marks are not covered. See [NOTICE](NOTICE).
 
 EU Digital Policy is not produced, reviewed or endorsed by CEPS or the authors. Its summaries and notes are its own, come without warranty, and should be checked against the original publication before being cited.
