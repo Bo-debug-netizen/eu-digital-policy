@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: >-
+  To cite this guide, use the reference below. To cite the data, use the form
+  the dataset asks for: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU
+  legal and policy instruments for the digital world’, Fifth Edition, CEPS.
+type: software
+title: "EU Digital Policy: an independent guide to the CEPS dataset of EU digital laws"
+abstract: >-
+  An independent, interactive guide to EU digital legislation and the bodies
+  that govern it, built on the CEPS dataset by Kai Zenner and J. Scott Marcus
+  (Fifth Edition, data as of 20 October 2026). Not produced, reviewed or
+  endorsed by CEPS.
+version: 1.0.0
+date-released: 2026-12-18
+authors:
+  - family-names: Yu
+    given-names: Bo
+    affiliation: Futureproof Solutions
+url: "https://bo-debug-netizen.github.io/eu-digital-policy/"
+repository-code: "https://github.com/Bo-debug-netizen/eu-digital-policy"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - EU law
+  - digital policy
+  - regulation
+  - governance
+  - data visualisation
+references:
+  - type: data
+    title: "A dataset of EU legal and policy instruments for the digital world"
+    authors:
+      - family-names: Zenner
+        given-names: Kai
+      - family-names: Marcus
+        given-names: J. Scott
+    year: 2026
+    edition: Fifth Edition
+    publisher:
+      name: CEPS
+    notes: Data as of 20 October 2026.
