@@ -39970,7 +39970,7 @@ function bodyPanel(key) {
 function bodyPanelOf(tile) {
   const T = tile, id = T.id;
   const g = groupOfIce(T), j = join(T.id), li = j.law, twins = iceData.tiles.filter(x => x.kind === 'body' && x.label.toLowerCase() === T.label.toLowerCase() && x !== T);
-  const facts = [[t('fact.type'), t.category && category(t.category)], [t('fact.shading'), t.classification && classification(t.classification)], [t('fact.badge'), t.countMark], [t('fact.group'), g?.label]].filter(x => x[1]);
+  const facts = [[t('fact.type'), T.category && category(T.category)], [t('fact.shading'), T.classification && classification(T.classification)], [t('fact.badge'), T.countMark], [t('fact.group'), g?.label]].filter(x => x[1]);
   const secs = [], t4 = t('ref.table4');
   if (j.refs?.length) secs.push(sect('rec', tn('sec.matched', j.refs.length), t4,
     j.refs.map(ref => [h('small', { class: 'ref flush', text: ref }), recordNodes(recordsByRef.get(ref))])));
@@ -39982,7 +39982,7 @@ function bodyPanelOf(tile) {
   if (fw) secs.push(sect('fw', t('sec.undertaking'), null, btn(lawName(+fw[0]), () => go({ panel: 'law/' + fw[0] }))));
   if (twins.length) secs.push(sect('twins', t('sec.twins'), String(twins.length),
     h('div', { class: 'stack' }, twins.map(x => btn((groupLaw(x) || groupOfIce(x).label) + ' · ' + t('sector.n', { s: x.sector }), () => go({ panel: 'body/' + x.id }))))));
-  const pas = passageSect(passagesFor(null, t.id));
+  const pas = passageSect(passagesFor(null, T.id));
   if (pas) secs.push(pas);
   const ty = typeOf(recordsByRef.get(j.refs?.[0])) || BODY_TYPES[CATEGORY_MARK[T.category]];
   return {
