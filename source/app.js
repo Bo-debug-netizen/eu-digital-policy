@@ -30,6 +30,12 @@ function ext(url, label) {
   return /^https?:\/\//i.test(url || '') ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, label, icon('external', 'ext')) : h('span', { text: label });
 }
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
+// where a link goes, in words, for the services the workbook links to most; anything else shows its address
+const SITES = [[/(^|\.)eur-lex\.europa\.eu$/, 'EUR-Lex'], [/^oeil(\.secure)?\.europarl\.europa\.eu$/, 'Legislative Observatory'],
+  [/(^|\.)europarl\.europa\.eu$/, 'European Parliament'], [/^op\.europa\.eu$/, 'Publications Office of the EU'], [/(^|\.)(ec|commission)\.europa\.eu$/, 'European Commission']];
+const siteName = url => { const hn = host(url); return (SITES.find(([re]) => re.test(hn)) || [null, hn])[1]; };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fmtDate = d => d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
 const PAPER = 'ceps/Dataset_112026-Policy-overview.pdf';
 // the citation the dataset itself asks for (policy overview, edition statement)
 const CITATION = 'Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.';
@@ -59,6 +65,11 @@ const SDEF = Object.fromEntries([...document.querySelectorAll('#statusDefs dt')]
 const badge = status => h('span', { class: 'badge ' + SC[status], title: SDEF[status] }, h('i', { class: 'dot' }), status);
 // the workbook's own key (Table 1, B22:E23) labels and words two statuses differently from Figure 2
 const WB_STATUS = Object.fromEntries((workbook.statusKey?.items || []).map(x => [x.status, x]));
+// the workbook's nine body types (Table 4, B97:J98); each governance record opens with its type's mark, ❶ to ❾
+const BODY_TYPES = Object.fromEntries((workbook.bodyTypes?.items || []).map(x => [x.mark, x]));
+const CATEGORY_MARK = { 'EU Institutions': '❶', 'Executive Agencies': '❷', 'Decentralised Agencies': '❸', 'EU bodies': '❹', 'Comitology Committee': '❺',
+  'Public Authority Networks and Boards': '❻', 'Independent Expert and Stakeholder Bodies': '❼', 'Formally Appointed Organisation': '❽', 'Joint Undertakings': '❾' };
+const typeOf = record => BODY_TYPES[(record?.text || '').trim()[0]];
 
 /* provenance: CEPS wording is quoted with its source; the guide's own notes carry a tag */
 const guideNote = (...kids) => h('p', { class: 'gnote' }, h('span', { class: 'tag', text: 'Guide’s note' }), ' ', ...kids);
@@ -397,7 +408,7 @@ function noteNode(text) {
       let before = line.slice(start, m.index), label = '';
       const lab = before.match(/\b(links?)\s*:\s*$/i);
       if (lab) { label = lab[1] + ' · '; before = before.slice(0, lab.index); }
-      li.append(before, ext(m[0], label + host(m[0])));
+      li.append(before, ext(m[0], label + siteName(m[0])));
       start = m.index + m[0].length;
     }
     li.append(line.slice(start));
@@ -414,7 +425,7 @@ function deadLinkNote(url) {
 }
 function recordNodes(record, text, quiet) {
   const out = [h('p', { class: 'orig', text: text ?? record.text })];
-  if (record.url) out.push(h('p', { class: 'recLink' }, ext(record.url, 'Open linked source'), h('small', { class: 'ref', text: host(record.url) })), quiet ? null : deadLinkNote(record.url));
+  if (record.url) out.push(h('p', { class: 'recLink' }, h('span', { class: 'src', text: 'Linked source: ' }), ext(record.url, siteName(record.url))), quiet ? null : deadLinkNote(record.url));
   if (record.notes?.length) out.push(h('p', { class: 'lbl', text: 'Workbook comment' }), ...record.notes.map(noteNode));
   if (record.comparison) out.push(guideNote(record.comparison));
   return out;
@@ -458,23 +469,68 @@ function fpLogo() {
   return a;
 }
 const shareUrl = hash => (PUBLIC_URL || location.href.split('#')[0]) + (hash ?? location.hash);
-function copyLink(b, url, idle) {
+function copyText(b, text, idle, doneLabel) {
   const lab = b.querySelector('.lab') || b, mark = b.querySelector('use'), was = mark?.getAttribute('href');
   const done = () => {
-    lab.textContent = 'Link copied'; mark?.setAttribute('href', '#i-check'); $('live').textContent = 'Link copied';
+    lab.textContent = doneLabel; mark?.setAttribute('href', '#i-check'); $('live').textContent = doneLabel;
     setTimeout(() => { lab.textContent = idle; if (was) mark.setAttribute('href', was); }, 1600);
   };
   const legacy = () => {   // older browsers, or a refused clipboard: copy through a hidden field, then give focus back
-    const back = document.activeElement, t = h('textarea', { value: url, className: 'sr', 'aria-hidden': 'true' });
+    const back = document.activeElement, t = h('textarea', { value: text, className: 'sr', 'aria-hidden': 'true' });
     document.body.append(t); t.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch {}
     t.remove();
     (back?.isConnected ? back : b).focus({ preventScroll: true });
-    if (ok) done(); else prompt('Copy this link', url);
+    if (ok) done(); else prompt('Copy this text', text);
   };
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, legacy); else legacy();
 }
-const copyBtn = (hash, label = 'Copy link', cls = 'btn') => btn(label, e => copyLink(e.currentTarget, shareUrl(hash), label), cls, 'link');
+const copyBtn = (hash, label = 'Copy link', cls = 'btn') => btn(label, e => copyText(e.currentTarget, shareUrl(hash), label, 'Link copied'), cls, 'link');
+// the dataset's own citation, unchanged, then where in it, the data date, and where it was read
+function citeFor(kind, id, hash) {
+  let pin = '';
+  if (kind === 'law') pin = 'Workbook Table 1, cell ' + rec(id).law.ref + ': ' + lawName(id) + (lawRefs(id) ? ', ' + lawRefs(id) : '') + '; status ‘' + cells[id].status + '’ as of ' + DATA_DATE + '. ';
+  else if (kind === 'body') {
+    const t = iceById.get(id), ref = join(t.id).refs?.[0], g = groupOfIce(t);
+    pin = (ref ? 'Workbook Table 4, cell ' + ref : 'Figure 3, sector ' + t.sector) + ': ' + t.label + (g && g !== t ? ', under ' + g.label : '') + '. Data as of ' + DATA_DATE + '. ';
+  } else if (kind === 'finding') {
+    const r = policy.sections[id];
+    pin = 'Policy overview, ' + (r.endPage > r.page ? 'pp. ' + (r.page - 2) + '–' + (r.endPage - 2) : 'p. ' + (r.page - 2)) + (r.heading ? ', ‘' + r.heading + '’' : '') + '. ';
+  }
+  return CITATION + ' ' + pin + 'Viewed in EU Digital Policy, an independent guide: ' + shareUrl(hash) + ' (accessed ' + fmtDate(new Date()) + ').';
+}
+const citeBtn = (make, cls = 'btn') => {
+  const b = btn('Copy citation', e => copyText(e.currentTarget, make(), 'Copy citation', 'Citation copied'), cls, 'file');
+  b.title = 'Copy the dataset’s citation with this record’s place in it';
+  return b;
+};
+// laws that share a governance body with law i, with the shared bodies; the most shared first
+let lawBodies = null;
+function connectedLaws(i) {
+  lawBodies ??= new Map(lawIds.filter(j => iceLawOf.has(j)).map(j => [j, new Map(bodiesOfLaw(j).map(b => [b.label.toLowerCase(), b.label]))]));
+  const mine = lawBodies.get(i);
+  if (!mine) return [];
+  const out = [];
+  for (const [j, theirs] of lawBodies) if (j !== i) {
+    const shared = [...theirs.keys()].filter(k => mine.has(k)).map(k => mine.get(k));
+    if (shared.length) out.push([j, shared]);
+  }
+  return out.sort((a, b) => b[1].length - a[1].length || lawName(a[0]).localeCompare(lawName(b[0])));
+}
+function connectedSect(i) {
+  const list = connectedLaws(i);
+  if (!list.length) return null;
+  const item = ([j, shared]) => h('button', { type: 'button', class: 'pill conn', onclick: () => go({ panel: 'law/' + j }) },
+    h('b', { text: lawName(j) }), h('small', { text: 'Shares ' + (shared.length > 2 ? shared.slice(0, 2).join(', ') + ' and ' + (shared.length - 2) + ' more' : shared.join(' and ')) }));
+  const box = h('div', { class: 'stack' }, list.slice(0, 8).map(item));
+  if (list.length > 8) box.append(btn('Show all ' + list.length, e => { e.currentTarget.replaceWith(...list.slice(8).map(item)); }, 'linkBtn'));
+  return sect('conn', 'Connected laws', String(list.length),
+    h('p', { class: 'plain small', text: 'Laws whose governance shares a body with this one on the Governance Iceberg.' }), box);
+}
+const keyLine = (kind, status) => {   // the workbook's own key to how Table 2 or 3 records a law of this status
+  const k = workbook.recordKeys?.[kind]?.items.find(x => x.status === status);
+  return k ? h('p', { class: 'def' }, h('span', { class: 'src', text: (kind === 'assessment' ? 'Table 2' : 'Table 3') + ' key, ' + k.label + ':' }), ' “' + k.text + '”') : null;
+};
 function lawPanel(i) {
   const r = rec(i), c = cells[i], s = sectorOf(i), iceLaw = iceLawOf.get(i), bodies = bodiesOfLaw(i);
   const ia = recBody(r.assessment, i), ev = recBody(r.evaluation, i);
@@ -483,14 +539,14 @@ function lawPanel(i) {
   const secs = [sect('entry', 'Workbook entry', 'Workbook Table 1 · ' + r.law.ref, recordNodes(r.law, null, true))];
   const diffs = lawDiffs(i);
   if (diffs.length) secs.push(sect('diff', 'Differences between sources', null, diffs));
-  if (r.assessment) secs.push(sect('ia', 'Impact assessment', 'Workbook Table 2 · ' + r.assessment.ref, recordNodes(r.assessment, ia)));
-  if (r.evaluation) secs.push(sect('eval', 'Evaluation', 'Workbook Table 3 · ' + r.evaluation.ref, recordNodes(r.evaluation, ev)));
+  if (r.assessment) secs.push(sect('ia', 'Impact assessment', 'Workbook Table 2 · ' + r.assessment.ref, keyLine('assessment', c.status), recordNodes(r.assessment, ia)));
+  if (r.evaluation) secs.push(sect('eval', 'Evaluation', 'Workbook Table 3 · ' + r.evaluation.ref, keyLine('evaluation', c.status), recordNodes(r.evaluation, ev)));
   if (r.governance) {
     const [group, ...mech] = r.governance;
     secs.push(sect('gov', 'Governance', 'Workbook Table 4 · ' + group.ref, recordNodes(group),
       h('ul', { class: 'mand' }, mech.map(m => {
-        const box = iceByRef.get(m.ref);
-        return h('li', {}, h('small', { class: 'ref', text: m.ref }), recordNodes(m),
+        const box = iceByRef.get(m.ref), ty = typeOf(m);
+        return h('li', {}, h('p', { class: 'mHead' }, h('small', { class: 'ref flush', text: m.ref }), ty ? h('span', { class: 'type', title: ty.text, text: ty.mark + ' ' + ty.name }) : null), recordNodes(m),
           box ? btn('On the Iceberg: ' + mark(box), () => go({ panel: 'body/' + box.id })) : flagNodes(iceData.flags.filter(f => f.ref === m.ref).map(f => f.note)));
       }))));
   }
@@ -507,6 +563,8 @@ function lawPanel(i) {
       h('div', { class: 'stack' }, mentions.map(id => { const t = iceById.get(id); return btn(groupOfIce(t).label + ' · ' + t.label, () => go({ panel: 'body/' + id })); })));
   }
   secs.push(sect('ice', 'Governance Iceberg', 'Figure 3', iceKids));
+  const conn = connectedSect(i);
+  if (conn) secs.push(conn);
   const pas = passageSect(passagesFor(i, null));
   if (pas) secs.push(pas);
   const sd = workbook.sectors[s];
@@ -523,8 +581,8 @@ function lawPanel(i) {
         fact('Governance records', r.governance ? String(govCount(i)) : 'None listed', r.governance && 'gov'),
         fact('Bodies on the Iceberg', iceLaw ? String(bodies.length) : 'Not shown separately', 'ice')),
       h('div', { class: 'pActions' },
-        /^https?:\/\//i.test(r.law.url || '') ? h('a', { class: 'btn', href: r.law.url, target: '_blank', rel: 'noopener noreferrer', title: r.law.url }, host(r.law.url), icon('external', 'ext')) : null,
-        copyBtn(),
+        /^https?:\/\//i.test(r.law.url || '') ? h('a', { class: 'btn', href: r.law.url, target: '_blank', rel: 'noopener noreferrer', title: r.law.url }, siteName(r.law.url), icon('external', 'ext')) : null,
+        copyBtn(), citeBtn(() => citeFor('law', i)),
         R.view !== 'wall' ? btn('Show on the Green Wall', () => go({ view: 'wall', sub: '' }), 'btn', 'wall') : null,
         iceLaw && R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
       deadLinkNote(r.law.url),
@@ -547,15 +605,17 @@ function bodyPanel(id) {
   const fw = Object.entries(iceData.bodyMentions).find(([, ids]) => ids.includes(t.id));
   if (fw) secs.push(sect('fw', 'Green Wall entry for the undertaking', null, btn(lawName(+fw[0]), () => go({ panel: 'law/' + fw[0] }))));
   if (twins.length) secs.push(sect('twins', 'Same body in other law groups', String(twins.length),
-    h('div', { class: 'stack' }, twins.map(x => btn(x.sector + ' · ' + groupOfIce(x).label + (x.countMark ? ' · ' + x.countMark : ''), () => go({ panel: 'body/' + x.id }))))));
+    h('div', { class: 'stack' }, twins.map(x => btn((groupLaw(x) || groupOfIce(x).label) + ' · Sector ' + x.sector, () => go({ panel: 'body/' + x.id }))))));
   const pas = passageSect(passagesFor(null, t.id));
   if (pas) secs.push(pas);
+  const ty = typeOf(recordsByRef.get(j.refs?.[0])) || BODY_TYPES[CATEGORY_MARK[t.category]];
   return {
     crumbs: [sectorCrumb(t.sector), li != null ? crumbBtn(g.label, 'law/' + li) : null],
     body: [
       h('span', { class: 'badge', text: t.kind === 'body' ? 'Governance body' : 'Iceberg box' }), h('h2', { text: t.label, tabIndex: -1 }),
       h('div', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v })))),
-      h('div', { class: 'pActions' }, copyBtn(), R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
+      ty && t.kind === 'body' ? h('p', { class: 'def statusNote' }, h('span', { class: 'src', text: 'Workbook Table 4, ' + ty.mark + ' ' + ty.name + ':' }), ' “' + ty.text + '”') : null,
+      h('div', { class: 'pActions' }, copyBtn(), t.kind === 'body' ? citeBtn(() => citeFor('body', id)) : null, R.view !== 'iceberg' ? btn('Show on the Iceberg', () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
       ...secs]
   };
 }
@@ -635,12 +695,16 @@ function buildLaws() {
       h('td', { class: 'n', text: iceLawOf.has(i) ? String(bodiesOfLaw(i).length) : '—' })));
   }
 }
-function refreshLaws() {
+function shownLaws() {   // the entries the Laws table shows, in its order
   const ids = lawIds.filter(pass);
   if (sortCol >= 0) {
     const f = lawCols[sortCol][1];
     ids.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
   }
+  return ids;
+}
+function refreshLaws() {
+  const ids = shownLaws();
   $('lawsTable').tBodies[0].replaceChildren(...ids.map(i => lawRows.get(i)));
   if (!ids.length) $('lawsTable').tBodies[0].append(h('tr', { class: 'empty' }, h('td', { colSpan: lawCols.length }, 'No entries match these filters. ', btn('Clear filters', clearFilters, 'pill', 'close'))));
   [...$('lawsTable').tHead.rows[0].cells].forEach((th, k) => {
@@ -652,12 +716,17 @@ function markLawRow() {
   const li = lawIdx();
   for (const [i, tr] of lawRows) tr.classList.toggle('current', li === i);
 }
+// the Laws table as shown (filters and order), with each row's workbook cell and links, for spreadsheets
 function lawsCsv() {
-  const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [['Law', 'References', 'Sector', 'Status', 'Impact assessment', 'Evaluation', 'Governance records', 'Iceberg bodies', 'Source link']];
-  for (const i of lawIds.filter(pass)) rows.push([lawName(i), lawRefs(i), sectorOf(i) + ' · ' + sectorName(sectorOf(i)), cells[i].status, recBody(rec(i).assessment, i), recBody(rec(i).evaluation, i), rec(i).governance ? govCount(i) : '', iceLawOf.has(i) ? bodiesOfLaw(i).length : '', rec(i).law.url || '']);
-  rows.push([], ['Source: ' + CITATION + ' Data as of 20 October 2026.']);
-  const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'eu-digital-laws-ceps-2026.csv' });
+  // a cell starting with = + - or @ would be read as a formula: an apostrophe keeps it text, and spreadsheets do not show it
+  const cell = v => { const t = String(v); return '"' + (/^[-=+@]/.test(t) || t.charCodeAt(0) < 32 ? "'" + t : t).replace(/"/g, '""') + '"'; };
+  const rows = [['Law', 'References', 'Sector', 'Status', 'Impact assessment', 'Evaluation', 'Governance records', 'Iceberg bodies', 'Workbook cell', 'Source link', 'Guide link']];
+  for (const i of shownLaws()) rows.push([lawName(i), lawRefs(i), sectorOf(i) + ' · ' + sectorName(sectorOf(i)), cells[i].status, recBody(rec(i).assessment, i), recBody(rec(i).evaluation, i),
+    rec(i).governance ? govCount(i) : '', iceLawOf.has(i) ? bodiesOfLaw(i).length : '', 'Table 1, ' + rec(i).law.ref, rec(i).law.url || '', shareUrl(hrefFor({ view: 'laws', sub: '', panel: 'law/' + i }))]);
+  rows.push([], ['Source: ' + CITATION + ' Data as of ' + DATA_DATE + '. The status labels are the dataset’s own.'],
+    ['Exported from EU Digital Policy, an independent guide: ' + shareUrl(hrefFor({ panel: '' })) + ' (' + fmtDate(new Date()) + '). Cells that would start with =, +, - or @ begin with an apostrophe so that spreadsheets keep them as text.']);
+  const name = 'eu-digital-laws-ceps-2026' + (fSub() ? '-' + fSub().split('+').join('-') : '') + '.csv';
+  const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -803,7 +872,8 @@ function buildOverview() {
         r.number ? null : h('small', { class: 'grp', text: r.group }),
         h('h3', { text: headline(r), tabIndex: -1 }),
         r.heading ? h('p', { class: 'authorHead' }, h('span', { class: 'src', text: 'Authors’ heading' }), '“' + r.heading + '”') : null,
-        h('p', { class: 'meta' }, paperLink(r.page, r.endPage), copyBtn('#overview/findings/p' + i, 'Copy link', 'linkBtn'))),
+        h('p', { class: 'meta' }, paperLink(r.page, r.endPage), copyBtn('#overview/findings/p' + i, 'Copy link', 'linkBtn'),
+          citeBtn(() => citeFor('finding', i, '#overview/findings/p' + i), 'linkBtn'))),
       h('p', { class: 'txt' }, h('span', { class: 'tag', text: 'Guide’s summary' }), r.text),
       related.length ? h('div', { class: 'fRel' }, related) : null));
   });
@@ -854,6 +924,10 @@ function buildSources() {
     h('p', { class: 'plain' }, 'Every status is as of ' + DATA_DATE + '. Of the 89 laws marked for revision, Figure 4 counts 26 with no Commission proposal tabled yet. ', paperLink(11)),
     guideNote(CAUTION),
     h('p', { class: 'plain' }, 'The Green Wall shows ' + lawIds.length + ' entries. One entry can cover several acts, which is why the source counts 171 applicable laws.'));
+  if (workbook.bodyTypes) add('types', 'Body types',
+    h('p', { class: 'plain' }, 'Workbook Table 4 sorts the governance bodies into nine types and defines each. Every governance record opens with its type’s mark, ❶ to ❾.'),
+    h('dl', { class: 'typeKey' }, workbook.bodyTypes.items.map(x => h('div', {}, h('dt', { text: x.mark + ' ' + x.name }), h('dd', { text: '“' + x.text + '”' })))),
+    h('p', { class: 'src', text: 'Workbook Table 4, cells ' + workbook.bodyTypes.ref }));
   add('files', 'Source files', h('ul', { class: 'fileList' },
     h('li', {}, h('a', { href: PAPER, target: '_blank', rel: 'noopener' }, icon('file'), 'Policy overview (PDF) · November 2026')),
     h('li', {}, h('a', { href: 'ceps/Figure-2-Green-Wall.pdf', target: '_blank', rel: 'noopener' }, icon('file'), 'Figure 2 · Green Wall')),
@@ -893,6 +967,7 @@ function buildSources() {
   add('terms', 'Dataset terms',
     h('p', { class: 'plain' }, 'Copyright CEPS 2026. The dataset may be used for any purpose, unchanged or modified, and freely distributed, provided the source is properly attributed and nothing suggests that CEPS endorses the use.'),
     h('p', { class: 'plain' }, 'Cite as: ' + CITATION),
+    h('p', {}, citeBtn(() => CITATION)),
     h('p', { class: 'plain' }, 'Full notice: ', paperLink(policy.notice.page), ' of the policy overview.'));
 }
 
@@ -1116,7 +1191,10 @@ function render() {
     const n = $('n-' + R.sub.slice(1));
     if (R.sub[0] === 'n' && n) { n.scrollIntoView({ block: 'start' }); flash(n); n.querySelector('h3').focus({ preventScroll: true }); } else $('v-sources').scrollTop = 0;
   }
-  document.title = ({ overview: 'Overview', laws: 'Laws', wall: 'Green Wall', iceberg: 'Governance Iceberg', sources: 'Sources & method' })[R.view] + ' · EU Digital Policy';
+  // the tab names the open record, so bookmarks, history and printouts say what they are
+  const record = $('panel').hidden ? '' : $('pBody').querySelector('h2')?.textContent;
+  document.title = [record, ({ overview: 'Overview', laws: 'Laws', wall: 'Green Wall', iceberg: 'Governance Iceberg', sources: 'Sources & method' })[R.view], 'EU Digital Policy'].filter(Boolean).join(' · ');
+  $('printHead').textContent = 'EU Digital Policy · ' + shareUrl() + ' · CEPS data as of ' + DATA_DATE + ' · printed ' + fmtDate(new Date());
 }
 buildOverview();
 buildLaws();

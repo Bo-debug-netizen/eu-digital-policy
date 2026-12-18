@@ -75,9 +75,12 @@ async function run(wsUrl) {
   let loads = 0;
   async function open(hash, width, height) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 });
-    await send('Page.navigate', { url: 'about:blank' });
-    await send('Page.navigate', { url: PAGE + '?check=' + (++loads) + hash });
-    if (!await until('document.readyState === "complete" && /EU Digital Policy$/.test(document.title)')) throw new Error('the page did not finish loading');
+    for (let attempt = 1; ; attempt++) {   // a busy machine can stall one load of the 6 MB page: try once more before failing
+      await send('Page.navigate', { url: 'about:blank' });
+      await send('Page.navigate', { url: PAGE + '?check=' + (++loads) + hash });
+      if (await until('document.readyState === "complete" && /EU Digital Policy$/.test(document.title)', 30000)) break;
+      if (attempt === 2) throw new Error('the page did not finish loading');
+    }
     await sleep(150);   // let the resize observers and the first frame settle
   }
   const HELPERS = `(() => {
@@ -105,7 +108,13 @@ async function run(wsUrl) {
     ['#laws', s => [s.rows === 158 || 'rows ' + s.rows]],
     ['#laws/G+upd', s => [s.rows === count('Updated law', 'G') || 'rows ' + s.rows + ', expected ' + count('Updated law', 'G')]],
     ['#laws~law/66', s => [s.panel === 'General Data Protection Regulation (GDPR)' || 'panel ' + s.panel,
-      /as of 20 October 2026/.test(s.panelText) || 'no status date in the record', /Guide’s note/.test(s.panelText) || 'no guide’s note in the record']],
+      s.title === 'General Data Protection Regulation (GDPR) · Laws · EU Digital Policy' || 'tab title ' + s.title,
+      /as of 20 October 2026/.test(s.panelText) || 'no status date in the record', /Guide’s note/.test(s.panelText) || 'no guide’s note in the record'],
+      `(() => { const c = citeFor('law', 66);
+        return [c.startsWith(CITATION + ' Workbook Table 1, cell G7: General Data Protection Regulation (GDPR), (EU) 2016/679; status ‘Updated law’ as of 20 October 2026.') || 'citation: ' + c,
+          c.includes(PUBLIC_URL + '#laws~law/66') || 'citation lacks the link',
+          [...document.querySelectorAll('#ps-conn .conn b')].some(b => b.textContent === 'ePrivacy Directive') || 'connected laws lack the ePrivacy Directive',
+          [...document.querySelectorAll('#ps-gov .type')].some(t => t.textContent === '❹ EU Body') || 'governance records lack their type'] })()`],
     ['#wall~law/122', s => [s.panel === 'AI Act' || 'panel ' + s.panel, /Finding 3 names the 2024 AI Act/.test(s.panelText) || 'AI Act note missing'],
       `[document.querySelectorAll('#v-wall button.tile').length === 170 || 'wall boxes ' + document.querySelectorAll('#v-wall button.tile').length]`],
     ['#wall~law/91', s => [/Legislative Observatory, 2022\/0084\(COD\)/.test(s.panelText) || 'old-address note missing']],
@@ -167,6 +176,36 @@ async function run(wsUrl) {
       if (errors.length > before) fail(where, 'console error: ' + errors.slice(before).join(' | '));
     } catch (e) { fail(where, e.message); }
   }
+  // the CSV as a spreadsheet would receive it, for a filtered table
+  try {
+    await open('#laws/H+proc', 1440, 900);
+    const csv = await evaluate(`(async () => { let blob = null, name = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = b => { blob = b; return 'blob:check'; }; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+      try { lawsCsv(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; }
+      return { name, text: await blob.text() }; })()`);
+    const lines = csv.text.replace(/^﻿/, '').split('\r\n');
+    if (csv.name !== 'eu-digital-laws-ceps-2026-H-proc.csv') fail('CSV', 'file name ' + csv.name);
+    if (!/^"Law","References",.*"Workbook cell","Source link","Guide link"$/.test(lines[0])) fail('CSV', 'header ' + lines[0]);
+    if (!/^"Information Security Regulation",/.test(lines[1]) || lines.length !== 5) fail('CSV', lines.length + ' lines; first row ' + lines[1].slice(0, 60));
+    await open('#laws', 1440, 900);
+    const all = await evaluate(`(async () => { let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = b => { blob = b; return 'blob:check'; }; HTMLAnchorElement.prototype.click = function () {};
+      try { lawsCsv(); } finally { URL.createObjectURL = oc; HTMLAnchorElement.prototype.click = ok; } return blob.text(); })()`);
+    if (/(^|,)"[-=+@]/m.test(all)) fail('CSV', 'a cell starts with a formula character');
+    if ((all.match(/(^|,)"'-/gm) || []).length < 13) fail('CSV', 'cells starting with a hyphen are not kept as text');
+  } catch (e) { fail('CSV', e.message); }
+  // print to PDF: a law record on few pages, with where it came from
+  for (const [hash, maxPages] of [['#laws~law/66', 3], ['#overview', 14]]) {
+    try {
+      await open(hash, 1440, 900);
+      const head = await evaluate(`document.getElementById('printHead').textContent`);
+      if (!head.includes(hash) || !head.includes('20 October 2026')) fail('print ' + hash, 'print header: ' + head);
+      const { data: pdf } = await send('Page.printToPDF', { printBackground: true });
+      const pages = (Buffer.from(pdf, 'base64').toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+      if (!pages || pages > maxPages) fail('print ' + hash, pages + ' pages');
+      else console.log('check: ' + hash + ' prints on ' + pages + (pages === 1 ? ' page' : ' pages'));
+    } catch (e) { fail('print ' + hash, e.message); }
+  }
   for (const [hash, w, hgt, expr] of SMALL) {
     const where = hash + ' at ' + w + ' × ' + hgt;
     try {
@@ -177,7 +216,7 @@ async function run(wsUrl) {
     } catch (e) { fail(where, e.message); }
   }
   ws.close();
-  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length) + ' checks in ' + loads + ' page loads');
+  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + 4) + ' checks in ' + loads + ' page loads');
 }
 
 main().then(() => {
