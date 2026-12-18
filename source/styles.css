@@ -26,7 +26,7 @@
 }
 [hidden] { display: none !important }
 html { -webkit-text-size-adjust: 100% }
-body { margin: 0; height: 100vh; height: 100dvh; background: var(--bg); color: var(--ink); font: 400 var(--fs-3)/var(--lh-ui) var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs-3)/var(--lh-ui) var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
 button, input, select { font: inherit; color: inherit }
 h1, h2, h3, h4 { margin: 0; color: var(--ink); font-weight: var(--bold); line-height: var(--lh-head); letter-spacing: -.015em; text-wrap: balance }
 a { color: var(--accent); text-decoration-thickness: .07em; text-underline-offset: .2em }
@@ -37,7 +37,10 @@ a:hover { color: var(--brand) }
 .skip { position: absolute; left: -999px } .skip:focus { left: 8px; top: 8px; z-index: 60; padding: .5rem .75rem; background: var(--surface); border-radius: var(--r-sm) }
 
 /* ---------- shell ---------- */
-#wrap { max-width: min(2400px, 98vw); margin: 0 auto; padding: 0 clamp(12px, 1.4vw, 32px); height: 100%; display: flex; flex-direction: column }
+/* the whole page scrolls with the browser at every width; on larger screens the header stays at the top and
+   --headH is its height (measured in app.js), so what sticks while the page scrolls sits just below it */
+:root { --headH: 0px }
+#wrap { max-width: min(2400px, 98vw); margin: 0 auto; padding: 0 clamp(12px, 1.4vw, 32px); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column }
 #bar { display: flex; align-items: center; gap: .5rem 1.25rem; flex-wrap: wrap; padding: .75rem 0 }
 .brand { display: inline-flex; align-items: center; gap: .625rem; color: var(--ink); font-size: var(--fs-4); font-weight: var(--bold); letter-spacing: -.01em; text-decoration: none; white-space: nowrap }
 .brand:hover { color: var(--ink) }
@@ -78,12 +81,13 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .madeBy .fpLogo svg { display: block; width: auto; height: 1.125rem }
 
 /* ---------- stage ---------- */
-#stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding-bottom: .625rem; position: relative }
-#main { min-width: 0; min-height: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; container-type: inline-size }
+#stage { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding-bottom: .625rem; position: relative }
+/* clip, not hidden: the box keeps its rounded corners without becoming a scroll area, so headings inside can stick to the screen */
+#main { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; overflow: clip; container-type: inline-size }
 :is(#main, h1, h2, h3)[tabindex="-1"]:focus { outline: none }
-.view { height: 100%; overflow: auto; scrollbar-color: var(--line-2) transparent }
 .view.page { padding: var(--page-pad) var(--pad-x) 4rem }
-.view.fig { display: flex; flex-direction: column; overflow: hidden }
+/* the Wall and the Iceberg are zoomable figures: each fills the screen below the header and pans inside its own area */
+.view.fig { display: flex; flex-direction: column; height: max(18rem, calc(100dvh - var(--headH) - .625rem - 2px)); overflow: hidden }
 .view.page > h1 { font-size: var(--fs-7); line-height: 1.1; letter-spacing: -.03em }
 .view.page h2 { margin: 2.5rem 0 .875rem; font-size: var(--fs-6); letter-spacing: -.02em; scroll-margin-top: 4.5rem }
 .lead { max-width: 68ch; margin: .625rem 0 1.25rem; color: var(--ink-2); font-size: var(--fs-4); line-height: var(--lh-read); text-wrap: pretty }
@@ -204,7 +208,7 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .legend i { align-self: center; width: .625rem; height: .625rem; border-radius: var(--r-xs) }
 .legend b { font-variant-numeric: tabular-nums }
 .readGrid { display: grid; grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: start }
-.rail { position: sticky; top: 0; max-height: calc(100dvh - 7rem); overflow: auto; padding-right: .25rem; font-size: var(--fs-2); scrollbar-width: thin }
+.rail { position: sticky; top: calc(var(--headH) + 1rem); max-height: calc(100dvh - var(--headH) - 2rem); overflow: auto; padding-right: .25rem; font-size: var(--fs-2); scrollbar-width: thin }
 .rail .railGrp { margin: 1.125rem 0 .375rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: var(--bold) }
 .rail .railGrp:first-child { margin-top: 0 }
 .rail a { display: block; padding: .3rem .625rem; border-left: 2px solid var(--line); color: var(--ink-2); line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease) }
@@ -234,14 +238,16 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .figBar .csv { margin-left: auto }
 .lawsHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; min-width: 0 }
 #lawsTitle { font-size: var(--fs-5) }
-/* the side padding lives on the bar and the table wrapper, so rows scrolling under the sticky header never show beside it */
-#v-laws { padding-top: 0; padding-inline: 0; overflow: auto; scroll-padding-top: calc(var(--barH, 3.5rem) + 3rem) }
-#v-laws .figBar { position: sticky; top: 0; left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: var(--pad-x); background: var(--paper) }
+/* the side padding lives on the bar and the table wrapper, so rows scrolling under the sticky header never show beside it.
+   The table fits every width (columns drop out in narrow containers, below), so the view is no scroll area of its own:
+   the filters and the column headings stay in sight below the page header while the whole page scrolls */
+#v-laws { padding-top: 0; padding-inline: 0 }
+#v-laws .figBar { position: sticky; top: var(--headH); left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: var(--pad-x); background: var(--paper) }
 #v-laws .figBar .filters { grid-column: 1 / -1 }
 #v-laws .figBar .csv { grid-area: 1 / 2 }
 #v-laws .tableWrap { overflow: visible; padding-inline: var(--pad-x) }
 #lawsTable { min-width: 46rem; margin-top: 0 }
-#lawsTable thead th { position: sticky; top: var(--barH, 3.5rem); z-index: 2; padding: 0 }
+#lawsTable thead th { position: sticky; top: calc(var(--headH) + var(--barH, 3.5rem)); z-index: 2; padding: 0 }
 #lawsTable th.n { text-align: right }
 #lawsTable thead button { width: 100%; padding: .625rem .75rem; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--bold); text-align: inherit; white-space: normal; cursor: pointer; transition: background-color var(--ease) }
 #lawsTable thead button::after { content: ""; display: inline-block; width: .875em; height: .875em; margin-left: .25em; background: currentColor; opacity: .45; vertical-align: -.12em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat }
@@ -298,7 +304,7 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 #srcBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem clamp(2rem, 4vw, 5rem); align-items: start; padding-top: 1.5rem; font-size: var(--fs-4); line-height: var(--lh-read) }
 .srcSec { grid-column: 1 / -1; min-width: 0; scroll-margin-top: 4.5rem }
 .view.page .srcSec > h2 { margin-top: 0 }
-.subnav { position: sticky; top: calc(-1 * var(--page-pad)); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
+.subnav { position: sticky; top: var(--headH); z-index: 3; display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); background: var(--paper) }
 .fileList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .625rem; margin: 0; padding: 0; list-style: none }
 .fileList a { display: flex; align-items: center; gap: .625rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-3); line-height: var(--lh-ui); text-decoration: none; transition: background-color var(--ease), border-color var(--ease) }
 .fileList a:hover { border-color: var(--line-3); background: var(--tint) }
@@ -315,7 +321,6 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 .wbRef { color: var(--ink-3); font-size: var(--fs-2); font-variant-numeric: tabular-nums }
 ul.flags { max-width: 80ch; padding-left: 1.25rem } ul.flags li { margin-bottom: .75rem } ul.flags .pill { margin-left: .5rem }
 ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
-#v-sources { scroll-padding-top: 4.5rem }
 
 /* ---------- detail panel ---------- */
 #panel { display: flex; flex-direction: column; width: clamp(22rem, 30vw, 40rem); min-height: 0; background: var(--paper); border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden }
@@ -397,15 +402,15 @@ dialog h2 { font-size: var(--fs-5) }
 @container (max-width: 34rem) { #lawsTable :is(th, td):nth-child(2), #lawsTable :is(th, td):nth-child(6), #lawsTable :is(th, td):nth-child(7) { display: none } }
 
 /* ---------- small screens ---------- */
+/* below 1100px the details panel is a sheet over the page, held in place while the page scrolls under it */
 @media (max-width: 1099px) {
   #stage { grid-template-columns: minmax(0, 1fr) }
-  #panel { position: absolute; z-index: 20; top: 0; right: 0; bottom: .625rem; width: min(100%, 30rem); box-shadow: var(--shadow-pop); animation: slideIn .18s ease-out }
+  #panel { position: fixed; z-index: 20; top: var(--headH); right: calc(1vw + clamp(12px, 1.4vw, 32px)); bottom: .625rem; height: auto; width: min(calc(100% - 2rem), 30rem); box-shadow: var(--shadow-pop); animation: slideIn .18s ease-out }
 }
 @keyframes slideIn { from { transform: translateX(1.5rem); opacity: 0 } }
 @keyframes slideUp { from { transform: translateY(1.5rem); opacity: 0 } }
 @media (max-width: 760px) {
   #bar { gap: .5rem .75rem; padding: .625rem 0 }
-  #share { order: 1; margin-left: auto } #share .lab { display: none }
   #views { order: 2; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent) }
   #searchBox { order: 3; flex-basis: 100%; max-width: none; margin-left: 0 }
   #qHint { display: none }
@@ -424,16 +429,26 @@ dialog h2 { font-size: var(--fs-5) }
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 62dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
 }
 @media (max-width: 760px), (max-height: 560px) { #v-laws .figBar, #lawsTable thead th, .subnav, .pNav { position: static } }
-/* small or short screens (phones, landscape, 200 to 400% zoom): the whole page scrolls, header and footer included,
+/* small or short screens (phones, landscape, 200 to 400% zoom): the header scrolls away with the page too,
    so the content keeps the screen; the details panel becomes a sheet over it */
 @media (max-width: 760px), (max-height: 560px) {
-  body, #wrap { height: auto; min-height: 100dvh }
   #stage { display: block; flex: none }
   #main { overflow: visible }
-  .view.page { height: auto; overflow: visible }
+  #v-laws { overflow-x: auto }   /* a few pixels of table too wide for the narrowest phones scroll inside the view, not the page */
   .view.fig { height: max(18rem, 100dvh) }
   .rail { max-height: none }
   #panel { position: fixed; z-index: 40 }
+}
+/* larger screens: the header stays at the top while the page scrolls under it, and links to a place land below it */
+@media (min-width: 761px) and (min-height: 561px) {
+  :root { --headH: var(--headMeasured, 4.25rem); scroll-padding-top: calc(var(--headH) + .75rem) }
+  #bar { position: sticky; top: 0; z-index: 35; background: var(--bg) }
+  .figPort { overscroll-behavior: auto }   /* past a figure's edge, the wheel goes on to scroll the page */
+}
+/* wide, tall screens: the details panel is a column beside the page that stays in sight while the page scrolls;
+   a long record scrolls inside it */
+@media (min-width: 1100px) and (min-height: 561px) {
+  #panel { position: sticky; top: var(--headH); align-self: start; height: calc(100dvh - var(--headH) - .625rem) }
 }
 @media (max-height: 560px) and (min-width: 761px) {
   #panel { top: 0; right: 0; bottom: 0; height: auto; width: min(100%, 30rem); border-radius: 0 }
@@ -442,7 +457,7 @@ dialog h2 { font-size: var(--fs-5) }
 @media (min-width: 761px) and (max-width: 1199px) {
   #bar { column-gap: .75rem }
   #views a { padding-inline: .5rem }
-  #share .lab, #qHint { display: none }
+  #qHint { display: none }
   #searchBox { flex-basis: 10rem }
 }
 @media (pointer: coarse) {

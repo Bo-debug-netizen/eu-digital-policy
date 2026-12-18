@@ -187,7 +187,6 @@ function go(o) {
   if (location.hash === next) render(); else location.hash = next;
 }
 const narrow = () => matchMedia('(max-width: 1099px)').matches;
-const pageScroll = () => matchMedia('(max-width: 760px), (max-height: 560px)').matches;   // the whole page scrolls (styles.css)
 const lawIdx = () => {   // the open law: by its number in this edition, or by its name in a shared link
   const m = R.panel.match(/^law\/(.+)$/), i = m && (/^\d+$/.test(m[1]) ? +m[1] : lawBySlug.get(m[1]));
   return i != null && cells[i]?.status ? i : -1;
@@ -834,6 +833,8 @@ csvBtn.title = t('csv.title'); csvBtn.setAttribute('aria-label', t('csv.title'))
 $('v-laws').querySelector('.figBar').append(csvBtn);
 // resize work waits a frame, so a change it causes is not reported back in the same pass (Safari logs that as an error)
 new ResizeObserver(([e]) => requestAnimationFrame(() => $('v-laws').style.setProperty('--barH', e.target.offsetHeight + 'px'))).observe($('v-laws').querySelector('.figBar'));
+// the header's height: on larger screens it stays at the top while the page scrolls, and what sticks sits below it (styles.css)
+new ResizeObserver(([e]) => requestAnimationFrame(() => document.documentElement.style.setProperty('--headMeasured', e.target.offsetHeight + 'px'))).observe($('bar'));
 
 /* ---------- Overview: charts, tables, findings ---------- */
 function tableNode(t) {
@@ -1003,7 +1004,7 @@ function showOverview(sub, changed) {
   if (arg?.[0] === 'p' && $('p-' + n)) { $('p-' + n).scrollIntoView({ block: 'start' }); flash($('p-' + n)); $('p-' + n).querySelector('h3').focus({ preventScroll: true }); }
   else if (arg?.[0] === 't' && policy.tables[n]) { showTable(n); $('tablesHeading').scrollIntoView({ block: 'start' }); }
   else if (arg?.[0] === 'c' && $('chart-' + n)) $('chart-' + n).scrollIntoView({ block: 'start' });
-  else if (!arg) $('v-overview').scrollTop = 0;
+  else if (!arg) scrollTo(0, 0);
 }
 
 /* ---------- Sources & method ---------- */
@@ -1238,11 +1239,6 @@ results.addEventListener('keydown', e => {
 });
 document.addEventListener('click', e => { if (!$('searchBox').contains(e.target)) closeSearch(); });
 $('skip').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
-$('share').addEventListener('click', e => {
-  const url = shareUrl();
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: document.title, url }).catch(() => {});
-  else copyText(e.currentTarget, url, t('share'), t('copy.linkDone'));
-});
 if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('qHint').textContent = '⌘K';
 document.addEventListener('keydown', e => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
@@ -1308,7 +1304,7 @@ function render() {
   const key = R.view + '/' + R.sub, changed = key !== lastKey, viewChanged = R.view !== lastKey.split('/')[0];
   lastKey = key;
   hideTip();
-  if (viewChanged && pageScroll()) scrollTo(0, 0);
+  if (viewChanged) scrollTo(0, 0);   // the whole page scrolls at every width (styles.css), so a new view starts at the top
   for (const v of VIEWS) $('v-' + v).hidden = v !== R.view;
   for (const a of $('views').children) {
     if (a.dataset.view === R.view) { a.setAttribute('aria-current', 'page'); if (viewChanged) a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
@@ -1341,7 +1337,7 @@ function render() {
   }
   if (R.view === 'sources' && changed) {
     const n = $('n-' + R.sub.slice(1));
-    if (R.sub[0] === 'n' && n) { n.scrollIntoView({ block: 'start' }); flash(n); n.querySelector('h3').focus({ preventScroll: true }); } else $('v-sources').scrollTop = 0;
+    if (R.sub[0] === 'n' && n) { n.scrollIntoView({ block: 'start' }); flash(n); n.querySelector('h3').focus({ preventScroll: true }); } else scrollTo(0, 0);
   }
   // the tab names the open record, so bookmarks, history and printouts say what they are
   const record = $('panel').hidden ? '' : $('pBody').querySelector('h2')?.textContent;

@@ -173,6 +173,32 @@ async function run(wsUrl) {
       getComputedStyle(document.getElementById('panel')).position === 'fixed' || 'the details panel is not a sheet']`],
     ['#wall', 667, 375, `[document.querySelector('#v-wall .figPort').clientHeight >= 200 || 'figure area ' + document.querySelector('#v-wall .figPort').clientHeight + ' px high']`],
     ['#laws', 1024, 768, `[document.getElementById('bar').offsetHeight < 80 || 'the header takes ' + document.getElementById('bar').offsetHeight + ' px']`]];
+  // larger screens: the browser scrolls the whole page (no scroll area inside it), while the header, the Laws filters
+  // and column headings, the findings list and an open record stay in sight
+  const frames = `await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`;
+  const inSight = `(async () => { scrollTo(0, 2500); ${frames};
+    const p = document.getElementById('panel').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect();
+    return [scrollY > 1000 || 'the page did not scroll: ' + scrollY, Math.abs(b.top) < 1 || 'the header scrolled away: ' + b.top,
+      p.top >= b.bottom - 1 && p.bottom <= innerHeight + 1 || 'the record is not in sight: ' + Math.round(p.top) + ' to ' + Math.round(p.bottom) + ' of ' + innerHeight]; })()`;
+  const WHOLE = [
+    ['#laws', 1440, 900, `(async () => {
+      const out = [document.scrollingElement.scrollHeight > innerHeight + 2000 || 'the page does not scroll as a whole',
+        ['v-laws', 'main'].every(id => getComputedStyle(document.getElementById(id)).overflowY !== 'auto') || 'a box inside the page scrolls on its own'];
+      scrollTo(0, 2000); ${frames};
+      const b = document.getElementById('bar').getBoundingClientRect(), f = document.querySelector('#v-laws .figBar').getBoundingClientRect(),
+        th = document.querySelector('#lawsTable thead th').getBoundingClientRect();
+      out.push(scrollY > 1000 || 'the page did not scroll: ' + scrollY, Math.abs(b.top) < 1 || 'the header scrolled away: ' + b.top,
+        Math.abs(f.top - b.bottom) < 2 || 'the filters are not just below the header: ' + f.top + ' vs ' + b.bottom,
+        Math.abs(th.top - f.bottom) < 2 || 'the column headings are not just below the filters: ' + th.top + ' vs ' + f.bottom);
+      return out; })()`],
+    ['#laws~law/66', 1440, 900, inSight],
+    ['#laws~law/66', 1024, 768, inSight],
+    ['#overview/findings', 1440, 900, `(async () => { scrollTo(0, 3000); ${frames};
+      const r = document.getElementById('rail').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect();
+      return [r.top >= b.bottom && r.top < b.bottom + 40 || 'the findings list is not held below the header: ' + r.top + ' vs ' + b.bottom,
+        !!document.querySelector('#rail a.on') || 'the findings list does not mark the finding in view']; })()`],
+    ['#wall', 1440, 900, `(() => { const p = document.querySelector('#v-wall .figPort').getBoundingClientRect();
+      return [p.bottom <= innerHeight + 1 && p.bottom > innerHeight - 30 || 'the Wall does not fill the screen: it ends at ' + p.bottom + ' of ' + innerHeight]; })()`]];
 
   for (const [hash, test, extra] of cases) {
     const where = hash + ' at 1440';
@@ -235,17 +261,21 @@ async function run(wsUrl) {
       else console.log('check: ' + hash + ' prints on ' + pages + (pages === 1 ? ' page' : ' pages'));
     } catch (e) { fail('print ' + hash, e.message); }
   }
-  // the Share button copies the link on a desktop (it once called a function that did not exist)
+  // a record's Copy link button copies its link (a header Share button once called a function that did not exist; it is gone)
   try {
     const before = errors.length;
     await open('#laws~law/66', 1440, 900);
     // a headless browser refuses the clipboard, so the page offers the link in a prompt to copy by hand: catch that prompt here
     const r = await evaluate(`(async () => { let offered = null; window.prompt = (m, v) => { offered = v; return null; };
-      document.getElementById('share').click(); await new Promise(r => setTimeout(r, 300));
+      const b = [...document.querySelectorAll('#pBody button')].find(x => x.textContent.trim() === ${JSON.stringify(ui('en').ui['copy.link'])});
+      if (!b) return { missing: true };
+      b.click(); await new Promise(r => setTimeout(r, 300));
       return { live: document.getElementById('live').textContent, offered, url: shareUrl() }; })()`);
-    if (errors.length > before) fail('share', 'console error: ' + errors.slice(before).join(' | '));
-    else if (r.live !== ui('en').ui['copy.linkDone'] && r.offered !== r.url) fail('share', 'the link was neither copied nor offered: ' + JSON.stringify(r));
-  } catch (e) { fail('share', e.message); }
+    if (r.missing) fail('copy link', 'no Copy link button in the record');
+    else if (errors.length > before) fail('copy link', 'console error: ' + errors.slice(before).join(' | '));
+    else if (r.live !== ui('en').ui['copy.linkDone'] && r.offered !== r.url) fail('copy link', 'the link was neither copied nor offered: ' + JSON.stringify(r));
+    if (await evaluate(`!!document.getElementById('share')`)) fail('copy link', 'the header still has a Share button');
+  } catch (e) { fail('copy link', e.message); }
   // one language: no picker, and nothing names a language in the links
   if (LANGS.length < 2) try {
     await open('#overview', 1440, 900);
@@ -294,7 +324,7 @@ async function run(wsUrl) {
     langChecks += 2;
   } catch (e) { fail('language switch', e.message); }
 
-  for (const [hash, w, hgt, expr] of SMALL) {
+  for (const [hash, w, hgt, expr] of [...SMALL, ...WHOLE]) {
     const where = hash + ' at ' + w + ' × ' + hgt;
     try {
       await open(hash, w, hgt);
@@ -304,7 +334,7 @@ async function run(wsUrl) {
     } catch (e) { fail(where, e.message); }
   }
   ws.close();
-  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + 6 + langChecks) + ' checks in ' + loads + ' page loads (languages: ' + LANGS.join(', ') + ')');
+  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + WHOLE.length + 6 + langChecks) + ' checks in ' + loads + ' page loads (languages: ' + LANGS.join(', ') + ')');
 }
 
 main().then(() => {
