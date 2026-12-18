@@ -122,7 +122,24 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .s-plan .dot { background: var(--s-plan); outline: 1px solid #8fb5a8 }
 .badge { display: inline-flex; align-items: center; gap: .4rem; padding: .125rem .5rem; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--tint); color: var(--ink-2); font-size: var(--fs-1); white-space: nowrap }
 .badge[title] { cursor: help }
-.quote { margin: .75rem 0; padding: .75rem 1rem; border-left: 3px solid var(--line-2); background: var(--tint); color: var(--ink-2) }
+/* provenance: CEPS wording is quoted with its source, the guide's own notes carry a tag */
+.tag { margin: 0; color: var(--ink-3); font-size: var(--fs-1); font-weight: var(--bold); letter-spacing: .01em }
+.src { color: var(--ink-3); font-size: var(--fs-1) }
+.gnote { margin: .75rem 0; padding: .625rem .875rem; border-left: 3px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--tint); color: var(--ink-2); text-wrap: pretty }
+.gnote .tag { margin-right: .125rem; color: var(--accent) }
+.gnotes { margin-top: 1rem } .gnotes .noteLine { margin-top: .375rem }
+.cquote { margin: .875rem 0 }
+.cquote blockquote { margin: 0; padding: .125rem 0 .125rem 1rem; border-left: 3px solid var(--line-2); color: var(--ink-2) }
+.cquote blockquote p { max-width: 72ch; margin: 0; text-wrap: pretty }
+.cquote figcaption { margin-top: .375rem; padding-left: 1rem; color: var(--ink-3); font-size: var(--fs-1) }
+.def { margin: .25rem 0; text-wrap: pretty } .def .src { margin-right: .125rem }
+.asof { color: var(--ink-3); font-size: var(--fs-1); font-weight: 400; letter-spacing: 0 }
+.badgeRow { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; margin: 0 }
+.statusNote { margin: .5rem 0 .875rem; color: var(--ink-2); font-size: var(--fs-2); line-height: 1.5 }
+.statusNote .gnote { margin: .5rem 0 0; padding: .375rem .625rem }
+.authorHead { margin: .5rem 0 0; color: var(--ink-2); font-size: var(--fs-3); line-height: 1.45; text-wrap: pretty }
+.authorHead .src, .finding .txt .tag { display: block; margin-bottom: .125rem }
+.note > .tag { margin-bottom: .25rem }
 table.data { width: 100%; margin: .5rem 0 1rem; border-collapse: collapse; font-size: var(--fs-3); line-height: 1.45 }
 table.data :is(th, td) { padding: .625rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
 table.data thead th { background: var(--tint); color: var(--ink-2); font-size: var(--fs-1); white-space: nowrap }
@@ -211,7 +228,8 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .filters output { color: var(--ink-3); font-size: var(--fs-2); font-variant-numeric: tabular-nums }
 .filters output.none { color: var(--warn); font-weight: var(--bold) }
 .figBar .csv { margin-left: auto }
-#lawsTitle { margin-right: .75rem; font-size: var(--fs-5) }
+.lawsHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; min-width: 0 }
+#lawsTitle { font-size: var(--fs-5) }
 #v-laws { padding-top: 0; overflow: auto; scroll-padding-top: calc(var(--barH, 3.5rem) + 3rem) }
 #v-laws .figBar { position: sticky; top: 0; left: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0 0 .5rem; padding-inline: 0; background: var(--paper) }
 #v-laws .figBar .filters { grid-column: 1 / -1 }
@@ -363,7 +381,6 @@ dialog h2 { font-size: var(--fs-5) }
 @media (max-width: 1099px) {
   #stage { grid-template-columns: minmax(0, 1fr) }
   #panel { position: absolute; z-index: 20; top: 0; right: 0; bottom: .625rem; width: min(100%, 30rem); box-shadow: var(--shadow-pop); animation: slideIn .18s ease-out }
-  #foot .cite { display: none }
 }
 @keyframes slideIn { from { transform: translateX(1.5rem); opacity: 0 } }
 @keyframes slideUp { from { transform: translateY(1.5rem); opacity: 0 } }

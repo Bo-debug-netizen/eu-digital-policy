@@ -129,7 +129,7 @@ ${sprite}
 // keep the README's date line in step with the page
 const readme = path.join(root, 'README.md');
 if (fs.existsSync(readme)) {
-  const before = fs.readFileSync(readme, 'utf8'), after = before.replace(/(\*\*Last updated:\*\* )[^\n]*/, '$1' + pretty)
+  const before = fs.readFileSync(readme, 'utf8'), after = before.replace(/(\*\*Guide last updated:\*\* )[^\n]*/, '$1' + pretty)
     .replace(/(- \*\*EU Digital Policy \(this guide\):\*\* made by )[^\n]*/, '$1' + mdLink(people[0]) + ' (' + mdLink(people[1]) + ').');
   if (after !== before) fs.writeFileSync(readme, after, 'utf8');
 }

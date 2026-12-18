@@ -6,7 +6,9 @@ An independent, interactive guide to EU digital legislation and the bodies that 
 
 [![EU Digital Policy: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/)
 
-**Last updated:** 18 December 2026
+**Data as of:** 20 October 2026 (CEPS dataset, Fifth Edition)
+
+**Guide last updated:** 18 December 2026
 
 ## What is in it
 
