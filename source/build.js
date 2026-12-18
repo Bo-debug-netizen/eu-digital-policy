@@ -180,7 +180,7 @@ const out = `<!doctype html>
 <meta property="og:image" content="${meta.url}social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${meta.name}: 171 applicable EU digital laws, 89 marked for revision, 677 governance mandates.">
+<meta property="og:image:alt" content="${meta.name}, in English, French and Chinese: 171 applicable EU digital laws, 89 marked for revision, 677 governance mandates.">
 <meta property="article:modified_time" content="${meta.updated}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">

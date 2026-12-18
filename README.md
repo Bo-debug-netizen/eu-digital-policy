@@ -4,7 +4,7 @@ An independent, interactive guide to EU digital legislation and the bodies that 
 
 **[Open the guide](https://bo-debug-netizen.github.io/eu-digital-policy/)** · [Version française](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=fr) · [中文版](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=zh) · [Latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [How to cite](#citation)
 
-[![EU Digital Policy: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/)
+[![EU Digital Policy, in English, French and Chinese: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/)
 
 **Data as of:** 20 October 2026 (CEPS dataset, Fifth Edition)
 
