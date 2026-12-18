@@ -112,6 +112,8 @@ async function run(wsUrl) {
       `(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => /Instrument Sans/.test(x.family));
         await Promise.all(f.map(x => x.load().catch(() => null)));
         return [f.length === 2 && f.every(x => x.status === 'loaded') || 'fonts: ' + f.map(x => x.weight + ' ' + x.status).join(', ')]; })()`],
+    // the citation, the data date and the maker's name flow inside their sentences, never on lines of their own
+    ['#overview', s => [], `[[...document.querySelectorAll('.intro .byline [data-slot], #foot [data-slot]')].every(n => /^inline/.test(getComputedStyle(n).display)) || 'a sentence in the intro or footer is broken onto separate lines']`],
     ['#overview/findings/p9', s => [s.view === 'v-overview' || 'view ' + s.view], `(() => { const f = document.getElementById('p-9');
       return [document.querySelectorAll('#findings .finding').length === 30 || 'findings: ' + document.querySelectorAll('#findings .finding').length,
         /remarkably young/.test(f.querySelector('.authorHead')?.textContent || '') || 'authors’ heading missing',

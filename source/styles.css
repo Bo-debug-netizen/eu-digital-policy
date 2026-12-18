@@ -166,7 +166,7 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .intro .edition { margin: 0 0 .625rem; color: var(--ink-3); font-size: var(--fs-2) }
 .intro h1 { font-size: var(--fs-7); line-height: 1.06; letter-spacing: -.035em }
 .intro .byline { max-width: 88ch; margin: .75rem 0 0; color: var(--ink-2); text-wrap: pretty }
-.intro .byline span { display: block }
+.intro .byline > span { display: block }   /* the source line and the maker line each on a line; what is inside them flows as text */
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--brand); border-radius: var(--r-lg); overflow: hidden }
 .stats a { display: grid; align-content: start; gap: .25rem; padding: 1.375rem clamp(1rem, 2vw, 2rem) 1.5rem; color: #fff; text-decoration: none; transition: background-color var(--ease) }
 .stats a + a { border-left: 1px solid rgb(255 255 255 / 16%) }
