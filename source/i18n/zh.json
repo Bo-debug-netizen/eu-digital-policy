@@ -1,0 +1,1160 @@
+{
+  "lang": "zh",
+  "name": "中文",
+  "short": "中文",
+  "htmlLang": "zh-Hans",
+  "locale": "zh-CN",
+  "pickLabel": "语言",
+  "_about": "Simplified Chinese reference translation; English is authoritative. Names in Chinese only where an authoritative EU source (the EU Delegation to China) uses them; every other name stays in its official English form (owner decision, 18 Dec 2026).",
+  "ui": {
+    "skip": "跳至主要内容",
+    "nav.label": "视图",
+    "view.overview": "总览",
+    "view.laws": "法律",
+    "view.wall": "Green Wall",
+    "view.iceberg": "Governance Iceberg",
+    "view.sources": "来源与方法",
+    "search.label": "搜索法律、机构、研究发现和表格",
+    "search.placeholder": "搜索法律、机构、研究发现……",
+    "ov.edition": "CEPS数据集第五版（2026年11月）独立配套指南",
+    "ov.title": "欧盟数字法律与治理",
+    "ov.source": "来源：{citation} 数据截至{dataDate}。",
+    "ov.made": "由{maker}制作。指南更新于{date}。",
+    "ov.lead": "以交互方式阅读CEPS欧盟数字立法数据集：Green Wall上的每一部法律、Governance Iceberg上负责其治理的机构，以及每部法律的影响评估与评价记录。可从下方的数字入手，搜索法律或机构，或打开法律表。",
+    "ov.pdf": "打开政策概览（PDF，英文）",
+    "stat.laws": "适用法律",
+    "stat.lawsNote": "158个Green Wall条目；一个条目可涵盖多项法令",
+    "stat.revision": "标记待修订",
+    "stat.revisionNote": "在171部适用法律中 · 见图4",
+    "stat.mandates": "治理职权",
+    "stat.mandatesNote": "探索Governance Iceberg",
+    "ov.tabs": "总览分区",
+    "ov.figures": "图与表",
+    "ov.findings": "研究发现与背景",
+    "ov.figuresH": "政策概览中的图",
+    "ov.tablesH": "政策概览中的表",
+    "ov.chooseTable": "选择表格",
+    "ov.findingsH": "研究发现与背景",
+    "ov.findingsLead": "以下段落是为本指南撰写的摘要，并非作者原文。每段均链接至其所概述的页面；如需引用，请引用原文。",
+    "ov.rail": "研究发现索引",
+    "laws.title": "法律与倡议",
+    "laws.asof": "CEPS数据截至{dataDate}",
+    "wall.label": "Green Wall，图2",
+    "wall.region": "Green Wall图，可滚动",
+    "ice.label": "Governance Iceberg，图3",
+    "ice.region": "Governance Iceberg图，可滚动",
+    "ice.keys": "按Enter键打开详情。方向键可在方框之间移动。",
+    "ice.oneSector": "仅显示一个领域",
+    "zoom.hint": "点击方框查看详情。Ctrl/⌘ + 滚轮可缩放，拖动可平移。",
+    "zoom.out": "缩小",
+    "zoom.in": "放大",
+    "zoom.fit": "适应宽度",
+    "zoom.pdf": "原始PDF",
+    "src.lead": "“概览第……页”引注采用政策概览上印刷的页码。每个链接都会打开PDF的相应页面。",
+    "panel.label": "详情",
+    "panel.back": "返回",
+    "panel.close": "关闭详情",
+    "close": "关闭",
+    "foot.data": "数据：Zenner和Marcus（2026），CEPS数据集，第五版，截至{dataDate}。非由CEPS制作或认可。",
+    "foot.made": "由{maker}制作",
+    "foot.updated": "指南更新于{date}",
+    "foot.about": "关于、来源与条款",
+    "lang.now": "语言：中文",
+    "fail.title": "EU Digital Policy无法启动",
+    "fail.body": "CEPS数据仍可获取：{overview}、{workbook}、{fig2}和{fig3}。重新加载页面或在其他浏览器中打开，可能会有帮助。",
+    "fail.overview": "政策概览（PDF）",
+    "fail.workbook": "Excel工作簿",
+    "fail.fig2": "图2",
+    "fail.fig3": "图3",
+    "site.eurlex": "EUR-Lex",
+    "site.oeil": "Legislative Observatory",
+    "site.ep": "欧洲议会",
+    "site.op": "Publications Office of the EU",
+    "site.ec": "欧盟委员会",
+    "link": "链接",
+    "paper.p": "概览第{p}页",
+    "paper.pp": "概览第{from}—{to}页",
+    "paper.cover": "封面",
+    "paper.edition": "版本说明",
+    "paper.title": "在该页打开政策概览PDF",
+    "fig.n": "图{n}",
+    "sector.n": "领域{s}",
+    "asof": "截至{date}",
+    "nOf": "{n}/{total}",
+    "list.sep": "、",
+    "showAll": "显示全部{n}项",
+    "showFewer": "收起",
+    "status.app": "适用法律",
+    "status.upd": "更新中的法律",
+    "status.proc": "立法进程中",
+    "status.plan": "计划中的倡议",
+    "status.asof": "所有状态均截至{date}。在标记待修订的89部法律中，图4统计有26部尚无欧盟委员会提交的提案。",
+    "status.entries": "Green Wall显示{n}个条目。一个条目可涵盖多项法令，因此来源统计的适用法律为171部。",
+    "caution": "“适用”是该数据集对已在《官方公报》上公布的法令所用的标签。部分条款可能自较晚日期起才适用，{date}之后的变化未予显示。",
+    "tag.note": "指南说明",
+    "tag.notes": "指南说明",
+    "tag.summary": "指南摘要",
+    "src.fig2": "图2：",
+    "src.fig2table1": "图2与工作簿表1：",
+    "src.table1": "工作簿表1：",
+    "src.table1as": "工作簿表1，标为“{label}”：",
+    "src.table1cell": "工作簿表1，{ref}：",
+    "src.key2": "工作簿表2说明，“{label}”：",
+    "src.key3": "工作簿表3说明，“{label}”：",
+    "src.type": "工作簿表4，{type}：",
+    "ref.table": "工作簿表{n} · {ref}",
+    "ref.table4": "工作簿表4",
+    "filter.sector": "领域",
+    "filter.allSectors": "全部{n}个领域",
+    "filter.clear": "清除筛选条件",
+    "filter.shown": {
+      "one": "{shown}/{n}个条目",
+      "other": "{shown}/{n}个条目"
+    },
+    "filter.entries": {
+      "one": "{n}个条目",
+      "other": "{n}个条目"
+    },
+    "wall.filterBy": "按领域筛选：{name}",
+    "wall.headingTip": "领域标题 · 点击以筛选Green Wall",
+    "ice.sectorTip": "{laws} · {mandates} · 点击显示此领域",
+    "ice.lawBox": "法律方框",
+    "ice.lawGroup": "法律组",
+    "ice.allSectors": "全部领域",
+    "ice.loading": "正在加载Governance Iceberg",
+    "ice.shownAs": "在Iceberg上显示为{box}",
+    "ice.notShown": "Governance Iceberg未将该条目显示为单独的方框。",
+    "ice.mentions": "其他法律组中提及的机构",
+    "count.laws": {
+      "one": "{n}部法律",
+      "other": "{n}部法律"
+    },
+    "count.mandates": {
+      "one": "{n}项职权",
+      "other": "{n}项职权"
+    },
+    "count.bodies": {
+      "one": "{n}个机构",
+      "other": "{n}个机构"
+    },
+    "count.boxes": {
+      "one": "{n}个方框",
+      "other": "{n}个方框"
+    },
+    "count.passages": {
+      "one": "{n}段",
+      "other": "{n}段"
+    },
+    "rec.linked": "链接来源：",
+    "rec.comment": "工作簿注释",
+    "note.oldOeil": "该工作簿链接使用的是欧洲议会Legislative Observatory的旧地址，现已无法打开。同一程序档案：",
+    "diff.names": "图2与工作簿表1对该条目的表述不同。两者均按原文显示。",
+    "diff.commentUpdate": "工作簿对该条目的注释记载了一项更新，但图2和表1给出的状态为“{app}”，而非“{upd}”。",
+    "sec.passages": "见于政策概览",
+    "sec.conn": "关联法律",
+    "sec.entry": "工作簿条目",
+    "sec.diff": "来源之间的差异",
+    "sec.ia": "影响评估",
+    "sec.eval": "评价",
+    "sec.gov": "治理",
+    "sec.sectorDef": "领域定义",
+    "sec.matched": {
+      "one": "匹配的治理记录",
+      "other": "匹配的治理记录"
+    },
+    "sec.law": "法律",
+    "sec.undertaking": "该联合企业的Green Wall条目",
+    "sec.twins": "其他法律组中的同一机构",
+    "sec.wallEntries": "Green Wall条目",
+    "sec.iceLaws": "Governance Iceberg上的法律",
+    "conn.intro": "在Governance Iceberg上与本法律共用治理机构的法律。",
+    "conn.sharesOne": "共用{a}",
+    "conn.sharesTwo": "共用{a}和{b}",
+    "conn.sharesMore": {
+      "one": "共用{a}、{b}及另外{n}个机构",
+      "other": "共用{a}、{b}及另外{n}个机构"
+    },
+    "gov.onIceberg": "在Iceberg上：{name}",
+    "fact.noRecord": "工作簿中无记录",
+    "fact.govRecords": "治理记录",
+    "fact.noneListed": "未列出",
+    "fact.iceBodies": "Iceberg上的机构",
+    "fact.notSeparate": "未单独显示",
+    "fact.type": "机构类型",
+    "fact.shading": "图中底纹",
+    "fact.badge": "图中角标",
+    "fact.group": "法律组",
+    "fact.lawsFig3": "法律（图3）",
+    "fact.mandatesFig3": "职权（图3）",
+    "body.noRecord": "工作簿中没有该方框的单独治理记录。",
+    "body.badge": "治理机构",
+    "body.box": "Iceberg方框",
+    "show.wall": "在Green Wall上显示",
+    "show.iceberg": "在Iceberg上显示",
+    "show.laws": "在法律表中显示",
+    "open.name": "打开{name}",
+    "open.wall": "打开Green Wall",
+    "open.iceberg": "打开Governance Iceberg",
+    "panel.sections": "分区",
+    "panel.details": "详情：{name}",
+    "notice.missing": "此链接所指的记录不在本版数据集中。请改为按名称搜索。",
+    "copy.link": "复制链接",
+    "copy.linkDone": "链接已复制",
+    "copy.cite": "复制引用",
+    "copy.citeDone": "引用已复制",
+    "copy.citeTitle": "复制数据集的引用，并注明本记录在其中的位置",
+    "copy.prompt": "复制此文本",
+    "copy.blocked": "此浏览器禁止复制。请选中后复制：",
+    "cite.law": "工作簿表1，单元格{ref}：{name}；截至{date}，状态为“{status}”。",
+    "cite.table4": "工作簿表4，单元格{ref}",
+    "cite.fig3": "图3，领域{s}",
+    "cite.under": "，位于{group}下",
+    "cite.asof": "数据截至{date}。",
+    "cite.overview": "政策概览，{pages}",
+    "cite.p": "第{p}页",
+    "cite.pp": "第{from}—{to}页",
+    "cite.viewed": "见于独立指南EU Digital Policy：{url}（访问日期：{date}）。",
+    "col.law": "法律",
+    "col.sector": "领域",
+    "col.status": "状态",
+    "col.iceBodies": "Iceberg机构",
+    "laws.none": "没有符合这些筛选条件的条目。",
+    "csv.refs": "编号",
+    "csv.cell": "工作簿单元格",
+    "csv.source": "来源链接",
+    "csv.guide": "指南链接",
+    "csv.table1": "表1，{ref}",
+    "csv.sourceLine": "来源：{citation} 数据截至{date}。状态标签采用该数据集自身的标签，由本指南翻译。",
+    "csv.exported": "导出自独立指南EU Digital Policy：{url}（{date}）。原本以=、+、-或@开头的单元格前加有撇号，以便电子表格将其保留为文本。",
+    "csv.title": "将此表下载为CSV文件",
+    "chart.artwork": "图{n}图像",
+    "chart.actual": "实际大小",
+    "chart.fit": "适应宽度",
+    "chart.open": "打开原图",
+    "chart.1": "数字规则体系的增长",
+    "chart.4": "影响评估与评价",
+    "fig1.aria": "柱状图。{title}。法令累计数量从{from}年的{first}项增至{date}的{last}项。截至2019年已有{by2019}项，2024年通过{in2024}项，为年度最大增幅。使用左右方向键可逐年查看。",
+    "fig1.half": "——欧盟数字规则体系已有一半到位",
+    "fig1.peak": "项法令（2024年）——有记录以来最大的年度增幅",
+    "fig1.partYear": "{year}年（截至10月20日）",
+    "fig1.cum": {
+      "one": "累计{n}项法令",
+      "other": "累计{n}项法令"
+    },
+    "fig1.inc": {
+      "one": "当年新增{n}项",
+      "other": "当年新增{n}项"
+    },
+    "fig1.none": "当年无法令通过",
+    "fig1.note": "图1注释：",
+    "cmp.link": "差异说明：{title}",
+    "cmp.workbook": "{ref}",
+    "find.onWall": "在Green Wall上",
+    "find.bodies": "Iceberg中提及的机构",
+    "find.notes": "差异说明",
+    "find.authorsHeading": "作者标题",
+    "src.about": "关于本指南",
+    "about.1": "EU Digital Policy是CEPS欧盟数字立法数据集的独立、非官方配套指南。它转载该数据集的图和工作簿记录，并对其政策概览作出摘要。它并非由CEPS或作者制作、审阅或认可。",
+    "about.2": "摘要、交叉引用和差异说明均为本指南自行编写，不作任何保证。引用前请对照原始出版物进行核实。",
+    "about.source": "来源",
+    "about.asof": "数据截至{date}。",
+    "about.madeBy": "制作者",
+    "about.updated": "指南更新于",
+    "about.typeface": "字体",
+    "about.font": "Instrument Sans, SIL Open Font License 1.1",
+    "about.code": "源代码",
+    "about.repo": "GitHub仓库",
+    "about.issue": "报告问题",
+    "about.changes": "变更记录",
+    "about.licences": "许可协议",
+    "about.licenceText": "代码：MIT。本指南的摘要、差异说明和交叉引用：{cc}。CEPS材料：下方的数据集条款。",
+    "about.language": "语言",
+    "about.translation": "本指南中文版为参考译文，不具权威性，一切以英文版本为准。法令和机构名称保留数据集所用的英文名称及编号；仅当欧盟驻华代表团中文网页使用中文名称时，才改用该中文名称（工作簿条目中保留英文原名）。CEPS原文保留英文；其中的定义、标题和说明附有“指南译文”，工作簿记录的内容则不附译文。",
+    "src.status": "状态说明",
+    "src.types": "机构类型",
+    "types.intro": "工作簿表4将治理机构分为九种类型，并对每种类型加以定义。每条治理记录均以其类型标记（❶至❾）开头。",
+    "types.cells": "工作簿表4，单元格{ref}",
+    "src.files": "来源文件",
+    "file.overview": "政策概览（PDF）· 2026年11月",
+    "file.workbook": "Dataset of EU Digital Laws · Excel工作簿",
+    "file.english": "CEPS文件仅以英文发布。",
+    "src.count": "作者的计数方法",
+    "count.footnote": "政策概览中表2的脚注指出：若将欧盟委员会各部门分别计算，职责承担者为341个；若将欧盟委员会只计算一次，法律实体为242个。",
+    "src.sectors": "各领域的法律与职权",
+    "sectors.col": "图3领域",
+    "sectors.laws": "法律",
+    "sectors.mandates": "职权",
+    "src.compare": "政策概览、工作簿与图之间的差异",
+    "src.names": "图2与工作簿表1之间的差异",
+    "names.intro": "图2与表1对{n}个条目的命名或引注有所不同。两种措辞均按原文保留，并显示在各条目的记录中。",
+    "names.table1": "工作簿表1",
+    "names.commented": "工作簿的注释记载了更新，但图2和表1给出的是“{app}”：{list}。",
+    "names.dead": "工作簿中指向Legislative Observatory旧地址的链接已无法打开，现予保留并注明当前地址：{list}。",
+    "src.iceDiff": "Iceberg与工作簿之间的差异",
+    "iceDiff.intro": "图3显示131个绿色的法律或法律集群方框。其各领域合计按单部法律计数。EuroHPC和Chips & SNS联合企业在Green Wall中作为法律条目出现，在Iceberg中则列于“地平线欧洲”的治理之下。",
+    "src.listed": "工作簿所列的一般来源",
+    "src.terms": "数据集条款",
+    "terms.text": "版权所有：CEPS 2026。该数据集可用于任何目的，可原样或经修改后使用，并可自由传播，但须恰当注明来源，且不得有任何内容暗示CEPS认可该使用。",
+    "terms.citeAs": "引用格式：",
+    "terms.notice": "完整声明：政策概览的{page}。",
+    "res.laws": "法律与倡议",
+    "res.bodies": "治理机构",
+    "res.groups": {
+      "one": "属于{n}个法律组：{list}",
+      "other": "属于{n}个法律组：{list}"
+    },
+    "res.findings": "研究发现与背景",
+    "res.heading": "作者标题：“{heading}”",
+    "res.tables": "数据表",
+    "res.notes": "差异说明",
+    "res.close": "没有完全匹配的结果。现显示“{q}”的结果。",
+    "res.enter": "Enter",
+    "res.enterTitle": "按Enter键打开此结果",
+    "res.none": "未找到与“{q}”匹配的结果。请尝试输入名称的一部分、法令编号（例如2016/679）或缩写（例如GDPR）。",
+    "res.noneShort": "无匹配结果",
+    "res.shown": {
+      "one": "显示{n}个结果",
+      "other": "显示{n}个结果"
+    },
+    "res.shownFor": {
+      "one": "显示“{q}”的{n}个结果",
+      "other": "显示“{q}”的{n}个结果"
+    },
+    "print.asof": "CEPS数据截至{date}",
+    "print.printed": "打印于{date}",
+    "print.authoritative": "中文参考译文，不具权威性，以英文版本为准",
+    "tag.gloss": "指南译文",
+    "rec.official": "官方标题",
+    "rec.officialSrc": "EUR-Lex",
+    "rec.noOfficial": "尚无官方标题：尚未提出任何法令。",
+    "csv.official": "官方标题（EUR-Lex）",
+    "cite.sep": "：",
+    "cite.quote": "“{q}”",
+    "name.acr": "{name}（{acr}）",
+    "punct.stop": "。",
+    "punct.comma": "，",
+    "punct.list": "、",
+    "punct.space": "",
+    "foot.translated": "中文为参考译文，不具权威性，以英文版本为准。",
+    "law.also": {
+      "other": "{label}及另外{n}项法令"
+    },
+    "quote": "“{q}”",
+    "wb.cells": "工作簿表{n}，{cells}",
+    "paper.editionInline": "版本说明",
+    "punct.parenOpen": "（",
+    "punct.parenClose": "）"
+  },
+  "text": {
+    "sector.A": "研究、创新与新兴技术",
+    "sector.B": "产业政策与战略自主",
+    "sector.C": "互联互通与数字基础设施",
+    "sector.D": "竞争与市场准入",
+    "sector.E": "产品安全、合规与标准",
+    "sector.F": "知识产权与数字创意",
+    "sector.G": "数据治理、隐私与数字身份",
+    "sector.H": "网络安全与数字韧性",
+    "sector.I": "平台、在线服务与媒体",
+    "sector.J": "数字消费者权利与电子商务",
+    "sector.K": "数字司法、安全与权利",
+    "sector.L": "行业数字化转型",
+    "iceSector.A": "研究、创新与新兴技术",
+    "iceSector.B": "产业政策与战略自主",
+    "iceSector.C": "互联互通与数字基础设施",
+    "iceSector.D": "竞争与市场准入",
+    "iceSector.E": "产品安全、合规与标准",
+    "iceSector.F": "知识产权与数字创意",
+    "iceSector.G": "数据治理、隐私与数字身份",
+    "iceSector.H": "网络安全与数字韧性",
+    "iceSector.I": "平台、在线服务与媒体",
+    "iceSector.J": "数字消费者权利与电子商务",
+    "iceSector.K": "数字司法、安全与权利",
+    "iceSector.L": "行业数字化转型",
+    "category.EU Institutions": "欧盟机构",
+    "category.Comitology Committee": "委员会程序委员会",
+    "classification.Single-law body": "单一法律机构",
+    "category.Public Authority Networks and Boards": "公共机关网络与委员会",
+    "category.Executive Agencies": "执行机构",
+    "classification.Cross-cutting body": "跨法律机构",
+    "category.Decentralised Agencies": "分散机构",
+    "category.EU bodies": "欧盟机关",
+    "category.Joint Undertakings": "联合企业",
+    "category.Independent Expert and Stakeholder Bodies": "独立专家与利益相关方机构",
+    "category.Formally Appointed Organisation": "正式指定组织",
+    "type.❶": "欧盟机构",
+    "type.❷": "执行机构",
+    "type.❸": "分散机构",
+    "type.❹": "欧盟机关",
+    "type.❺": "委员会程序委员会",
+    "type.❻": "公共机关网络与委员会",
+    "type.❼": "独立专家与利益相关方机构",
+    "type.❽": "正式指定组织",
+    "type.❾": "联合企业",
+    "flag.0": "表4将Advisory Committee for Public Contracts列于NZIA之下。图3在其NZIA组中没有为该委员会单设方框。",
+    "flag.1": "图3将Committee on Templates for Reporting列于CSAM之下。表4在该组中没有相应记录。",
+    "flag.2": "图3将该欧盟委员会部门标注为DG COMP.A.3。表4给出的是DG COMP.E.1。",
+    "flag.3": "图3给出的是DG HOME.D.2。表4在部门字段中列出DG HOME.D.4，在(EU) 2022/2557旁则列出D.2。",
+    "flag.4": "图3将该欧盟委员会部门标注为DG CNECT.I.1。表4给出的是DG CNECT.I.2。",
+    "flag.5": "图3将该欧盟委员会部门标注为DG GROW.E.5。表4给出的是DG JUST.E.5。",
+    "flag.6": "表4将这条欧盟委员会记录归入“Cyber Regulation”之下，并引用(EU) 2024/2847。图2以及表1中的“Cybersecurity Regulation”条目引用的是(EU) 2023/2841。",
+    "flag.7": "表4中列于“Union Customs Code”之下的EDPS记录以不完整的编号“(EU) 2026”结尾。",
+    "flag.8": "图2和表1就Union Customs Code引用(EU) 2026/2108。表4在该标题下还包括引用(EU) No 952/2013的记录（D48及D53–D55）。",
+    "flag.9": "图2为MiCA印出的编号是(EU) 2023/1113。表1以及表4中的MiCA记录引用的是(EU) 2023/1114。",
+    "flag.10": "图3报告了341个不同机构，并称欧盟委员会计为一个机构。表4报告了341个机构，并给出将欧盟委员会计为一个时的数字242。两个来源均报告，171部法律共有677项职权。",
+    "join.B-group-11": "表4将Advisory Committee for Public Contracts列于NZIA之下。图3在其NZIA组中没有为该委员会单设方框。",
+    "join.D-body-18": "图3将该欧盟委员会部门标注为DG COMP.A.3。表4给出的是DG COMP.E.1。",
+    "join.D-group-11": "图2和表1就Union Customs Code引用(EU) 2026/2108。表4在该标题下还包括引用(EU) No 952/2013的记录（D48及D53–D55）。",
+    "join.D-body-39": "表4中列于“Union Customs Code”之下的EDPS记录以不完整的编号“(EU) 2026”结尾。",
+    "join.H-body-8": "图3给出的是DG HOME.D.2。表4在部门字段中列出DG HOME.D.4，在(EU) 2022/2557旁则列出D.2。",
+    "join.H-body-16": "表4将这条欧盟委员会记录归入“Cyber Regulation”之下，并引用(EU) 2024/2847。图2以及表1中的“Cybersecurity Regulation”条目引用的是(EU) 2023/2841。",
+    "join.I-body-3": "图3将该欧盟委员会部门标注为DG CNECT.I.1。表4给出的是DG CNECT.I.2。",
+    "join.J-body-10": "图3将该欧盟委员会部门标注为DG GROW.E.5。表4给出的是DG JUST.E.5。",
+    "join.K-body-3": "图3将Committee on Templates for Reporting列于CSAM之下。表4在该组中没有相应记录。",
+    "join.L-group-9": "图2为MiCA印出的编号是(EU) 2023/1113。表1以及表4中的MiCA记录引用的是(EU) 2023/1114。",
+    "ice.countDifference": "图3报告了341个不同机构，并称欧盟委员会计为一个机构。表4报告了341个机构，并给出将欧盟委员会计为一个时的数字242。两个来源均报告，171部法律共有677项职权。",
+    "comparison.0.title": "版本与证据日期",
+    "comparison.0.text": "封面将出版日期标为2026年11月。引言称其为第五版，更新至2026年10月20日。图1的2026年部分年度柱形采用了这一截止日期。图4自身的来源说明给出的评估与评价数据日期为2026年10月22日。",
+    "comparison.1.title": "立法倡议总数",
+    "comparison.1.text": "政策概览正文和工作簿报告了198项立法倡议。政策概览的表1印出的合计数为196项。两个来源均列出171项适用法令、18项待决提案和8项计划中的倡议，合计197项。被标记待修订的89项法令包含在这171项之内。Green Wall的方框可以将多项法律文书归为一组。",
+    "comparison.2.title": "立法工作与保持稳定的法令",
+    "comparison.2.text": "第3项发现将89项更新、18项待决提案和8项计划中的倡议合并为115项立法工作。该发现还报告了56项保持稳定的适用法令。从171项适用法令中减去89项被标记的法令，得到的是82项。政策概览没有就56这一数字作出核对说明。",
+    "comparison.3.title": "欧盟委员会如何计数",
+    "comparison.3.text": "政策概览表2的脚注在其341个职责承担者中将欧盟委员会各部门分别计算，并给出将欧盟委员会计为单一机构时的242个机构。工作簿同样给出341和242。单独发布的Iceberg的计数说明报告了341个不同机构，同时称欧盟委员会计为一个。表2、工作簿和Iceberg均给出677项职权。下一页则将这677项称为治理机构。",
+    "comparison.4.title": "按机构类型统计的机构数量",
+    "comparison.4.text": "政策概览的表2列出19个分散机构和44个独立专家与利益相关方机构。工作簿则分别列出17个和43个。表2列出78个“公共机关网络与委员会”类机构以及71个委员会程序委员会。第14项发现称委员会程序委员会是辅助机构中最大的群体。",
+    "comparison.5.title": "执法任务与法律",
+    "comparison.5.text": "欧盟委员会的184项职权条目中包括11项专属执法任务和11项共享执法任务。政策概览列出了其享有专属执法权的5部法律和其享有共享权力的7部法律，并将AI Act同时列入两组。其关于其余还有159部法律的说法，没有说明这一重叠条目是如何计算的。",
+    "comparison.6.title": "新提案的影响评估",
+    "comparison.6.text": "图4、政策概览的表3和工作簿均显示，在18项待决提案中，15项附有影响评估，3项没有。第9项发现就提交共同立法者的新案卷印出的数字为184项中的15项。",
+    "comparison.7.title": "何为单一法律机构",
+    "comparison.7.text": "第12项发现的脚注2将欧盟委员会以外的239个机构中的151个计为只对应一个法律条目（相关法令可共用一个条目）。若将各项法令分别计算，该比例约为五分之二。该脚注最后一句称基于框架的结果为五分之四，而该发现、脚注前文以及单独发布的Iceberg使用的都是约三分之二。",
+    "comparison.8.title": "2023年和2024年通过的法令",
+    "comparison.8.text": "第6项发现报告2023—2024年共有39项法令。图1标注2024年新增20项。其柱形显示两年合计新增约36项，但图中并未印出这一两年间的变化数。本指南保留作者报告的数字和原图。",
+    "comparison.9.title": "框架数量与Iceberg角标",
+    "comparison.9.text": "第13项发现报告Europol和EDPS各涉及9个框架，EBA和eu-LISA各涉及5个。图3显示Europol和EDPS为11x，EBA为10x，eu-LISA为6x。所提供的材料给出了正文中的数字和印出的角标，但没有作出完整的核对说明。",
+    "comparison.10.title": "Quantum Act的状态",
+    "comparison.10.text": "第7项发现将Quantum Act列为作者所举的拟议法律示例之一。Green Wall将其显示为计划中的倡议，并标注2026年第四季度。两种描述均在各自的视图中保留。",
+    "comparison.11.title": "AI Act的状态",
+    "comparison.11.text": "第3项发现将2024年的AI Act列为正在修订的立法案卷之一，第4项发现则称其在核心义务开始适用之前即被重新开启。图2和工作簿表1将AI Act显示为适用法律，没有更新标记。两者均按原文保留。",
+    "section.0.group": "版本与背景",
+    "section.0.title": "2026年10月的快照",
+    "section.0.text": "Kai Zenner和J. Scott Marcus于2026年11月发布了这一第五版，数据截止日期为10月20日。CEPS的上一版于2025年7月3日更新。作者指出，2026年9月16日的盟情咨文（包括EU Kids Act）是本次更新的背景。他们将国际数据集和EU Top 20描述为配套出版物。",
+    "section.1.group": "版本与背景",
+    "section.1.title": "数据集是如何构建的",
+    "section.1.text": "本版增加了可识别的、针对单部法律的欧盟委员会影响评估和评价，并扩充了治理登记册。方法论文件阐明了遴选规则。工作簿提供记录和链接，四幅图则涵盖法令通过情况、立法、治理以及法律背后的证据。该系列源于有关数字单一市场的工作，以及2023年7月至2024年6月间发布的三个Bruegel版本。",
+    "section.2.group": "版本与背景",
+    "section.2.title": "竞争力、防务与简化",
+    "section.2.text": "作者认为，重心正转向生产率、完善单一市场和防务。他们将此归因于有关竞争力的辩论和地缘政治压力。在他们看来，尽管有人呼吁为实施留出时间，立法活动仍在继续。他们支持减轻负担，但质疑新简化措施的设计是否受到了同等程度的审视。",
+    "section.3.group": "版本与背景",
+    "section.3.title": "证据要求与Ombudsman",
+    "section.3.text": "作者报告称，European Ombudsman于2025年11月25日提出的建议指出了在援引紧迫性、利益相关方咨询以及欧盟委员会内部协商方面存在的问题。欧盟委员会承诺加强对紧迫性的审查，并随提案或在通过后三个月内提供一份分析性工作人员文件。作者预计，未来的更新将显示有关做法是否已经改变。",
+    "section.4.group": "版本与背景",
+    "section.4.title": "技术主权与2026年6月一揽子措施",
+    "section.4.text": "作者将重新燃起的对欧洲技术能力的兴趣，与供应链中断、地缘政治紧张以及对外国云服务和人工智能提供商的依赖联系起来。他们援引了2026年6月一揽子措施中的Cloud and AI Development Act和Chips Act 2.0。他们还讨论了即将出台的公共采购措施、European Competitiveness Fund、国际伙伴关系以及人工智能超级工厂。工作簿将Chips Act 2.0记录为对Chips Act的更新。",
+    "section.5.group": "图与证据",
+    "section.5.title": "已通过法令与立法倡议的计数",
+    "section.5.text": "图1追踪了1987年至2026年累计通过的法令。一个Green Wall条目可以涵盖多项文书。Radio Spectrum Framework和Public Procurement Laws各代表四项法令。政策概览在印刷页码第7页给出198项倡议。印刷页码第8页的表1印出196项，而其各类别给出171项适用法令、18项待决提案和8项计划中的倡议，合计197项。计划修订的89项适用法令已包含在171项之内。",
+    "section.6.group": "图与证据",
+    "section.6.title": "职权、机构与欧盟委员会各处",
+    "section.6.text": "表2报告了分属九个机构类别的677项治理职责。脚注指出，若将欧盟委员会各部门分别计算，职责承担者为341个；若将欧盟委员会计为一个，则法律实体为242个。工作簿表4也给出了这两个总数。单独发布的Iceberg的计数说明在给出341这一数字的同时，称欧盟委员会只计算一次。",
+    "section.7.group": "图与证据",
+    "section.7.title": "按职能划分的欧盟委员会职责",
+    "section.7.text": "政策概览将184项职权分配给欧盟委员会的102个处。它报告了11项专属执法职权、11项共享执法职权、13项计划管理职权、11项直接管理职权以及138项监督与协调职权。它列出了在经营者集中控制、General Block Exemption Regulation、DMA、FSR和AI Act下的专属权力。其共享权力清单涵盖DSA、AI Act、反垄断执法以及四项集体豁免。AI Act同时出现在两份清单中。作者将欧盟委员会在其余159部法律中的角色描述为实施、资助、管理或观察。",
+    "section.8.group": "图与证据",
+    "section.8.title": "影响评估与评价",
+    "section.8.text": "在171部适用法律中，表3统计有131部附有影响评估，40部没有。在89项更新中，36项有影响评估，27项没有，26项尚未提交。在18项待决提案中，15项有影响评估，3项没有。表4记录了91项已完成的评价和29项逾期的评价，另有51部法律无审查义务或尚未到审查期限。在89项更新中，56项有评价，33项没有。",
+    "section.9.group": "图谱揭示了什么",
+    "section.9.title": "新法律建立在旧基础之上",
+    "section.9.text": "适用法令的中位年份为2019年。作者报告称，半数法令的通过时间晚于GDPR，三分之二于2016年及以后通过。Cookie同意仍以2002年的《隐私权指令》为依据，关于不公平行为的规则则以1993年和2005年的消费者法律为依据。在其系列中，已通过的措施是因被取代而退出清单的，产品安全和机械领域即是如此。AI Liability Directive和ePrivacy Regulation均为已撤回的提案。",
+    "section.10.group": "图谱揭示了什么",
+    "section.10.title": "按标题检索会遗漏规则体系中的大量内容",
+    "section.10.text": "GDPR、DSA、DMA和AI Act是171项适用法令中的四项。作者依据措施对数字环境的塑造作用来决定是否将其纳入。采购指令、标准化、海关、无线电频谱和消费者合同说明了既有法律领域如何进入该数据集。",
+    "section.11.group": "图谱揭示了什么",
+    "section.11.title": "修订遍及全部十二个领域",
+    "section.11.text": "作者识别出89项计划更新或正在更新的适用法令，从Radio Spectrum Framework中1987年的GSM Directive，到2024年的AI Act。再加上18项提案和8项计划中的倡议，便得出他们所说的115项立法工作。他们将持续不断的修订与法律不确定性联系在一起。他们拿来比较的56项保持稳定的法令，与从171中减去89所得的82不同。",
+    "section.12.group": "图谱揭示了什么",
+    "section.12.title": "修订可能先于实施",
+    "section.12.text": "政策概览称，AI Act在其核心义务开始适用之前即被重新开启，Data Act则在开始适用后两个月内被重新开启。它描述了Data Governance Act、Chips Act、Critical Raw Materials Act和《净零工业法案》在通过后三年内即被修订的情况。作者质疑，届时能有多少关于实施情况的证据可用。",
+    "section.13.group": "图谱揭示了什么",
+    "section.13.title": "在新一批法令中，条例已取代指令",
+    "section.13.text": "在2015年以前的存量中，指令约占三分之二；在2015—2019年这一批中约占40%；在2020年以来通过的法令中占六分之一。作者认为其中存在取舍。直接适用的条例可以减少碎片化，但也让成员国在根据本地需求调整实施方面的余地更小。",
+    "section.14.group": "图谱揭示了什么",
+    "section.14.title": "任期末通过的法令使实施工作高度集中",
+    "section.14.text": "作者报告称，两届议会任期的最后两年分别产生了27项法令（2018—2019年）和39项法令（2023—2024年）。两者合计占171项法令中的66项，即39%。峰值年份为2024年，共20项。作者将适用前通常一至三年的间隔期与2025—2027年合规工作的相互重叠联系起来。",
+    "section.15.group": "图谱揭示了什么",
+    "section.15.title": "产业主权紧随平台浪潮而来",
+    "section.15.text": "作者区分了1987—2009年的电信基础阶段、2010—2019年的数字单一市场阶段、2020—2024年的平台监管阶段，以及自2025年起的产业主权阶段。他们援引了Cloud and AI Development Act、Chips Act 2.0、Industrial Accelerator Act、Quantum Act和EU Space Act。他们还指出了金融、卫生、交通、税收和移民领域的数字规则。Green Wall将Quantum Act显示为计划中的倡议。",
+    "section.16.group": "图谱揭示了什么",
+    "section.16.title": "简化的两种路径",
+    "section.16.text": "横向综合法案可以通过一个立法案卷修订多部法律。像Digital Networks Act这样具有双重作用的提案，在创设新文书的同时修改现有文书。作者以Digital Omnibus和Networks Act说明这两种路径，并未就其对整体复杂性的影响下定论。",
+    "section.17.group": "图谱揭示了什么",
+    "section.17.title": "影响评估参差不齐",
+    "section.17.text": "作者统计有40项适用法令没有影响评估。他们将早期的电子商务和电子隐私立法与后来的例子区分开来，后者包括投资审查、Chips Act、STEP和Cyber Solidarity Act。他们批评以紧迫性为由省略评估的做法。对于更新，他们给出的数字是36项经过评估、27项未经评估、26项尚未提交。印刷页码第13页的正文印出的是184项新案卷中的15项，而印刷页码第10页的表3给出的是18项中的15项。",
+    "section.18.group": "图谱揭示了什么",
+    "section.18.title": "评价尚未完成，修订已在推进",
+    "section.18.text": "作者指出，在被标记为待更新的89项法令中，有33项缺乏评价。在2026年11月的政策概览中，他们称MiCA的2025年6月中期审查尚未公布，DORA的首次审查定于2028年，而《净零工业法案》在其首次评价到期前两年便已在修订之中。",
+    "section.19.group": "图谱揭示了什么",
+    "section.19.title": "官方名录只涵盖治理的一部分",
+    "section.19.text": "作者估计，图3中三分之二的机构结构不在欧盟机构和机关的官方名录之内。被遗漏的类别包括委员会程序委员会、国家主管机关网络、专家和利益相关方小组，以及被赋予公共任务的组织。",
+    "section.20.group": "图谱揭示了什么",
+    "section.20.title": "大多数辅助机构只服务于一个法律条目",
+    "section.20.text": "按照作者在框架层面的计数，欧盟委员会以外的239个不同机构中有151个只服务于一个条目。像Radio Spectrum这样的组合框架只计算一次。其脚注称，若按单项法令计算，该比例会降至约五分之二。同一脚注还将基于框架的数字称为“four-in-five”（五分之四），这与239个中有151个相矛盾。作者估计每部数字法律约有三个结构，每项新法令会带来一至两个新的行为者。",
+    "section.21.group": "图谱揭示了什么",
+    "section.21.title": "少数机构在许多框架中反复出现",
+    "section.21.text": "作者报告称，约20%的治理结构服务于超过三部数字法律。他们给出的数字是：CPC网络涉及12个框架，Europol和EDPS各涉及9个，ENISA为6个，EDPB、BEREC、EBA、ESMA和eu-LISA各涉及5个。他们认为主要的共享结构集中在数据保护、网络安全、消费者合作和金融监管领域。",
+    "section.22.group": "图谱揭示了什么",
+    "section.22.title": "委员会程序委员会塑造技术性实施",
+    "section.22.text": "作者统计有71个委员会程序委员会，约为分散机构数量的四倍。他们认为，由成员国代表组成的委员会在使许多数字法律得以运作的技术规范、模板和门槛方面，发挥着重要而鲜被讨论的作用。",
+    "section.23.group": "图谱揭示了什么",
+    "section.23.title": "协调能力与执法能力有别",
+    "section.23.text": "作者描述了120个依赖各国行政部门或欧盟委员会人员和资源的网络以及利益相关方或专家结构。他们将EDPB的法律人格和具有约束力的权力与BEREC和Media Board的地位进行了对比。他们的解读是，欧盟层面的协调有所增强，而很大一部分执法能力仍留在国家层面。",
+    "section.24.group": "图谱揭示了什么",
+    "section.24.title": "欧盟委员会直接执法仍属例外",
+    "section.24.text": "作者追溯了欧盟委员会面向企业的权力如何超越传统竞争执法，扩展到FSR、DMA、DSA和AI Act。他们称，欧盟委员会可对171部法律中的5部进行专属执法，而监督与协调约占其184项职权的四分之三。他们此前的细分将AI Act的不同职责分配给不同的处。",
+    "section.25.group": "图谱揭示了什么",
+    "section.25.title": "职责分散于欧盟委员会各部门",
+    "section.25.text": "约21个总司和部门牵头负责所梳理法律的相关工作。DG CNECT约占欧盟委员会条目的四分之一，DG GROW和DG JUST合计所占份额与之大致相当。作者指出了CNECT在DMA、DSA和AI Act方面的职责，以及JUST在GDPR和消费者保护方面的职责。",
+    "section.26.group": "图谱揭示了什么",
+    "section.26.title": "资助计划的治理结构十分密集",
+    "section.26.text": "作者统计“地平线欧洲”有13个结构。他们还特别提到《净零工业法案》、电网框架、Digital Europe、航天计划和InvestEU。他们将这种密集程度与通过执行机构、联合企业和计划委员会进行的支出联系起来。他们将通常的3个结构与NIS 2 / CER框架的8个结构进行对比，在后者中，安全是推动协调的因素。",
+    "section.27.group": "图谱揭示了什么",
+    "section.27.title": "外部组织承担公共职责",
+    "section.27.text": "作者识别出十个正式指定组织。他们讨论了CEN、CENELEC和ETSI作为标准制定者的作用（包括标准在AI Act中的作用），以及EA作为认可协调者的作用。他们列举了航天运营领域的ESA和EUMETSAT，能源治理领域的ENTSO-E、ENTSO-G和DSO Entity，以及作为.eu域名运营者的EURid。",
+    "section.28.group": "图谱揭示了什么",
+    "section.28.title": "机构简化滞后于法律修改",
+    "section.28.text": "作者描述了四十年来治理结构如何随着一部又一部法律而不断累积。他们指出，没有任何欧盟机构维护一份全面的登记册，“更好监管”工具箱和简化议程也都没有系统地合并或撤销这些结构。他们的结论是，仅修改法律条文，很大一部分机构复杂性仍将存在。",
+    "section.29.group": "后续步骤",
+    "section.29.title": "截至2026年10月的计划更新",
+    "section.29.text": "作者预计，视欧盟委员会的提案和战略文件而定，欧盟数据集将在2026年10月之后六至十二个月内再次更新。他们将影响评估、评价和治理确定为优先事项。他们打算对国际数据集和EU Top 20每年最多更新一次。",
+    "chart.1.alt": "橙色柱形显示欧盟数字法律的累计数量，从1987年的约一部增长到截至2026年10月20日图中标注的171部。最后一根带阴影线的柱形表示不完整年份。一条注释指出，2024年新增的20项法令是最大的年度增幅。",
+    "chart.1.redrawn": "为本指南重新绘制。各年数值依据工作簿表1中的法令编号推算，并与已发布图中的柱高进行了核对。若将一项法令计入2013年而非2026年（已发布的图即如此计算），则每一年的数值均相符；本图遵循原图。Union Customs Code在表1中被引为(EU) 2026/2108，在表4中又被引为(EU) No 952/2013，或可解释这一差异。",
+    "chart.1.notes.0": "柱形显示自1987年以来欧盟条例、指令和决定的累计通过数量。图中将2024年的增量与累计存量分开标注。",
+    "chart.1.notes.1": "带阴影线的2026年柱形仅涵盖截至10月20日的期间。作者提醒，不应将这一不完整年份解读为放缓。",
+    "chart.4.alt": "两个面板比较了171部适用的欧盟数字法律的影响评估和评价情况。有40部法律在没有影响评估的情况下出台，29项评价已逾期。更新比较涵盖89部法律，其中包括26项尚待提出的更新。另有一条单独的条带涵盖18项全新提案。",
+    "chart.4.notes.0": "作者比较了171部适用法律。更新面板涉及其中的89部法律。在这89部中，仍在等待欧盟委员会提案的26部不在新影响评估的比较范围之内。",
+    "chart.4.notes.1": "该图分别标出了逾期的评价，以及无审查义务或尚未到评价期限的情形。该图的日期为2026年10月22日。",
+    "table.0.note": "政策概览的正文和工作簿给出的倡议数为198项。表中三个阶段的数字合计为197项。一个Green Wall方框可以代表多项文书。",
+    "table.1.note": "脚注1在341个职责承担者中将欧盟委员会各部门分别计算。若将欧盟委员会视为一个机构，政策概览给出的法律实体数为242个。",
+    "table.2.note": "这184个条目分布于欧盟委员会的102个处。一部法律可能涉及多个处或多种职能。",
+    "table.3.note": "这89项更新涉及适用法律。由18项组成的一组涵盖全新提案。",
+    "table.4.note": "如果存在审查义务、期限已过且尚未发布报告，则该评价计为延迟。",
+    "table.0.title": "表1 · 立法状态",
+    "table.1.title": "表2 · 治理职责与机构",
+    "table.2.title": "按职能划分的欧盟委员会职权",
+    "table.3.title": "表3 · 影响评估",
+    "table.4.title": "表4 · 评价",
+    "gloss.heading.9": "数字规则体系格外年轻",
+    "gloss.heading.10": "数字规则体系的大部分并非纯粹的数字规则",
+    "gloss.heading.11": "数字规则体系中已有超过三分之一重新回到设计阶段",
+    "gloss.heading.12": "修订已开始走在实施前面",
+    "gloss.heading.13": "指令正在消失",
+    "gloss.heading.14": "选举日程决定了立法与实施的节奏",
+    "gloss.heading.15": "关注重点已从平台转向主权",
+    "gloss.heading.16": "简化正以两种相互竞争的方式展开尝试",
+    "gloss.heading.17": "规则体系中有四分之一未经适当评估即获通过",
+    "gloss.heading.18": "欧盟修订的速度快于其学习的速度",
+    "gloss.heading.19": "大部分机制隐而不见",
+    "gloss.heading.20": "孤岛式立法导致辅助机构的孤岛式治理",
+    "gloss.heading.21": "辅助机构中可复用的核心极小",
+    "gloss.heading.22": "委员会程序委员会是数量最多的辅助机构，但这对公众而言是不可见的",
+    "gloss.heading.23": "协调已经扩大规模，欧盟执法能力却没有",
+    "gloss.heading.24": "欧盟层面的直接执法是一种新近且罕见的例外",
+    "gloss.heading.25": "数字治理在欧盟委员会内没有单一的归属",
+    "gloss.heading.26": "在欧盟花钱的地方，机制最为密集",
+    "gloss.heading.27": "欧盟法律委托其并不控制的组织代行职责",
+    "gloss.heading.28": "没有人规划过这套辅助机构机制——也没有任何程序对其进行系统性精简",
+    "gloss.chart.1.title": "欧盟层面通过的数字条例、指令和决定（按通过年份）",
+    "gloss.chart.1.caption": "图1：欧盟数字法律的累计数量",
+    "gloss.chart.4.title": "证据缺口：欧盟数字规则体系中的影响评估与评价",
+    "gloss.chart.4.caption": "图4：影响评估与评价概览",
+    "gloss.statusFig.Applicable law": "在《欧洲联盟官方公报》上公布后具有法律约束力的法令。",
+    "gloss.statusFig.Updated law": "共同立法者正在更新该适用法律或其部分内容。",
+    "gloss.statusFig.In process": "欧盟委员会的提案已进入欧盟立法程序。",
+    "gloss.statusFig.Planned initiative": "已在欧盟委员会的工作计划中正式宣布、在盟情咨文中提及，或由一名委员表态。",
+    "gloss.statusWb.Applicable law": "在《欧洲联盟官方公报》上公布后具有法律约束力的法令。",
+    "gloss.statusWb.Updated law": "已通过的法律正在更新或计划更新。",
+    "gloss.statusWb.In process": "欧盟委员会的提案已进入欧盟立法程序。",
+    "gloss.statusWb.Planned initiative": "已在欧盟委员会文件或盟情咨文中正式宣布。",
+    "gloss.type.❶": "《欧盟条约》第13条意义上的联盟机构（例如欧盟委员会、欧洲中央银行）。该机构必须列入所有欧盟机构和机关的官方名录。",
+    "gloss.type.❷": "由欧盟委员会管理、依据Regulation (EC) No 58/2003实施欧盟计划的专门机构（例如HaDEA、ERCEA、EISMEA、REA、CINEA）。该执行机构必须列入所有欧盟机构和机关的官方名录。",
+    "gloss.type.❸": "依据派生法设立、具有自身法律人格的欧盟专门机构（例如ENISA、FRA、Europol、BEREC Office）。该分散机构必须列入所有欧盟机构和机关的官方名录。该名录将共同安全与防务政策机构（例如European Defence Agency）列为一个单独的子类型；这些机构具有自身法律人格，并依据派生法设立。",
+    "gloss.type.❹": "具有自身法律人格或自成一类地位、但不属于执行机构、分散机构或联合企业的其他联盟机关和办事处（例如ECCC、EIB、EDPB、EDPS、EPPO）。该欧盟机关必须列入所有欧盟机构和机关的官方名录。",
+    "gloss.type.❺": "依据Regulation (EU) No 182/2011协助欧盟委员会通过实施性法令、由成员国代表组成的委员会（例如COCOM Committee、Digital Services Committee、Committee on Medical Devices）。该委员会必须列入欧盟的委员会程序登记册。",
+    "gloss.type.❻": "由成员国、国家主管机关、监管机构、监督机构、联络点、联络处、公共机构或政府代表参与，以协调实施、执法、监督、业务合作、危机应对或战略协同的机构。这包括完全由公共部门代表组成的网络、委员会、协调小组、指导小组和平台（例如ECN、CPC、European AI Board、EBDS或Media Board），无论其是否列入欧盟委员会专家组及其他类似实体登记册。",
+    "gloss.type.❼": "全部或部分由独立专家、科学家、学者、行业代表、民间社会组织、消费者团体、社会伙伴、技术专家或其他利益相关方组成的机构，其职责是提供建议、提供专业知识、发表意见或以专业知识支持实施。这包括科学小组、利益相关方论坛、咨询论坛、专家小组和技术咨询组（例如AI Advisory Forum、Consumer Policy Advisory Group、Ecodesign Forum、VAT Expert Group），无论其是否列入欧盟委员会专家组及其他类似实体登记册。如果某一机构的成员同时包括公共机关和独立专家或利益相关方，则归入此类别。",
+    "gloss.type.❽": "经欧盟法律正式指定履行公共任务的独立组织或政府间组织（例如CEN、CENELEC、ETSI、EA、ESA、EURID）。",
+    "gloss.type.❾": "以《欧盟运作条约》第187条为基础的公私合作伙伴关系机构（例如EuroHPC JU、Chips JU、SNS JU）。",
+    "gloss.key.assessment.Applicable law": "包含指向原始影响评估的链接，该影响评估与欧盟委员会的立法提案一同发布。",
+    "gloss.key.assessment.Updated law": "当欧盟委员会修订一部已适用的法律时，该栏将列出旧的影响评估（原法律），如有，还将列出新的影响评估（立法更新）。",
+    "gloss.key.assessment.In process": "载有新立法提案的栏目将列出影响评估（如有）。",
+    "gloss.key.evaluation.Applicable law": "包含指向欧盟委员会所撰写评价的链接。",
+    "gloss.key.evaluation.Updated law": "显示欧盟委员会在修订或计划修订一部已适用的法律之前是否进行过评价。",
+    "table.0.0.h0": "状态",
+    "table.0.0.h1": "所报数字",
+    "table.0.0.0.0": "适用法律",
+    "table.0.0.1.0": "其中计划修订",
+    "table.0.0.2.0": "立法进程中",
+    "table.0.0.3.0": "计划中的倡议",
+    "table.0.0.4.0": "印出的合计",
+    "table.0.0.4.1": "196项立法倡议",
+    "table.1.0.h0": "机构类型",
+    "table.1.0.h1": "职权",
+    "table.1.0.h2": "机构",
+    "table.1.0.0.0": "欧盟机构",
+    "table.1.0.1.0": "执行机构",
+    "table.1.0.2.0": "分散机构",
+    "table.1.0.3.0": "欧盟机关",
+    "table.1.0.4.0": "委员会程序委员会",
+    "table.1.0.5.0": "公共机关网络与委员会",
+    "table.1.0.6.0": "独立专家与利益相关方机构",
+    "table.1.0.7.0": "正式指定组织",
+    "table.1.0.8.0": "联合企业",
+    "table.1.0.9.0": "公布的合计",
+    "table.2.0.h0": "欧盟委员会职能",
+    "table.2.0.h1": "职权",
+    "table.2.0.0.0": "专属执法",
+    "table.2.0.1.0": "共享执法",
+    "table.2.0.2.0": "计划管理",
+    "table.2.0.3.0": "直接管理",
+    "table.2.0.4.0": "监督与协调",
+    "table.2.0.5.0": "合计",
+    "table.3.0.title": "171部适用法律的影响评估",
+    "table.3.0.h0": "评估状态",
+    "table.3.0.h1": "法律",
+    "table.3.0.0.0": "附有影响评估",
+    "table.3.0.1.0": "无影响评估",
+    "table.3.1.title": "89部正在更新或被标记待更新法律的新影响评估",
+    "table.3.1.h0": "更新状态",
+    "table.3.1.h1": "法律",
+    "table.3.1.0.0": "附有新影响评估",
+    "table.3.1.1.0": "无新影响评估",
+    "table.3.1.2.0": "欧盟委员会尚未提交提案（不计入评估比较）",
+    "table.3.2.title": "提交欧盟共同立法者的18项全新立法提案的影响评估",
+    "table.3.2.h0": "评估状态",
+    "table.3.2.h1": "提案",
+    "table.3.2.0.0": "附有影响评估",
+    "table.3.2.1.0": "无影响评估",
+    "table.4.0.title": "171部适用法律的评价",
+    "table.4.0.h0": "评价状态",
+    "table.4.0.h1": "法律",
+    "table.4.0.0.0": "已完成评价",
+    "table.4.0.1.0": "评价延迟",
+    "table.4.0.2.0": "无审查义务或尚未到评价期限",
+    "table.4.1.title": "89部正在更新或被标记待更新法律的评价",
+    "table.4.1.h0": "评价状态",
+    "table.4.1.h1": "法律",
+    "table.4.1.0.0": "有评价",
+    "table.4.1.1.0": "无评价",
+    "chart.1.t0.title": "图中标注的数值",
+    "chart.1.t0.h0": "年份",
+    "chart.1.t0.h1": "指标",
+    "chart.1.t0.h2": "法令",
+    "chart.1.t0.0.1": "累计存量",
+    "chart.1.t0.1.1": "当年增量",
+    "chart.1.t0.2.0": "2026年（截至10月20日）",
+    "chart.1.t0.2.1": "累计存量",
+    "chart.1.t1.title": "按通过年份统计的法令（依图中所绘）",
+    "chart.1.t1.h0": "年份",
+    "chart.1.t1.h1": "当年通过",
+    "chart.1.t1.h2": "累计",
+    "chart.1.t1.39.0": "2026年（截至10月20日）",
+    "chart.4.t0.title": "171部适用法律的影响评估",
+    "chart.4.t0.h0": "评估状态",
+    "chart.4.t0.h1": "法律",
+    "chart.4.t0.0.0": "附有影响评估",
+    "chart.4.t0.1.0": "无影响评估",
+    "chart.4.t1.title": "89部正在更新或被标记待更新法律的新影响评估",
+    "chart.4.t1.h0": "更新状态",
+    "chart.4.t1.h1": "法律",
+    "chart.4.t1.0.0": "附有新影响评估",
+    "chart.4.t1.1.0": "无新影响评估",
+    "chart.4.t1.2.0": "欧盟委员会尚未提交提案（不计入评估比较）",
+    "chart.4.t2.title": "提交欧盟共同立法者的18项全新立法提案的影响评估",
+    "chart.4.t2.h0": "评估状态",
+    "chart.4.t2.h1": "提案",
+    "chart.4.t2.0.0": "附有影响评估",
+    "chart.4.t2.1.0": "无影响评估",
+    "chart.4.t3.title": "171部适用法律的评价",
+    "chart.4.t3.h0": "评价状态",
+    "chart.4.t3.h1": "法律",
+    "chart.4.t3.0.0": "已完成评价",
+    "chart.4.t3.1.0": "评价延迟",
+    "chart.4.t3.2.0": "无审查义务或尚未到评价期限",
+    "chart.4.t4.title": "89部正在更新或被标记待更新法律的评价",
+    "chart.4.t4.h0": "评价状态",
+    "chart.4.t4.h1": "法律",
+    "chart.4.t4.0.0": "有评价",
+    "chart.4.t4.1.0": "无评价",
+    "recCmp.28.evaluation": "工作簿引用的是COM(2023) 760。其链接中包含的是52023SC0760。",
+    "recCmp.36.law": "工作簿注释给出的是2021/659。工作簿单元格及其主链接给出的是2021/695。",
+    "recCmp.53.law": "对于No 608/2013，图中使用(EU)，工作簿使用(EC)。",
+    "recCmp.55.governance.1": "工作簿表4将该记录归入“Cyber Regulation”之下。该记录引用的是(EU) 2024/2847。",
+    "recCmp.58.assessment": "工作簿引用的是SEC(2011) 132。其链接中包含的是52010SC0132。",
+    "recCmp.117.law": "图中给出的是(EU) 2023/1113。工作簿给出的是(EU) 2023/1114。",
+    "recCmp.131.governance.0": "工作簿该组中的部分记录引用(EU) No 952/2013。图中引用的是(EU) 2026/2108。",
+    "recCmp.147.law": "图中给出的是2025/571(APP)。工作簿给出的是2025/0555(COD)。",
+    "recCmp.157.law": "图中给出的是2027年。工作簿给出的是2026年第四季度。",
+    "recCmp.168.law": "按领域、位置、主题和季度匹配。两个来源使用的标题不同。",
+    "gloss.chart.1.footnote": "* 2026年的数据截至2026年10月20日（数据集截止日）。最后一根柱形仅涵盖十个月，因此并不完整；这并不表示数字领域的监管放缓。",
+    "gloss.sector.A": "为欧洲数字、新兴和关键技术基础提供资助、进行协调和实施治理的欧盟研究、创新和技术框架，涵盖人工智能、量子技术、高性能计算、网络安全、先进研究基础设施以及防务与两用技术研究。",
+    "gloss.sector.B": "建设或保护欧洲数字和关键技术基础所需硬性投入的欧盟工业能力、战略投资和经济安全工具，涵盖半导体、高性能计算、云基础设施、能源系统、电网、关键原材料和先进制造。",
+    "gloss.sector.C": "规范电子通信网络和服务的部署、运营和互操作性，以及无线电频谱、域名、跨境数字公共服务和公共部门互操作性、欧盟航天和互联互通计划的立法；上述各项共同构成欧洲经济和公共部门的核心基础设施层。",
+    "gloss.sector.D": "塑造数字企业、数字服务和技术密集型价值链的可竞争性、跨境扩张、公共部门准入和监管碎片化的横向竞争、国家援助、公共采购、海关、行政合作和公司数字化工具。",
+    "gloss.sector.E": "确保产品在欧盟市场上整个生命周期内安全、无障碍、可持续且合规的横向产品安全、合格评定和标准化框架。",
+    "gloss.sector.F": "欧盟版权、外观设计、商标、专利、数据库、软件和商业秘密框架（及其执法和许可制度），规范数字经济中数字内容、软件、数据驱动的创意和无形资产的保护。",
+    "gloss.sector.G": "欧盟数据保护和隐私规则、数字身份和信任服务框架，以及横向和行业性数据治理制度，使个人数据和非个人数据能够在整个经济和公共部门中安全、合法、可互操作地被收集、共享、访问、再利用和携带。",
+    "gloss.sector.H": "保护网络、信息系统、带有数字元素的产品、关键实体和欧盟机构的欧盟网络安全、网络韧性和信息安全框架，同时建设欧盟层面的认证、专业能力、检测、防范和事件响应能力。",
+    "gloss.sector.I": "适用于在线平台、守门人、视听和媒体服务、政治广告和平台中介工作的横向框架，涵盖数字环境中的内容治理、市场公平、透明度、跨境访问、媒体多元化和基本权利。",
+    "gloss.sector.J": "规范数字商务、在线服务、数字内容和跨境消费交易中的公平、透明和救济的横向消费者保护、合同、救济和执法框架。",
+    "gloss.sector.K": "规范网络犯罪、电子证据、行动数据交换、数字化司法和边境程序，以及围绕安全和刑事法律数据使用的基本权利保障的欧盟刑事司法、执法、边境和权利工具。",
+    "gloss.sector.L": "数据访问、互操作性、网络安全、电子身份识别、自动化处理、数字平台或数字基础设施对其监管模式至关重要的欧盟行业特定制度，即使其主要政策目标属于金融、税收、卫生、交通、劳动或移民领域。",
+    "gloss.ice.counting": "计数说明：一项职权是指某一机构依据图2中的一部法律承担的一项正式治理、实施或执法职责。171部法律共涉及677项职权，由341个不同机构承担。欧盟委员会计为一个机构，承担184项职权，分布于102个处。深蓝色方框标明其牵头部门。机构名称及其变体以数据集登记册为准。",
+    "gloss.ice.reading": "阅读说明：水线以上，每个绿色方框代表图2中的一部法律或一组法律，按政策领域A至L堆叠。水线以下悬挂着负责治理、实施和执行这些数字法律的全部机构——每个机构在每部法律下各占一个方框，按机构类型着色。实心（亮色）方块是出现在多部法律之下的跨法律机构（次数以数字表示，例如出现5次即为5x）；浅色方框代表只服务于一部法律的机构。纵列越深，治理机制越繁重。"
+  },
+  "display": {
+    "18": {
+      "designation": null,
+      "short": "隐私权指令",
+      "acronym": null,
+      "source": "https://www.eeas.europa.eu/delegations/china/%E5%86%A0%E7%8A%B6%E7%97%85%E6%AF%92%EF%BC%9A%E7%A1%AE%E4%BF%9D%E6%8A%97%E5%87%BB%E5%86%A0%E7%8A%B6%E7%97%85%E6%AF%92%E5%A4%A7%E6%B5%81%E8%A1%8C%E7%9A%84%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E5%AE%8C%E5%85%A8%E7%AC%A6%E5%90%88%E6%95%B0%E6%8D%AE%E4%BF%9D%E6%8A%A4%E6%A0%87%E5%87%86%E7%9A%84%E6%8C%87%E5%8D%97_zh-hans"
+    },
+    "25": {
+      "designation": null,
+      "short": "欧盟外国直接投资审查条例",
+      "acronym": "FDI",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E5%86%A0%E7%8A%B6%E7%97%85%E6%AF%92%EF%BC%9A%E5%A7%94%E5%91%98%E4%BC%9A%E5%8F%91%E5%B8%83%E6%8C%87%E5%8D%97%E4%BB%A5%E4%BF%9D%E6%8A%A4%E5%BD%93%E5%89%8D%E5%8D%B1%E6%9C%BA%E4%B8%AD%E7%9A%84%E6%AC%A7%E6%B4%B2%E5%85%B3%E9%94%AE%E8%B5%84%E4%BA%A7%E5%92%8C%E6%8A%80%E6%9C%AF_zh-hans"
+    },
+    "36": {
+      "designation": null,
+      "short": "地平线欧洲",
+      "acronym": null,
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "66": {
+      "designation": null,
+      "short": "通用数据保护条例",
+      "acronym": "GDPR",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E5%86%A0%E7%8A%B6%E7%97%85%E6%AF%92%EF%BC%9A%E7%A1%AE%E4%BF%9D%E6%8A%97%E5%87%BB%E5%86%A0%E7%8A%B6%E7%97%85%E6%AF%92%E5%A4%A7%E6%B5%81%E8%A1%8C%E7%9A%84%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E5%AE%8C%E5%85%A8%E7%AC%A6%E5%90%88%E6%95%B0%E6%8D%AE%E4%BF%9D%E6%8A%A4%E6%A0%87%E5%87%86%E7%9A%84%E6%8C%87%E5%8D%97_zh-hans"
+    },
+    "80": {
+      "designation": null,
+      "short": "数字服务法案",
+      "acronym": "DSA",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E4%B8%96%E7%95%8C%E6%96%B0%E9%97%BB%E8%87%AA%E7%94%B1%E6%97%A5%EF%BC%9A%E5%A4%96%E4%BA%A4%E5%92%8C%E5%AE%89%E5%85%A8%E6%94%BF%E7%AD%96%E9%AB%98%E7%BA%A7%E4%BB%A3%E8%A1%A8%E4%BB%A3%E8%A1%A8%E6%AC%A7%E7%9B%9F%E5%8F%91%E8%A1%A8%E7%9A%84%E5%AE%A3%E8%A8%80_zh-hans"
+    },
+    "88": {
+      "designation": null,
+      "short": "通用产品安全法规",
+      "acronym": "GPSR",
+      "source": "https://www.eeas.europa.eu/delegations/china/speac%E4%BA%8C%E6%9C%9F%E7%BB%93%E9%A1%B9%E5%A4%A7%E4%BC%9A%E5%9C%A8%E5%B9%BF%E5%B7%9E%E4%B8%BE%E8%A1%8C%EF%BC%8C%E5%85%B1%E7%AD%91%E4%B8%AD%E6%AC%A7%E6%B6%88%E8%B4%B9%E5%93%81%E5%AE%89%E5%85%A8%E5%90%88%E4%BD%9C%E6%96%B0%E7%AF%87%E7%AB%A0_zh-hans"
+    },
+    "103": {
+      "designation": null,
+      "short": "欧洲媒体自由法",
+      "acronym": "EMFA",
+      "source": "https://www.eeas.europa.eu/delegations/china/zhongzhizhenduijizhefanzuibushouchengfaxianxiangguojirioumengweiyuanhuizhixingfuzhuxihannaweierkunin_zh-hans"
+    },
+    "129": {
+      "designation": null,
+      "short": "净零工业法案",
+      "acronym": "NZIA",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E6%AC%A7%E7%9B%9F%E6%AC%A7%E6%B4%B2%E5%A7%94%E5%91%98%E4%BC%9A%E8%83%BD%E6%BA%90%E5%A7%94%E5%91%98%E5%8D%A1%E5%BE%B7%E7%91%9E%C2%B7%E5%B8%8C%E5%A7%86%E6%A3%AE%E5%A5%B3%E5%A3%AB%EF%BC%88kadri-simson%EF%BC%89%E5%9C%A8%E5%8D%8E%E5%8C%97%E7%94%B5%E5%8A%9B%E5%A4%A7%E5%AD%A6%E5%8F%91%E8%A1%A8%E6%BC%94%E8%AE%B2_zh-hans"
+    },
+    "132": {
+      "designation": null,
+      "short": "可持续产品生态设计法规",
+      "acronym": null,
+      "source": "https://www.eeas.europa.eu/delegations/china/%E6%AC%A7%E6%B4%B2%E7%BB%BF%E8%89%B2%E6%96%B0%E6%94%BF%EF%BC%9A%E4%BD%BF%E5%8F%AF%E6%8C%81%E7%BB%AD%E4%BA%A7%E5%93%81%E6%88%90%E4%B8%BA%E8%A7%84%E8%8C%83%E5%B9%B6%E4%BF%83%E8%BF%9B%E6%AC%A7%E6%B4%B2%E8%B5%84%E6%BA%90%E7%8B%AC%E7%AB%8B%E7%9A%84%E6%96%B0%E6%8F%90%E6%A1%88_zh-hans"
+    }
+  },
+  "bodies": {
+    "European Commission (DG BUDG.B.2 & STEP Task Force)": {
+      "zh": "欧盟委员会（DG BUDG.B.2 & STEP Task Force）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.A.2 & A.3)": {
+      "zh": "欧盟委员会（DG CNECT.A.2 & A.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.B.1)": {
+      "zh": "欧盟委员会（DG CNECT.B.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.B.2)": {
+      "zh": "欧盟委员会（DG CNECT.B.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.B.3 & B.4)": {
+      "zh": "欧盟委员会（DG CNECT.B.3 & B.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.B.3)": {
+      "zh": "欧盟委员会（DG CNECT.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.B.4)": {
+      "zh": "欧盟委员会（DG CNECT.B.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.B.5)": {
+      "zh": "欧盟委员会（DG CNECT.B.5）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.C.3)": {
+      "zh": "欧盟委员会（DG CNECT.C.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.D.1)": {
+      "zh": "欧盟委员会（DG CNECT.D.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.D.2 & F.1, F.2, F.3)": {
+      "zh": "欧盟委员会（DG CNECT.D.2 & F.1, F.2, F.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.D.3)": {
+      "zh": "欧盟委员会（DG CNECT.D.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.DDG1.01)": {
+      "zh": "欧盟委员会（DG CNECT.DDG1.01）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.E.3)": {
+      "zh": "欧盟委员会（DG CNECT.E.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.G.1)": {
+      "zh": "欧盟委员会（DG CNECT.G.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.G.3)": {
+      "zh": "欧盟委员会（DG CNECT.G.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.H.1 & H.2)": {
+      "zh": "欧盟委员会（DG CNECT.H.1 & H.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.H.1)": {
+      "zh": "欧盟委员会（DG CNECT.H.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.H.2 & DG HOME.D.2)": {
+      "zh": "欧盟委员会（DG CNECT.H.2 & DG HOME.D.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.H.2)": {
+      "zh": "欧盟委员会（DG CNECT.H.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.H.4)": {
+      "zh": "欧盟委员会（DG CNECT.H.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.I.1)": {
+      "zh": "欧盟委员会（DG CNECT.I.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG CNECT.I.2)": {
+      "zh": "欧盟委员会（DG CNECT.I.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG COMP.A.1 & A.4)": {
+      "zh": "欧盟委员会（DG COMP.A.1 & A.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG COMP.A.1)": {
+      "zh": "欧盟委员会（DG COMP.A.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG COMP.A.2)": {
+      "zh": "欧盟委员会（DG COMP.A.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG COMP.A.3)": {
+      "zh": "欧盟委员会（DG COMP.A.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG COMP.J.1/2/3 & DG CNECT.D.2)": {
+      "zh": "欧盟委员会（DG COMP.J.1/2/3 & DG CNECT.D.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG COMP.K.1, K.2, and K.3 & DG GROW.G.3)": {
+      "zh": "欧盟委员会（DG COMP.K.1, K.2, and K.3 & DG GROW.G.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG DEFIS.B.1)": {
+      "zh": "欧盟委员会（DG DEFIS.B.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG DEFIS.C.1)": {
+      "zh": "欧盟委员会（DG DEFIS.C.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG DEFIS.E.1)": {
+      "zh": "欧盟委员会（DG DEFIS.E.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG DIGIT.B.2)": {
+      "zh": "欧盟委员会（DG DIGIT.B.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG DIGIT.S.1)": {
+      "zh": "欧盟委员会（DG DIGIT.S.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG EMPL.B.1)": {
+      "zh": "欧盟委员会（DG EMPL.B.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG ENER.B.3)": {
+      "zh": "欧盟委员会（DG ENER.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG ENER.C.3 & C.4)": {
+      "zh": "欧盟委员会（DG ENER.C.3 & C.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG ENV.A.3 & JRC.T.4)": {
+      "zh": "欧盟委员会（DG ENV.A.3 & JRC.T.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG ENV.B.3)": {
+      "zh": "欧盟委员会（DG ENV.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG ESTAT.A.2)": {
+      "zh": "欧盟委员会（DG ESTAT.A.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG FISMA.B.3)": {
+      "zh": "欧盟委员会（DG FISMA.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG FISMA.B.4)": {
+      "zh": "欧盟委员会（DG FISMA.B.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG FISMA.C.1)": {
+      "zh": "欧盟委员会（DG FISMA.C.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG FISMA.C.4)": {
+      "zh": "欧盟委员会（DG FISMA.C.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG FISMA.D.2)": {
+      "zh": "欧盟委员会（DG FISMA.D.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.A.4)": {
+      "zh": "欧盟委员会（DG GROW.A.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.C.3 & C.4)": {
+      "zh": "欧盟委员会（DG GROW.C.3 & C.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.D.2 & G.2)": {
+      "zh": "欧盟委员会（DG GROW.D.2 & G.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.D.3 & DG TAXUD.A.4)": {
+      "zh": "欧盟委员会（DG GROW.D.3 & DG TAXUD.A.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.D.3)": {
+      "zh": "欧盟委员会（DG GROW.D.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.E.3)": {
+      "zh": "欧盟委员会（DG GROW.E.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.E.5)": {
+      "zh": "欧盟委员会（DG GROW.E.5）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.F.2)": {
+      "zh": "欧盟委员会（DG GROW.F.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.F.3 & G.2, DG ENV.B.4, DG ENER.B.3)": {
+      "zh": "欧盟委员会（DG GROW.F.3 & G.2, DG ENV.B.4, DG ENER.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.G.1)": {
+      "zh": "欧盟委员会（DG GROW.G.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.G.2)": {
+      "zh": "欧盟委员会（DG GROW.G.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.H.2 & ENV.B.3)": {
+      "zh": "欧盟委员会（DG GROW.H.2 & ENV.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.H.2)": {
+      "zh": "欧盟委员会（DG GROW.H.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.H.3)": {
+      "zh": "欧盟委员会（DG GROW.H.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.H.4)": {
+      "zh": "欧盟委员会（DG GROW.H.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.I.1)": {
+      "zh": "欧盟委员会（DG GROW.I.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.I.2)": {
+      "zh": "欧盟委员会（DG GROW.I.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG GROW.I.3)": {
+      "zh": "欧盟委员会（DG GROW.I.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG HOME.C.2)": {
+      "zh": "欧盟委员会（DG HOME.C.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG HOME.D.1)": {
+      "zh": "欧盟委员会（DG HOME.D.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG HOME.D.2)": {
+      "zh": "欧盟委员会（DG HOME.D.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG HOME.D.4)": {
+      "zh": "欧盟委员会（DG HOME.D.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG HOME.F.3)": {
+      "zh": "欧盟委员会（DG HOME.F.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.A.1)": {
+      "zh": "欧盟委员会（DG JUST.A.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.A.3)": {
+      "zh": "欧盟委员会（DG JUST.A.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.A.5)": {
+      "zh": "欧盟委员会（DG JUST.A.5）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.B.1)": {
+      "zh": "欧盟委员会（DG JUST.B.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.B.2)": {
+      "zh": "欧盟委员会（DG JUST.B.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.B.3)": {
+      "zh": "欧盟委员会（DG JUST.B.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.B.4)": {
+      "zh": "欧盟委员会（DG JUST.B.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.C.3)": {
+      "zh": "欧盟委员会（DG JUST.C.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.C.4)": {
+      "zh": "欧盟委员会（DG JUST.C.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG JUST.D.4)": {
+      "zh": "欧盟委员会（DG JUST.D.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG MOVE.B.4; DG GROW.I.2; DG MOVE.C.1; DG MOVE.D.1)": {
+      "zh": "欧盟委员会（DG MOVE.B.4; DG GROW.I.2; DG MOVE.C.1; DG MOVE.D.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG RTD.A.4)": {
+      "zh": "欧盟委员会（DG RTD.A.4）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG RTD.G.3, DG CNECT.DDG1.01)": {
+      "zh": "欧盟委员会（DG RTD.G.3, DG CNECT.DDG1.01）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG SANTE.C.1)": {
+      "zh": "欧盟委员会（DG SANTE.C.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG SANTE.D.3)": {
+      "zh": "欧盟委员会（DG SANTE.D.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG TAXUD.B.1)": {
+      "zh": "欧盟委员会（DG TAXUD.B.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG TAXUD.C.1)": {
+      "zh": "欧盟委员会（DG TAXUD.C.1）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG TAXUD.D.2)": {
+      "zh": "欧盟委员会（DG TAXUD.D.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG TRADE.F.2)": {
+      "zh": "欧盟委员会（DG TRADE.F.2）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG TRADE.F.3)": {
+      "zh": "欧盟委员会（DG TRADE.F.3）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "European Commission (DG.REFORM & DG ECFIN)": {
+      "zh": "欧盟委员会（DG.REFORM & DG ECFIN）",
+      "source": "https://www.eeas.europa.eu/delegations/china/yanjiuyuchuangxin_zh-hans"
+    },
+    "Council of the EU": {
+      "zh": "欧洲联盟理事会",
+      "source": "https://www.eeas.europa.eu/delegations/china/eluosiqinewukelandezhanzhengoumengtongguoleqijinweizhiguimozuidadezhicaimingdanjiangeluosijungongfuh_zh-hans"
+    },
+    "European Central Bank": {
+      "zh": "欧洲中央银行",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E4%B8%AD%E6%AC%A7%E9%87%91%E8%9E%8D%E5%B7%A5%E4%BD%9C%E7%BB%84%E4%B8%BE%E8%A1%8C%E7%AC%AC%E4%BA%8C%E6%AC%A1%E4%BC%9A%E8%AE%AE_zh-hans"
+    },
+    "European Investment Bank": {
+      "zh": "欧洲投资银行",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E7%BB%8F%E6%B5%8E%E5%85%B3%E7%B3%BB%E3%80%81%E8%B4%B8%E6%98%93%E4%B8%8E%E6%8A%95%E8%B5%84_zh-hans"
+    },
+    "European Banking Authority (EBA)": {
+      "zh": "欧洲银行管理局（EBA）",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E4%B8%AD%E6%AC%A7%E9%87%91%E8%9E%8D%E5%B7%A5%E4%BD%9C%E7%BB%84%E4%B8%BE%E8%A1%8C%E7%AC%AC%E4%BA%8C%E6%AC%A1%E4%BC%9A%E8%AE%AE_zh-hans"
+    },
+    "European Securities and Markets Authority (ESMA)": {
+      "zh": "欧洲证券和市场管理局（ESMA）",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E4%B8%AD%E6%AC%A7%E9%87%91%E8%9E%8D%E5%B7%A5%E4%BD%9C%E7%BB%84%E4%B8%BE%E8%A1%8C%E7%AC%AC%E4%BA%8C%E6%AC%A1%E4%BC%9A%E8%AE%AE_zh-hans"
+    },
+    "European Insurance and Occupational Pensions Authority (EIOPA)": {
+      "zh": "欧洲保险和职业养老金管理局（EIOPA）",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E4%B8%AD%E6%AC%A7%E9%87%91%E8%9E%8D%E5%B7%A5%E4%BD%9C%E7%BB%84%E4%B8%BE%E8%A1%8C%E7%AC%AC%E4%BA%8C%E6%AC%A1%E4%BC%9A%E8%AE%AE_zh-hans"
+    },
+    "European Union Intellectual Property Office (EUIPO)": {
+      "zh": "欧盟知识产权局（EUIPO）",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E6%AC%A7%E7%9B%9F%E5%9C%A8%E5%8D%8E%E7%9F%A5%E8%AF%86%E4%BA%A7%E6%9D%83%E6%96%B0%E9%A1%B9%E7%9B%AE%E5%9C%A8%E5%8C%97%E4%BA%AC%E4%B8%BE%E8%A1%8C%E5%90%88%E4%BD%9C%E6%96%B9%E4%BA%A4%E6%B5%81%E8%AE%BA%E5%9D%9B_zh-hans"
+    },
+    "European External Action Service / High Representative": {
+      "zh": "欧盟对外行动署／高级代表",
+      "source": "https://www.eeas.europa.eu/delegations/china/%E6%AC%A7%E6%B4%B2%E8%AE%AE%E4%BC%9A%E8%AE%AE%E5%91%98%E5%85%AB%E5%B9%B4%E6%9D%A5%E9%A6%96%E6%AC%A1%E8%AE%BF%E5%8D%8E%EF%BC%8C%E9%87%8D%E7%82%B9%E5%85%B3%E6%B3%A8%E6%95%B0%E5%AD%97%E7%BB%8F%E6%B5%8E_zh-hans"
+    }
+  }
+}

@@ -283,7 +283,7 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 #v-laws .figBar .csv { grid-area: 1 / 2 }
 #v-laws .tableWrap { overflow: visible; padding-inline: 0 }
 /* a long status label (« Acte en cours de mise à jour ») wraps inside its cell rather than widening the table on a phone */
-html:lang(fr) #lawsTable .badge { min-width: 9rem; white-space: normal; text-wrap: balance }
+@media (max-width: 760px) { html:lang(fr) #lawsTable .badge { min-width: 9rem; white-space: normal; text-wrap: balance } }
 #lawsTable { min-width: 46rem; margin-top: 0 }
 #lawsTable thead th { position: sticky; top: calc(var(--headH) + var(--barH, 3.5rem)); z-index: 2; padding: 0 }
 #lawsTable th.n { text-align: right }

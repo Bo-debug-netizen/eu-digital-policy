@@ -195,8 +195,8 @@ function statusKeyRow(status) {
 function statusDefs(status) {
   const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
   return [
-    h('p', { class: 'def' }, h('span', { class: 'src', text: same ? t('src.fig2table1') : t('src.fig2') }), ' ', quoted(fig), gloss('gloss.statusFig.' + status)),
-    wb && !same ? h('p', { class: 'def' }, h('span', { class: 'src', text: wb.label !== status ? t('src.table1as', { label: wb.label }) : t('src.table1') }), ' ', quoted(wb.text), gloss('gloss.statusWb.' + status)) : null];
+    h('p', { class: 'def' }, h('span', { class: 'src', text: same ? t('src.fig2table1') : t('src.fig2') }), t('punct.space'), quoted(fig), gloss('gloss.statusFig.' + status)),
+    wb && !same ? h('p', { class: 'def' }, h('span', { class: 'src', text: wb.label !== status ? t('src.table1as', { label: wb.label }) : t('src.table1') }), t('punct.space'), quoted(wb.text), gloss('gloss.statusWb.' + status)) : null];
 }
 
 const iceItems = [...iceData.tiles, ...iceData.sectors];
@@ -565,11 +565,11 @@ const OEIL_OLD = /^https?:\/\/oeil\.secure\.europarl\.europa\.eu\/oeil\/popups\/
 const oeilNow = url => { const m = (url || '').match(OEIL_OLD); return m ? 'https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=' + m[1] : null; };
 function deadLinkNote(url) {
   const now = oeilNow(url);
-  return now ? guideNote(t('note.oldOeil') + ' ', ext(now, t('site.oeil') + t('punct.comma') + decodeURIComponent(now.split('reference=')[1]))) : null;
+  return now ? guideNote(t('note.oldOeil') + t('punct.space'), ext(now, t('site.oeil') + t('punct.comma') + decodeURIComponent(now.split('reference=')[1]))) : null;
 }
 function recordNodes(record, text, quiet) {
   const out = [enLang(h('p', { class: 'orig', text: text ?? record.text }))];
-  if (record.url) out.push(h('p', { class: 'recLink' }, h('span', { class: 'src', text: t('rec.linked') + ' ' }), ext(record.url, siteName(record.url))), quiet ? null : deadLinkNote(record.url));
+  if (record.url) out.push(h('p', { class: 'recLink' }, h('span', { class: 'src', text: t('rec.linked') + t('punct.space') }), ext(record.url, siteName(record.url))), quiet ? null : deadLinkNote(record.url));
   if (record.notes?.length) out.push(h('p', { class: 'lbl', text: t('rec.comment') }), ...record.notes.map(noteNode));
   if (record.comparison) out.push(guideNote(tx(record.cmpKey, record.comparison)));
   return out;
@@ -578,7 +578,7 @@ const flagNodes = notes => [...new Set(notes.filter(Boolean))].map(n => guideNot
 // the guide's notes on the Iceberg, by where they sit in iceberg.json
 const flagNote = f => tx('flag.' + iceData.flags.indexOf(f), f.note), joinNote = id => tx('join.' + id, join(id).note);
 // a workbook cell reference in the reader's language (« Tableau 1 du classeur, B24:F24 »); English keeps the sheet's own name
-const wbCells = s => { const m = LANG !== 'en' && /^Table (\d+) \([^)]*\) (.+)$/.exec(s); return m ? t('wb.cells', { n: m[1], cells: m[2] }) : s; };
+const wbCells = s => { const m = LANG !== 'en' && /^Table (\d+) \([^)]*\) (.+)$/.exec(s); return m ? t('wb.cells', { n: m[1], cells: m[2].split(', ').join(t('punct.list')) }) : s; };
 const cmpTitle = j => tx('comparison.' + j + '.title', policy.comparisons[j].title), cmpText = j => tx('comparison.' + j + '.text', policy.comparisons[j].text);
 // differences noted by rule: Figure 2 and Table 1 wording, a comment that contradicts the status, and the notes that name the law
 const squash = v => v.replace(/[\s-]/g, '').toLowerCase();
@@ -589,10 +589,10 @@ const pageLinks = pages => pages.flatMap((p, k) => k ? [' · ', paperLink(p)] : 
 function lawDiffs(i) {
   const out = [];
   if (namesDiffer(i)) out.push(guideNote(t('diff.names')),
-    h('p', { class: 'def' }, h('span', { class: 'src', text: t('src.fig2') }), ' ', quoted(nameOf(cells[i]))),
-    h('p', { class: 'def' }, h('span', { class: 'src', text: t('src.table1cell', { ref: rec(i).law.ref }) }), ' ', quoted(clean(rec(i).law.text))));
+    h('p', { class: 'def' }, h('span', { class: 'src', text: t('src.fig2') }), t('punct.space'), quoted(nameOf(cells[i]))),
+    h('p', { class: 'def' }, h('span', { class: 'src', text: t('src.table1cell', { ref: rec(i).law.ref }) }), t('punct.space'), quoted(clean(rec(i).law.text))));
   if (commentSaysUpdate(i)) out.push(guideNote(t('diff.commentUpdate', { app: statusLabel('Applicable law'), upd: statusLabel('Updated law') })));
-  for (const j of notesForLaw(i)) out.push(guideNote(cmpText(j), ' ', ...pageLinks(policy.comparisons[j].pages)));
+  for (const j of notesForLaw(i)) out.push(guideNote(cmpText(j), t('punct.space'), ...pageLinks(policy.comparisons[j].pages)));
   return out;
 }
 // the source reference sits beside the heading, not in it, so the heading reads as its title alone
@@ -631,7 +631,7 @@ function copyText(b, text, idle, doneLabel) {
     area.remove();
     (back?.isConnected ? back : b).focus({ preventScroll: true });
     if (ok) return done();
-    try { prompt(t('copy.prompt'), text); } catch { notice(t('copy.blocked') + ' ' + text); }   // some in-app browsers refuse both
+    try { prompt(t('copy.prompt'), text); } catch { notice(t('copy.blocked') + t('punct.space') + text); }   // some in-app browsers refuse both
   };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, legacy); else legacy();
 }
@@ -680,7 +680,7 @@ function connectedSect(i) {
 }
 const keyLine = (kind, status) => {   // the workbook's own key to how Table 2 or 3 records a law of this status
   const k = workbook.recordKeys?.[kind]?.items.find(x => x.status === status);
-  return k ? h('p', { class: 'def' }, h('span', { class: 'src', text: t(kind === 'assessment' ? 'src.key2' : 'src.key3', { label: k.label }) }), ' ', quoted(k.text), gloss('gloss.key.' + kind + '.' + status)) : null;
+  return k ? h('p', { class: 'def' }, h('span', { class: 'src', text: t(kind === 'assessment' ? 'src.key2' : 'src.key3', { label: k.label }) }), t('punct.space'), quoted(k.text), gloss('gloss.key.' + kind + '.' + status)) : null;
 };
 function lawPanel(i) {
   const r = rec(i), c = cells[i], s = sectorOf(i), iceLaw = iceLawOf.get(i), bodies = bodiesOfLaw(i);
@@ -720,7 +720,7 @@ function lawPanel(i) {
   const pas = passageSect(passagesFor(i, null));
   if (pas) secs.push(pas);
   const sd = workbook.sectors[s];
-  if (sd) secs.push(sect('sector', t('sec.sectorDef'), wt(1, sd.ref), h('p', {}, h('b', { text: s + ' · ' + sectorName(s) })), sd.notes.map(noteNode)));
+  if (sd) secs.push(sect('sector', t('sec.sectorDef'), wt(1, sd.ref), h('p', {}, h('b', { text: s + ' · ' + sectorName(s) })), sd.notes.map(noteNode), gloss('gloss.sector.' + s)));
   return {
     crumbs: [sectorCrumb(s)],
     body: [
@@ -770,7 +770,7 @@ function bodyPanelOf(tile) {
     body: [
       h('span', { class: 'badge', text: T.kind === 'body' ? t('body.badge') : t('body.box') }), h('h2', { text: bodyName(T), tabIndex: -1, lang: bodyIsEn(T) ? 'en' : null }), LANG !== 'en' && !bodyIsEn(T) ? enLang(h('p', { class: 'refs', text: T.label })) : null,
       h('div', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v })))),
-      ty && T.kind === 'body' ? h('p', { class: 'def statusNote' }, h('span', { class: 'src', text: t('src.type', { type: ty.mark + ' ' + typeName(ty) }) }), ' ', quoted(ty.text), gloss('gloss.type.' + ty.mark)) : null,
+      ty && T.kind === 'body' ? h('p', { class: 'def statusNote' }, h('span', { class: 'src', text: t('src.type', { type: ty.mark + ' ' + typeName(ty) }) }), t('punct.space'), quoted(ty.text), gloss('gloss.type.' + ty.mark)) : null,
       h('div', { class: 'pActions' }, copyBtn(), T.kind === 'body' ? citeBtn(() => citeFor('body', id)) : null, R.view !== 'iceberg' ? btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
       ...secs]
   };
@@ -789,7 +789,7 @@ function sectorPanel(s) {
       h('div', { class: 'pActions' },
         btn(t('show.laws'), () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn', 'table'),
         R.view !== 'iceberg' ? btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: s }), 'btn', 'iceberg') : null),
-      sd ? sect('def', t('sec.sectorDef'), t('ref.table', { n: 1, ref: sd.ref }), sd.notes.map(noteNode)) : null,
+      sd ? sect('def', t('sec.sectorDef'), t('ref.table', { n: 1, ref: sd.ref }), sd.notes.map(noteNode), gloss('gloss.sector.' + s)) : null,
       sect('wall', t('sec.wallEntries'), String(laws.length), h('div', { class: 'stack' }, laws.map(i =>
         h('button', { type: 'button', class: 'pill ' + SC[cells[i].status], title: statusLabel(cells[i].status), onclick: () => go({ panel: 'law/' + i }) }, h('i', { class: 'dot' }), lawLabel(i))))),
       sect('boxes', t('sec.iceLaws'), String(boxes.length), h('div', { class: 'stack' }, boxes.map(x => {
@@ -863,7 +863,7 @@ function shownLaws() {   // the entries the Laws table shows, in its order
 function refreshLaws() {
   const ids = shownLaws();
   $('lawsTable').tBodies[0].replaceChildren(...ids.map(i => lawRows.get(i)));
-  if (!ids.length) $('lawsTable').tBodies[0].append(h('tr', { class: 'empty' }, h('td', { colSpan: lawCols.length }, t('laws.none') + ' ', btn(t('filter.clear'), clearFilters, 'pill', 'close'))));
+  if (!ids.length) $('lawsTable').tBodies[0].append(h('tr', { class: 'empty' }, h('td', { colSpan: lawCols.length }, t('laws.none') + t('punct.space'), btn(t('filter.clear'), clearFilters, 'pill', 'close'))));
   [...$('lawsTable').tHead.rows[0].cells].forEach((th, k) => {
     if (k === sortCol) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
   });
@@ -946,9 +946,9 @@ function drawFig1(host) {
   else {
     const xa = m.l + pw * 0.22;
     svg.append(s('line', { class: 'lead', x1: xa, x2: x(i19) - 3, y1: y(cum[i19]), y2: y(cum[i19]) }),
-      s('text', { class: 'note', x: xa, y: y(cum[i19]) - 8 }, s('tspan', { class: 'big' }, String(cum[i19])), ' ' + t('fig1.half')),
+      s('text', { class: 'note', x: xa, y: y(cum[i19]) - 8 }, s('tspan', { class: 'big' }, String(cum[i19])), t('punct.space') + t('fig1.half')),
       s('line', { class: 'lead', x1: mid(i24), x2: mid(i24), y1: m.t - 14, y2: y(cum[i24]) - 3 }),
-      s('text', { class: 'note', x: mid(i24) - 7, y: m.t - 12, 'text-anchor': 'end' }, s('tspan', { class: 'big' }, String(cum[i24] - cum[i24 - 1])), ' ' + t('fig1.peak')));
+      s('text', { class: 'note', x: mid(i24) - 7, y: m.t - 12, 'text-anchor': 'end' }, s('tspan', { class: 'big' }, String(cum[i24] - cum[i24 - 1])), t('punct.space') + t('fig1.peak')));
   }
   svg.append(s('text', { class: 'big', x: mid(n - 1), y: y(cum[n - 1]) - 6, 'text-anchor': 'middle' }, String(cum[n - 1])));
   let cur = -1;
@@ -1092,7 +1092,7 @@ function buildSources() {
       LANG !== 'en' ? [h('dt', { text: t('about.language') }), h('dd', { text: t('about.translation') })] : null));
   add('status', t('src.status'), h('dl', { class: 'statusKey' }, STATUSES.map(statusKeyRow)),
     h('div', { class: 'skNotes' },
-      h('p', {}, t('status.asof', { date: DATA_DATE }) + ' ', paperLink(11)),
+      h('p', {}, t('status.asof', { date: DATA_DATE }) + t('punct.space'), paperLink(11)),
       h('p', {}, t('status.entries', { n: lawIds.length })),
       guideNote(CAUTION)));
   if (workbook.bodyTypes) add('types', t('src.types'),
@@ -1107,8 +1107,8 @@ function buildSources() {
     LANG !== 'en' ? h('p', { class: 'plain small', text: t('file.english') }) : null);
   add('count', t('src.count'),
     guideNote(tx('ice.countDifference', iceData.countDifference)),
-    h('p', { class: 'plain' }, t('count.footnote') + ' ', paperLink(10)),
-    cepsQuote(iceData.counting, t('fig.n', { n: 3 })), cepsQuote(iceData.reading, t('fig.n', { n: 3 })));
+    h('p', { class: 'plain' }, t('count.footnote') + t('punct.space'), paperLink(10)),
+    cepsQuote(iceData.counting, t('fig.n', { n: 3 })), gloss('gloss.ice.counting'), cepsQuote(iceData.reading, t('fig.n', { n: 3 })), gloss('gloss.ice.reading'));
   add('sectors', t('src.sectors'), h('div', { class: 'card' }, h('div', { class: 'tableWrap' }, h('table', { class: 'data num' },
     h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: t('sectors.col') }), h('th', { scope: 'col', text: t('sectors.laws') }), h('th', { scope: 'col', text: t('sectors.mandates') }))),
     h('tbody', {}, iceData.sectors.map(s => h('tr', {}, h('th', { scope: 'row' }, h('a', { href: '#iceberg/' + s.sector + '~sector/' + s.sector, text: s.sector + ' · ' + iceSectorName(s) })), h('td', { text: String(s.laws) }), h('td', { text: String(s.mandates) }))))))));
@@ -1133,13 +1133,13 @@ function buildSources() {
     dead.length ? h('p', { class: 'plain' }, ...tNodes('names.dead', { list: h('span', {}, list(dead)) })) : null);
   add('diff', t('src.iceDiff'),
     h('p', { class: 'plain' }, h('span', { class: 'tag', text: t('tag.notes') }), ' ' + t('iceDiff.intro')),
-    h('ul', { class: 'flags' }, iceData.flags.filter(f => f.tile || f.law != null).map(f => h('li', {}, flagNote(f) + ' ',
+    h('ul', { class: 'flags' }, iceData.flags.filter(f => f.tile || f.law != null).map(f => h('li', {}, flagNote(f) + t('punct.space'),
       f.ref ? h('small', { class: 'ref flush', text: t('ref.table', { n: 4, ref: f.ref }) }) : null,
       f.tile ? btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn(t('show.wall'), () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
   add('listed', t('src.listed'), h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, enLang(ext(g.url, g.text)), h('small', { class: 'ref', text: g.ref })))));
   add('terms', t('src.terms'),
     h('p', { class: 'plain' }, t('terms.text')),
-    h('p', { class: 'plain' }, t('terms.citeAs') + ' ', enLang(h('span', { text: CITATION }))),
+    h('p', { class: 'plain' }, t('terms.citeAs') + t('punct.space'), enLang(h('span', { text: CITATION }))),
     h('p', {}, citeBtn(() => CITATION)),
     h('p', { class: 'plain' }, ...tNodes('terms.notice', { page: paperLink(policy.notice.page, 0, true) })));
 }
@@ -1323,6 +1323,7 @@ function translateShell() {
       el.replaceChildren(...tNodes(el.dataset.t, slots));
     }
     for (const el of document.querySelectorAll('[data-ta]')) for (const pair of el.dataset.ta.split(';')) { const [attr, key] = pair.split(':'); el.setAttribute(attr, t(key)); }
+    for (const el of document.querySelectorAll('[data-slot=maker]')) for (const n of el.childNodes) if (n.nodeType === 3) n.textContent = n.textContent.replace(' (', t('punct.parenOpen')).replace(')', t('punct.parenClose'));
     for (const el of document.querySelectorAll('[data-slot=citation]')) el.setAttribute('lang', 'en');
     for (const sel of ['#wallTpl', '#iceTpl']) $(sel.slice(1)).content.firstElementChild?.setAttribute('lang', 'en');   // the figures are CEPS's, in English
     $('foot').append(h('span', { class: 'tnote', text: t('foot.translated') }));   // every translated page says that English is authoritative

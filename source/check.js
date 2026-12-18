@@ -9,6 +9,11 @@ const cells = data('cells.json'), workbook = data('workbook.json');
 const meta = JSON.parse(fs.readFileSync(path.join(__dirname, 'meta.json'), 'utf8')), LANGS = process.env.EDP_LANGS ? process.env.EDP_LANGS.split(',') : meta.languages || ['en'];
 const ui = l => JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', l + '.json'), 'utf8'));
 const failures = [], warnings = [];
+// the typography each translation must keep, checked on every page it opens: French ordinal and guillemets, Chinese spacing
+const TYPO = {   // regular-expression sources, sent to the page as text
+  fr: [['n°', 'a degree sign in « n° » (the Code de rédaction asks for « nº »)'], [String.raw`«[^\u00a0\u202f]|[^\u00a0\u202f]»`, 'guillemets without their thin space']],
+  zh: [[String.raw`[：。，；、？！][ \u00a0][^\s]`, 'a Latin space after full-width punctuation']],
+};
 const fail = (where, msg) => failures.push(where + ': ' + msg);
 
 function findBrowser() {
@@ -312,7 +317,8 @@ async function run(wsUrl) {
             !/\\{[a-zA-Z]+\\}/.test(text) || 'an unfilled {slot}: ' + (text.match(/.{0,30}\\{[a-zA-Z]+\\}.{0,10}/) || [''])[0],
             !!pick && !pick.closest('[hidden]') && pick.querySelector('[aria-pressed=true]')?.dataset.lang === ${JSON.stringify(l)} || 'the language switch is missing or wrong',
             new URLSearchParams(location.search).get('lang') === ${JSON.stringify(l)} || 'the address lacks lang=' + ${JSON.stringify(l)},
-            shareUrl().includes('lang=' + ${JSON.stringify(l)}) || 'share link ' + shareUrl()]; })()`);
+            shareUrl().includes('lang=' + ${JSON.stringify(l)}) || 'share link ' + shareUrl(),
+            ...${JSON.stringify(TYPO[l] || [])}.map(([src, msg]) => { const m = text.match(new RegExp('.{0,24}(?:' + src + ').{0,24}')); return !m || msg + ': ' + m[0]; })]; })()`);
         for (const x of r) if (x !== true) fail(where, x);
         if (errors.length > before) fail(where, 'console error: ' + errors.slice(before).join(' | '));
       } catch (e) { fail(where, e.message); }

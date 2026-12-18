@@ -84,6 +84,8 @@ function textKeys() {
   const figDefs = [...read('figures/status-definitions.html').matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)];
   for (const [, s, d] of figDefs) put('gloss.statusFig.' + s, d.trim());
   for (const x of W.statusKey?.items || []) put('gloss.statusWb.' + x.status, x.text);
+  for (const [s, x] of Object.entries(W.sectors)) put('gloss.sector.' + s, (x.notes || []).join(' '));
+  put('gloss.ice.counting', I.counting); put('gloss.ice.reading', I.reading);
   for (const x of W.bodyTypes?.items || []) put('gloss.type.' + x.mark, x.text);
   for (const [kind, k] of Object.entries(W.recordKeys || {})) for (const x of k.items) put('gloss.key.' + kind + '.' + x.status, x.text);
   delete out['category.undefined']; delete out['classification.undefined'];
