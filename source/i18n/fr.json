@@ -325,7 +325,7 @@
           "number": "2010/13/EU",
           "celex": "32010L0013",
           "title": "Directive 2010/13/UE du Parlement européen et du Conseil du 10 mars 2010 visant à la coordination de certaines dispositions législatives, réglementaires et administratives des États membres relatives à la fourniture de services de médias audiovisuels (directive « Services de médias audiovisuels ») (version codifiée) (Texte présentant de l’intérêt pour l’EEE)",
-          "short": "directive Services de médias audiovisuels",
+          "short": "directive « Services de médias audiovisuels »",
           "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32010L0013"
         }
       ]
@@ -469,7 +469,7 @@
         {
           "number": "(EC) No 223/2009",
           "celex": "32009R0223",
-          "title": "Règlement (CE) nº 223/2009 du Parlement européen et du Conseil du 11 mars 2009 relatif aux statistiques européennes et abrogeant le règlement (CE, Euratom) nº 1101/2008 relatif à la transmission à l’Office statistique des Communautés européennes d’informations statistiques couvertes par le secret, le règlement (CE) nº 322/97 du Conseil relatif à la statistique communautaire et la décision 89/382/CEE, Euratom du Conseil instituant un comité du programme statistique des Communautés européennes (Texte présentant de l’intérêt pour l’EEE) et pour la Suisse)",
+          "title": "Règlement (CE) nº 223/2009 du Parlement européen et du Conseil du 11 mars 2009 relatif aux statistiques européennes et abrogeant le règlement (CE, Euratom) nº 1101/2008 relatif à la transmission à l’Office statistique des Communautés européennes d’informations statistiques couvertes par le secret, le règlement (CE) nº 322/97 du Conseil relatif à la statistique communautaire et la décision 89/382/CEE, Euratom du Conseil instituant un comité du programme statistique des Communautés européennes (Texte présentant de l’intérêt pour l’EEE et pour la Suisse)",
           "short": null,
           "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32009R0223"
         }
@@ -1989,14 +1989,18 @@
   },
   "bodies": {
     ".eu Multistakeholders Advisory Group (.eu MAG)": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Groupe consultatif multipartite .eu (.eu MAG)",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32019R0517",
+      "kind": "act",
+      "evidence": "Article 14 et considérant 26 : « groupe consultatif multipartite .eu »",
+      "note": "Reg. (EU) 2019/517, Art. 14 and recital 26 (English: .eu Multistakeholder Advisory Group). No French acronym; the English one is kept."
     },
     "AI Act Advisory Forum": {
-      "fr": null,
+      "fr": "Forum consultatif",
       "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1689",
-      "note": "English kept: the official French name is generic without the CEPS qualifier"
+      "kind": "act",
+      "evidence": "Article 67 Forum consultatif",
+      "note": "AI Act Art. 67 heading; IATE 3649549 (reliability 3). Official name, as for the Scientific Panel (Art. 68)."
     },
     "AI Committee": {
       "fr": "Comité de l’intelligence artificielle",
@@ -2248,14 +2252,17 @@
       "evidence": "Comité sur les données ouvertes et la réutilisation des informations du secteur public"
     },
     "Committee on Standards": {
-      "fr": "Comité « normalisation »",
+      "fr": "Comité « Normalisation »",
       "source": "https://ec.europa.eu/transparency/comitology-register/screen/committees/C41700",
       "kind": "comitology-register",
       "evidence": "Comité «normalisation»"
     },
     "Committee on Templates for Reporting": {
-      "fr": null,
-      "note": "Not in the CEPS governance text and no matching Comitology Register title; body could not be identified."
+      "fr": "Comité pour l’établissement des modèles de rapports",
+      "source": "https://ec.europa.eu/transparency/comitology-register/screen/committees/C128800",
+      "kind": "comitology-register",
+      "evidence": "Comité pour l’établissement des modèles de rapports (règlement provisoire relatif aux abus sexuels commis contre des enfants)",
+      "note": "Register C128800 (abolished since 2 April 2026): the committee of Art. 9a of Reg. (EU) 2021/1232, inserted by Reg. (EU) 2024/1307. The act named in brackets is dropped, as for other register names."
     },
     "Committee on market surveillance and compliance of products": {
       "fr": "Comité chargé de la surveillance du marché et de la conformité des produits",
@@ -2333,19 +2340,25 @@
     },
     "Contact Committee – Copyright in the Information Society": {
       "fr": "Comité de contact pour l’harmonisation de certains aspects du droit d’auteur et des droits voisins dans la société de l’information",
-      "source": "https://iate.europa.eu/entry/result/2100544/en-fr (reliability 3; Directive 2001/29/CE title and Art. 12)",
-      "note": "English kept: the official French name is generic without the CEPS qualifier",
+      "source": "https://iate.europa.eu/entry/result/2100544/en-fr",
+      "kind": "iate",
+      "evidence": "Directive 2001/29/CE, article 12, paragraphe 3",
+      "note": "IATE 2100544 (reliability 3); Directive 2001/29/EC, Art. 12(3). The same body under two CEPS label spellings, both kept as published.",
       "review1": "added in French review round 1"
     },
     "Contact Committee: Audiovisual Media Services Directive": {
-      "fr": null,
+      "fr": "Comité de contact",
       "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32010L0013",
-      "note": "English kept: the official French name is generic without the CEPS qualifier"
+      "kind": "act",
+      "evidence": "Article 29, paragraphe 1 : « Un comité de contact est institué auprès de la Commission »",
+      "note": "AVMSD (Directive 2010/13/EU), Art. 29. Official name without a qualifier, as for the AI Act Forum consultatif; the CEPS label shows the act."
     },
     "Contact committee – Copyright in the Information Society": {
       "fr": "Comité de contact pour l’harmonisation de certains aspects du droit d’auteur et des droits voisins dans la société de l’information",
-      "source": "https://iate.europa.eu/entry/result/2100544/en-fr (same body as the line above; also unify the capitalisation of the two English labels)",
-      "note": "English kept: the official French name is generic without the CEPS qualifier",
+      "source": "https://iate.europa.eu/entry/result/2100544/en-fr",
+      "kind": "iate",
+      "evidence": "Directive 2001/29/CE, article 12, paragraphe 3",
+      "note": "IATE 2100544 (reliability 3); Directive 2001/29/EC, Art. 12(3). The same body under two CEPS label spellings, both kept as published.",
       "review1": "added in French review round 1"
     },
     "Council of the EU": {
@@ -2383,9 +2396,11 @@
       "note": "Parent committee C18100; CEPS cites sections C18101/C18117."
     },
     "Customs Code Committees": {
-      "fr": null,
+      "fr": "Comités du code des douanes",
       "source": "https://ec.europa.eu/transparency/comitology-register/screen/committees/C18100",
-      "note": "English kept: doubtful match"
+      "kind": "comitology-register",
+      "evidence": "Comité du code des douanes (C18100) et ses sections C18101 à C18117",
+      "note": "CEPS cites register codes C18100–C18117; plural as in the CEPS label (the committee and its sections)."
     },
     "Customs Expert Group": {
       "fr": null,
@@ -2483,21 +2498,27 @@
       "evidence": "Comité de programme chargé de la mise en œuvre du Fonds européen de la défense"
     },
     "ENTSO-E": {
-      "fr": "Réseau européen des gestionnaires de réseaux de transport d’électricité (REGRT pour l’électricité)",
-      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32019R0943 (recitals/Art. 28: \"ci-après dénommé «REGRT pour l’électricité»\") ; https://iate.europa.eu/entry/result/2249982/en-fr (REGRT-E / REGRT pour l’électricité, reliability 3)",
-      "note": "English kept: acronym-only label",
+      "fr": "Réseau européen des gestionnaires de réseau de transport pour l’électricité (REGRT pour l’électricité)",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32019R0943",
+      "kind": "act",
+      "evidence": "Article 28 Réseau européen des gestionnaires de réseau de transport pour l’électricité; acronym « REGRT pour l’électricité » defined in the act",
+      "note": "Name of the establishing article (Art. 28), as for ENTSO-G; IATE 2249982 (reliability 3).",
       "review1": "added in French review round 1"
     },
     "ENTSO-G": {
       "fr": "Réseau européen des gestionnaires de réseau de transport pour le gaz (REGRT pour le gaz)",
-      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1789 (\"ci-après dénommé «REGRT pour le gaz»\") ; https://iate.europa.eu/entry/result/3510720/en-fr (reliability 4)",
-      "note": "English kept: acronym-only label",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1789",
+      "kind": "act",
+      "evidence": "« ci-après dénommé «REGRT pour le gaz» »",
+      "note": "Reg. (EU) 2024/1789; IATE 3510720 (reliability 4).",
       "review1": "added in French review round 1"
     },
     "ERA Forum Expert Group": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Forum de l’EER",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32021H2122",
+      "kind": "act",
+      "evidence": "« auront lieu dans le cadre du forum de l’EER »",
+      "note": "Council Recommendation (EU) 2021/2122 (FR); the Register of Expert Groups (E03833) gives the group’s abbreviation as ERA Forum."
     },
     "ERIC Committee": {
       "fr": "Comité de mise en œuvre du règlement relatif à un cadre juridique communautaire applicable à un consortium pour une infrastructure européenne de recherche (ERIC)",
@@ -2507,9 +2528,10 @@
     },
     "EU Financial Intelligence Units’ Platform": {
       "fr": "Plateforme des cellules de renseignement financier de l’UE",
-      "source": "https://iate.europa.eu/entry/result/3568730/en-fr",
-      "kind": "iate",
-      "evidence": "plate-forme des cellules de renseignement financier de l'Union européenne",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024L1640",
+      "kind": "act",
+      "evidence": "la plateforme des cellules de renseignement financier de l’UE (ci-après dénommée «plateforme des CRF de l’UE»)",
+      "note": "Directive (EU) 2024/1640 (recital); IATE 3568730 gives the older form plate-forme.",
       "review1": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1620 ; https://iate.europa.eu/entry/result/3568730/en-fr"
     },
     "EU Fundamental Rights Agency (FRA)": {
@@ -3296,7 +3318,7 @@
       "note": "Institution name sourced; DG/unit codes kept exactly."
     },
     "European Commission (DG.REFORM & DG ECFIN)": {
-      "fr": "Commission européenne (DG.REFORM & DG ECFIN)",
+      "fr": "Commission européenne (DG REFORM & DG ECFIN)",
       "source": "https://european-union.europa.eu/institutions-law-budget/institutions-and-bodies/search-all-eu-institutions-and-bodies/european-commission_fr",
       "kind": "eu-institutions-list",
       "evidence": "Commission européenne – Son action | Union européenne",
@@ -3470,9 +3492,11 @@
       "note": "FR acronym AET (EN ELA)."
     },
     "European Multi-Stakeholder Platform on ICT Standardisation": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Plateforme européenne pluripartite sur la normalisation des TIC",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32012R1025",
+      "kind": "act",
+      "evidence": "Article 14, paragraphe 3 : « la plateforme européenne pluripartite sur la normalisation des TIC »",
+      "note": "Reg. (EU) No 1025/2012, Art. 14(3); Commission Decision of 28 November 2011 (2011/C 349/04)."
     },
     "European Observatory on Infringements of Intellectual Property Rights": {
       "fr": "Observatoire européen des atteintes aux droits de propriété intellectuelle",
@@ -3722,9 +3746,11 @@
       "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
     },
     "Group of Experts Serving as the Network for the Prevention of Child Sexual Abuse": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Groupe d’experts formant le réseau de prévention des abus sexuels commis sur des enfants",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32025D1896",
+      "kind": "act",
+      "evidence": "instituant le groupe d’experts formant le réseau de prévention des abus sexuels commis sur des enfants",
+      "note": "Commission Decision (EU) 2025/1896, title and Art. 1."
     },
     "High Performance Computing Joint Undertaking (EuroHPC JU)": {
       "fr": "Entreprise commune pour le calcul à haute performance européen (entreprise commune EuroHPC)",
@@ -3841,9 +3867,11 @@
       "note": "English kept: the official French name is generic without the CEPS qualifier"
     },
     "InvestEU Steering Group": {
-      "fr": null,
+      "fr": "Comité de pilotage du programme InvestEU",
       "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32021R0523",
-      "note": "English kept: the official French name is generic without the CEPS qualifier"
+      "kind": "act",
+      "evidence": "Article 21, paragraphe 1 : « Un comité de pilotage du programme InvestEU »",
+      "note": "Reg. (EU) 2021/523, Art. 21(1) (English: steering board)."
     },
     "Judicial cooperation in civil matters": {
       "fr": null,
@@ -3904,9 +3932,11 @@
       "note": "NZIA Reg. (EU) 2024/1735."
     },
     "Net-Zero Regulatory Burden Scientific Advisory Group": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Groupe scientifique consultatif sur la charge réglementaire « zéro net »",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1735",
+      "kind": "act",
+      "evidence": "« un groupe scientifique consultatif sur la charge réglementaire «zéro net» »",
+      "note": "NZIA (Reg. (EU) 2024/1735), Art. 40."
     },
     "Net-Zero Technologies Committee": {
       "fr": "Comité pour les technologies « zéro net »",
@@ -3950,9 +3980,11 @@
       "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
     },
     "Procurement Stakeholder Expert Group": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Groupe d’experts des parties prenantes sur les marchés publics",
+      "source": "https://iate.europa.eu/entry/result/3545369/en-fr",
+      "kind": "iate",
+      "evidence": "groupe d’experts des parties prenantes sur les marchés publics",
+      "note": "IATE 3545369 (reliability 3); Commission Decision of 3 September 2011 (2011/C 291/02)."
     },
     "Product Security Committee": {
       "fr": "Comité pour la sécurité des produits",
@@ -3997,13 +4029,18 @@
       "evidence": "Comité du portail numérique unique"
     },
     "SET Plan Steering Group": {
-      "fr": null,
-      "note": "Not in the CEPS governance text; no IATE entry or act text found."
+      "fr": "Groupe de pilotage du plan SET",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1735",
+      "kind": "act",
+      "evidence": "Article 35, paragraphe 1 : « (groupe de pilotage du plan SET) »",
+      "note": "NZIA (Reg. (EU) 2024/1735), Art. 35(1)."
     },
     "SPEG Group": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Groupe d’experts sur la politique spatiale (SPEG)",
+      "source": "https://iate.europa.eu/entry/result/3548569/en-fr",
+      "kind": "iate",
+      "evidence": "groupe d’experts sur la politique spatiale",
+      "note": "IATE 3548569 (French reliability 3); Register of Expert Groups E02486, Space Policy Expert Group (SPEG). English acronym kept."
     },
     "Safety of Toys Committee": {
       "fr": "Comité pour la sécurité des jouets",
@@ -4041,9 +4078,11 @@
       "note": "No FR acronym; EN kept."
     },
     "Space Programme Committees": {
-      "fr": null,
+      "fr": "Comités du programme spatial",
       "source": "https://ec.europa.eu/transparency/comitology-register/screen/committees/C70800",
-      "note": "English kept: doubtful match"
+      "kind": "comitology-register",
+      "evidence": "Comité du programme spatial (C70800) et ses formations C70801 à C70806",
+      "note": "Reg. (EU) 2021/696, Art. 107; plural as in the CEPS label (the committee and its formations)."
     },
     "Stakeholder Cybersecurity Certification Group (SCCG)": {
       "fr": "Groupe des parties prenantes pour la certification de cybersécurité (SCCG)",
@@ -4053,10 +4092,11 @@
       "note": "No FR acronym in IATE; EN acronym kept."
     },
     "Technical Committee - Motor Vehicles": {
-      "fr": "Comité technique sur les véhicules à moteur",
-      "source": "https://ec.europa.eu/transparency/comitology-register/screen/committees/C35300",
-      "kind": "comitology-register",
-      "evidence": "Comité technique sur les véhicules à moteur"
+      "fr": "Comité technique pour les véhicules à moteur",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32019R2144",
+      "kind": "act",
+      "evidence": "Article 13, paragraphe 1 : « le comité technique pour les véhicules à moteur (CTVM) »",
+      "note": "Reg. (EU) 2019/2144, Art. 13(1); Reg. (EU) 2018/858, Art. 83(1); IATE 3508965. The register title says « sur »; the acts say « pour »."
     },
     "Technical Regulations Standing Committee": {
       "fr": null,
@@ -4064,16 +4104,19 @@
       "note": "English kept: the official French name is generic without the CEPS qualifier"
     },
     "Telecommunications Conformity Assessment and Market Surveillance Committee (TCAM)": {
-      "fr": "Comité pour l’évaluation de la conformité et la surveillance du marché des télécommunications (ECST)",
-      "source": "https://ec.europa.eu/transparency/comitology-register/screen/committees/C03000",
-      "kind": "comitology-register",
-      "evidence": "Comité pour l'évaluation de la conformité et la surveillance du marché des télécommunications (ECST)",
+      "fr": "Comité pour l’évaluation de la conformité et la surveillance du marché des télécommunications (TCAM)",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016D0537",
+      "kind": "act",
+      "evidence": "l’avis du comité pour l’évaluation de la conformité et la surveillance du marché des télécommunications (TCAM)",
+      "note": "Implementing Decision (EU) 2016/537 (FR) and IATE 901920 use TCAM; the register’s ECST appears in no act.",
       "review1": "https://style-guide.europa.eu/fr/content/-/isg/topic?identifier=6.4-word-processor-punctuation-marks-spacing"
     },
     "Toy Safety Expert Group": {
-      "fr": null,
-      "source": "https://ec.europa.eu/transparency/expert-groups-register/",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source."
+      "fr": "Groupe d’experts sur la sécurité des jouets",
+      "source": "https://iate.europa.eu/entry/result/2231844/en-fr",
+      "kind": "iate",
+      "evidence": "groupe d’experts sur la sécurité des jouets",
+      "note": "IATE 2231844 (reliability 3); Directive (EU) 2020/2089, recitals 4–5."
     },
     "VAT Committee": {
       "fr": "Comité de la TVA",
@@ -4083,8 +4126,10 @@
     },
     "VAT Expert Group": {
       "fr": "Groupe d’experts sur la TVA",
-      "source": "Décision de la Commission du 26 juin 2012 portant création du groupe d’experts sur la TVA (2012/C 188/02), article 1er, JO C 188 du 27.6.2012",
-      "note": "Commission expert group: the Register of Expert Groups gives its name in English only; no French name found in an act, IATE (reliability>=3) or other authoritative source.",
+      "source": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32012D0628(01)",
+      "kind": "act",
+      "evidence": "Article premier : « Un «groupe d’experts sur la TVA», ci-après dénommé le «groupe», est institué »",
+      "note": "Commission Decision of 26 June 2012 setting up a group of experts on value added tax (2012/C 188/02), OJ C 188, 28.6.2012, p. 2.",
       "review1": "added in French review round 1 (language review)"
     },
     "WAD Committee": {
@@ -4246,7 +4291,7 @@
     "ice.lawGroup": "Groupe d’actes",
     "ice.allSectors": "Tous les secteurs",
     "ice.loading": "Chargement du Governance Iceberg",
-    "ice.shownAs": "Représenté dans le Governance Iceberg sous {box}",
+    "ice.shownAs": "Représenté dans le Governance Iceberg sous « {box} »",
     "ice.notShown": "Le Governance Iceberg ne représente pas cette entrée par une case distincte.",
     "ice.mentions": "Organes cités dans d’autres groupes d’actes",
     "count.laws": {
@@ -4515,7 +4560,7 @@
     "type.❽": "Organisation formellement désignée",
     "type.❾": "Entreprise commune",
     "flag.0": "Le tableau 4 mentionne le comité consultatif pour les marchés publics sous NZIA. La figure 3 ne lui consacre pas de case distincte dans son groupe NZIA.",
-    "flag.1": "La figure 3 place le Committee on Templates for Reporting sous CSAM. Le tableau 4 ne contient aucune fiche correspondante dans ce groupe.",
+    "flag.1": "La figure 3 place le comité pour l’établissement des modèles de rapports sous CSAM. Le tableau 4 ne contient aucune fiche correspondante dans ce groupe.",
     "flag.2": "La figure 3 désigne le service de la Commission comme DG COMP.A.3. Le tableau 4 indique DG COMP.E.1.",
     "flag.3": "La figure 3 indique DG HOME.D.2. Le tableau 4 mentionne DG HOME.D.4 dans le champ du service et D.2 à côté de (EU) 2022/2557.",
     "flag.4": "La figure 3 désigne le service de la Commission comme DG CNECT.I.1. Le tableau 4 indique DG CNECT.I.2.",
@@ -4533,7 +4578,7 @@
     "join.H-body-16": "Le tableau 4 classe cette fiche de la Commission sous « Cyber Regulation » et cite (EU) 2024/2847. La figure 2 et l’entrée « Cybersecurity Regulation » du tableau 1 citent (EU) 2023/2841.",
     "join.I-body-3": "La figure 3 désigne le service de la Commission comme DG CNECT.I.1. Le tableau 4 indique DG CNECT.I.2.",
     "join.J-body-10": "La figure 3 désigne le service de la Commission comme DG GROW.E.5. Le tableau 4 indique DG JUST.E.5.",
-    "join.K-body-3": "La figure 3 place le Committee on Templates for Reporting sous CSAM. Le tableau 4 ne contient aucune fiche correspondante dans ce groupe.",
+    "join.K-body-3": "La figure 3 place le comité pour l’établissement des modèles de rapports sous CSAM. Le tableau 4 ne contient aucune fiche correspondante dans ce groupe.",
     "join.L-group-9": "La figure 2 indique (EU) 2023/1113 pour MiCA. Le tableau 1 et les fiches MiCA du tableau 4 citent (EU) 2023/1114.",
     "ice.countDifference": "La figure 3 fait état de 341 organes distincts et précise que la Commission compte pour un seul organe. Le tableau 4 fait état de 341 organes et en indique 242 lorsque la Commission compte pour un. Les deux sources font état de 677 mandats répartis entre 171 actes.",
     "comparison.0.title": "Édition et dates des données",
@@ -4547,7 +4592,7 @@
     "comparison.4.title": "Nombre d’organes par type institutionnel",
     "comparison.4.text": "Le tableau 2 de la présentation des politiques recense 19 agences décentralisées et 44 organes d’experts indépendants et de parties prenantes. Le classeur en recense respectivement 17 et 43. Le tableau 2 recense 78 réseaux et comités d’autorités publiques et 71 comités de comitologie. Le constat 14 présente les comités de comitologie comme le groupe le plus nombreux d’institutions d’appui.",
     "comparison.5.title": "Tâches de contrôle de l’application et actes",
-    "comparison.5.text": "Les 184 mandats de la Commission comprennent 11 tâches exclusives et 11 tâches partagées de contrôle de l’application. La présentation des politiques recense cinq actes relevant d’un contrôle exclusif et sept relevant de compétences partagées, et range le règlement sur l’intelligence artificielle dans les deux groupes. Son affirmation selon laquelle il reste 159 autres actes n’explique pas comment l’entrée commune aux deux groupes a été comptée.",
+    "comparison.5.text": "Les 184 mandats de la Commission comprennent 11 tâches exclusives et 11 tâches partagées de contrôle de l’application. La présentation des politiques recense cinq actes relevant d’un contrôle exclusif et sept relevant de pouvoirs partagés, et range le règlement sur l’intelligence artificielle dans les deux groupes. Son affirmation selon laquelle il reste 159 autres actes n’explique pas comment l’entrée commune aux deux groupes a été comptée.",
     "comparison.6.title": "Analyses d’impact des nouvelles propositions",
     "comparison.6.text": "La figure 4, le tableau 3 de la présentation des politiques et le classeur indiquent 15 propositions assorties d’une analyse d’impact et 3 qui n’en comportent pas, sur 18 propositions en cours. Le constat 9 indique 15 sur 184 pour les nouveaux dossiers soumis aux colégislateurs.",
     "comparison.7.title": "Ce qui constitue un organe lié à un seul acte",
@@ -4556,8 +4601,8 @@
     "comparison.8.text": "Le constat 6 fait état de 39 actes en 2023-2024. La figure 1 indique 20 ajouts en 2024. Ses barres suggèrent environ 36 ajouts sur les deux années réunies, mais le graphique n’indique pas cette variation sur deux ans. Le présent guide conserve le chiffre communiqué par les auteurs et le graphique original.",
     "comparison.9.title": "Nombre de cadres et pastilles de l’Iceberg",
     "comparison.9.text": "Le constat 13 fait état de neuf cadres chacun pour Europol et le CEPD, et de cinq chacun pour l’ABE et eu-LISA. La figure 3 indique 11x pour Europol et le CEPD, 10x pour l’ABE et 6x pour eu-LISA. Les documents fournis donnent les chiffres du texte et les pastilles imprimées sans rapprochement complet.",
-    "comparison.10.title": "Statut du Quantum Act",
-    "comparison.10.text": "Le constat 7 compte le Quantum Act parmi les exemples d’actes proposés donnés par les auteurs. Le Green Wall le présente comme une initiative prévue et indique le quatrième trimestre de 2026. Les deux descriptions sont conservées dans leurs vues respectives.",
+    "comparison.10.title": "Statut de l’acte législatif sur les technologies quantiques",
+    "comparison.10.text": "Le constat 7 compte l’acte législatif sur les technologies quantiques (Quantum Act) parmi les exemples d’actes proposés donnés par les auteurs. Le Green Wall le présente comme une initiative prévue et indique le quatrième trimestre de 2026. Les deux descriptions sont conservées dans leurs vues respectives.",
     "comparison.11.title": "Statut du règlement sur l’intelligence artificielle",
     "comparison.11.text": "Le constat 3 cite le règlement sur l’intelligence artificielle de 2024 parmi les dossiers législatifs en cours de révision, et le constat 4 indique qu’il a été rouvert avant que ses principales obligations ne s’appliquent. La figure 2 et le tableau 1 du classeur présentent le règlement sur l’intelligence artificielle comme un acte applicable, sans la mention signalant une mise à jour. Les deux sont conservés tels que publiés.",
     "section.0.group": "Édition et contexte",
@@ -4571,19 +4616,19 @@
     "section.2.text": "Les auteurs observent une réorientation vers la productivité, l’achèvement du marché unique et la défense. Ils l’attribuent au débat sur la compétitivité et aux pressions géopolitiques. Selon leur analyse, l’activité législative s’est poursuivie malgré les appels à laisser le temps de la mise en œuvre. Ils soutiennent la réduction des charges, mais se demandent si la conception des nouvelles mesures de simplification a fait l’objet d’un examen aussi approfondi.",
     "section.3.group": "Édition et contexte",
     "section.3.title": "Exigences en matière d’éléments probants et Médiateur européen",
-    "section.3.text": "Les auteurs indiquent que la recommandation du Médiateur européen du 25 novembre 2025 a relevé des problèmes concernant l’invocation de l’urgence, la consultation des parties prenantes et la consultation interne de la Commission. La Commission s’est engagée à renforcer le contrôle de l’urgence et à présenter un document de travail analytique des services de la Commission avec la proposition ou dans les trois mois suivant son adoption. Les auteurs comptaient sur une prochaine mise à jour pour déterminer si les pratiques avaient changé.",
+    "section.3.text": "Les auteurs indiquent que la recommandation du Médiateur européen du 25 novembre 2025 a relevé des problèmes concernant l’invocation de l’urgence, la consultation des parties prenantes et la consultation interservices. La Commission s’est engagée à renforcer le contrôle de l’urgence et à présenter un document de travail analytique des services de la Commission avec la proposition ou dans les trois mois suivant son adoption. Les auteurs comptaient sur une prochaine mise à jour pour déterminer si les pratiques avaient changé.",
     "section.4.group": "Édition et contexte",
     "section.4.title": "Souveraineté technologique et train de mesures de juin 2026",
-    "section.4.text": "Les auteurs rattachent le regain d’intérêt pour les capacités technologiques européennes aux perturbations des chaînes d’approvisionnement, aux tensions géopolitiques et à la dépendance à l’égard de fournisseurs étrangers d’informatique en nuage et d’IA. Ils citent le règlement sur le développement de l’informatique en nuage et de l’IA et le règlement sur les puces 2.0, qui figurent dans le train de mesures de juin 2026. Ils évoquent également les mesures à venir en matière de marchés publics, le Fonds européen pour la compétitivité, les partenariats internationaux et les gigafabriques d’IA. Le classeur enregistre le règlement sur les puces 2.0 comme une mise à jour du règlement sur les puces.",
+    "section.4.text": "Les auteurs rattachent le regain d’intérêt pour les capacités technologiques européennes aux perturbations des chaînes d’approvisionnement, aux tensions géopolitiques et à la dépendance à l’égard de fournisseurs étrangers d’informatique en nuage et d’IA. Ils citent le règlement sur le développement de l’informatique en nuage et de l’IA et le règlement sur les puces 2.0, qui figurent dans le train de mesures de juin 2026. Ils évoquent également les mesures à venir en matière de marchés publics, le Fonds européen pour la compétitivité, les partenariats internationaux et les giga-fabriques d’IA. Le classeur enregistre le règlement sur les puces 2.0 comme une mise à jour du règlement sur les puces.",
     "section.5.group": "Graphiques et éléments probants",
     "section.5.title": "Décompte des actes adoptés et des initiatives législatives",
-    "section.5.text": "La figure 1 retrace le nombre cumulé d’actes adoptés de 1987 à 2026. Une entrée du Green Wall peut couvrir plusieurs instruments. Les entrées « Radio Spectrum Framework » et « Public Procurement Laws » représentent chacune quatre actes. La présentation des politiques indique 198 initiatives à la page 7 (pagination imprimée). Le tableau 1, à la page 8 (pagination imprimée), indique 196, alors que ses catégories donnent 171 actes applicables, 18 propositions en cours et 8 initiatives prévues, soit 197 au total. Les 89 actes applicables dont la révision est prévue sont déjà compris dans les 171.",
+    "section.5.text": "La figure 1 retrace le nombre cumulé d’actes adoptés de 1987 à 2026. Une entrée du Green Wall peut couvrir plusieurs instruments. Les entrées « Radio Spectrum Framework » (directive 87/372/CEE) et « Public Procurement Laws » (directive 2014/23/UE) représentent chacune quatre actes. La présentation des politiques indique 198 initiatives à la page 7 (pagination imprimée). Le tableau 1, à la page 8 (pagination imprimée), indique 196, alors que ses catégories donnent 171 actes applicables, 18 propositions en cours et 8 initiatives prévues, soit 197 au total. Les 89 actes applicables dont la révision est prévue sont déjà compris dans les 171.",
     "section.6.group": "Graphiques et éléments probants",
     "section.6.title": "Mandats, organes et unités de la Commission",
     "section.6.text": "Le tableau 2 fait état de 677 responsabilités de gouvernance réparties entre neuf catégories institutionnelles. La note de bas de page compte 341 titulaires de responsabilités lorsque les services de la Commission sont comptés séparément et 242 entités juridiques lorsque la Commission compte pour une. Le tableau 4 du classeur indique également ces deux totaux. La note de décompte de l’Iceberg publié séparément précise que la Commission est comptée une seule fois, tout en indiquant son chiffre de 341.",
     "section.7.group": "Graphiques et éléments probants",
     "section.7.title": "Responsabilités de la Commission par fonction",
-    "section.7.text": "La présentation des politiques répartit 184 mandats entre 102 unités de la Commission. Elle fait état de 11 mandats exclusifs et de 11 mandats partagés de contrôle de l’application, de 13 mandats de gestion de programmes, de 11 mandats d’administration directe et de 138 mandats de surveillance et de coordination. Elle recense des compétences exclusives au titre du contrôle des concentrations, du règlement général d’exemption par catégorie, du DMA, du RSE et du règlement sur l’intelligence artificielle. Sa liste des compétences partagées couvre le DSA, le règlement sur l’intelligence artificielle, l’application des règles antitrust et quatre règlements d’exemption par catégorie. Le règlement sur l’intelligence artificielle figure dans les deux listes. Les auteurs décrivent le rôle de la Commission dans les 159 actes restants comme relevant de la mise en œuvre, du financement, de l’administration ou de l’observation.",
+    "section.7.text": "La présentation des politiques répartit 184 mandats entre 102 unités de la Commission. Elle fait état de 11 mandats exclusifs et de 11 mandats partagés de contrôle de l’application, de 13 mandats de gestion de programmes, de 11 mandats d’administration directe et de 138 mandats de surveillance et de coordination. Elle recense des pouvoirs exclusifs au titre du contrôle des concentrations, du règlement général d’exemption par catégorie, du DMA, du RSE et du règlement sur l’intelligence artificielle. Sa liste des pouvoirs partagés couvre le DSA, le règlement sur l’intelligence artificielle, l’application des règles antitrust et quatre règlements d’exemption par catégorie. Le règlement sur l’intelligence artificielle figure dans les deux listes. Les auteurs décrivent le rôle de la Commission dans les 159 actes restants comme relevant de la mise en œuvre, du financement, de l’administration ou de l’observation.",
     "section.8.group": "Graphiques et éléments probants",
     "section.8.title": "Analyses d’impact et évaluations",
     "section.8.text": "Sur les 171 actes applicables, le tableau 3 en compte 131 assortis d’une analyse d’impact et 40 qui n’en comportent pas. Sur les 89 mises à jour, 36 en comportent une, 27 n’en comportent pas et 26 n’avaient pas encore été présentées. Sur les 18 propositions en cours, 15 en comportent une et 3 n’en comportent pas. Le tableau 4 recense 91 évaluations réalisées et 29 évaluations en retard, 51 actes n’étant soumis à aucune obligation de réexamen ou n’ayant pas encore atteint l’échéance de celui-ci. Sur les 89 mises à jour, 56 sont assorties d’une évaluation et 33 ne le sont pas.",
@@ -4607,7 +4652,7 @@
     "section.14.text": "Les auteurs indiquent que les deux dernières années de deux législatures ont produit 27 actes en 2018-2019 et 39 en 2023-2024. Ensemble, elles représentent 66 des 171 actes, soit 39 %. L’année record a été 2024, avec 20 actes. Les auteurs rattachent le délai habituel d’un à trois ans avant l’application au chevauchement des travaux de mise en conformité en 2025-2027.",
     "section.15.group": "Enseignements des cartographies",
     "section.15.title": "La souveraineté industrielle succède à la vague des plateformes",
-    "section.15.text": "Les auteurs distinguent les fondations des télécommunications en 1987-2009, le marché unique numérique en 2010-2019, la régulation des plateformes en 2020-2024 et une phase de souveraineté industrielle à partir de 2025. Ils citent le règlement sur le développement de l’informatique en nuage et de l’IA, le règlement sur les puces 2.0, le règlement relatif à l’accélération des capacités industrielles, le Quantum Act et l’acte législatif européen sur l’espace. Ils recensent également des règles numériques dans les domaines de la finance, de la santé, de la mobilité, de la fiscalité et des migrations. Le Green Wall présente le Quantum Act comme une initiative prévue.",
+    "section.15.text": "Les auteurs distinguent les fondations des télécommunications en 1987-2009, le marché unique numérique en 2010-2019, la régulation des plateformes en 2020-2024 et une phase de souveraineté industrielle à partir de 2025. Ils citent le règlement sur le développement de l’informatique en nuage et de l’IA, le règlement sur les puces 2.0, l’acte législatif pour l’accélération de l’activité industrielle, l’acte législatif sur les technologies quantiques (Quantum Act) et la législation spatiale de l’UE. Ils recensent également des règles numériques dans les domaines de la finance, de la santé, de la mobilité, de la fiscalité et des migrations. Le Green Wall présente l’acte législatif sur les technologies quantiques comme une initiative prévue.",
     "section.16.group": "Enseignements des cartographies",
     "section.16.title": "Deux approches de la simplification",
     "section.16.text": "Un omnibus horizontal peut modifier plusieurs actes au moyen d’un seul dossier législatif. Une proposition à double fonction, telle que le règlement sur les réseaux numériques, crée un nouvel instrument tout en modifiant des instruments existants. Les auteurs s’appuient sur l’omnibus numérique et sur le règlement sur les réseaux numériques pour illustrer ces approches et laissent ouverte la question de leur effet sur la complexité globale.",
@@ -4640,7 +4685,7 @@
     "section.25.text": "Quelque 21 directions générales et services pilotent les travaux relatifs aux actes cartographiés. La DG CNECT représente environ un quart des entrées de la Commission, une part à peu près équivalente à celle de la DG GROW et de la DG JUST réunies. Les auteurs soulignent les responsabilités de la DG CNECT pour le DMA, le DSA et le règlement sur l’intelligence artificielle, et celles de la DG JUST pour le RGPD et la protection des consommateurs.",
     "section.26.group": "Enseignements des cartographies",
     "section.26.title": "Les programmes de financement présentent des structures de gouvernance denses",
-    "section.26.text": "Les auteurs dénombrent 13 structures pour Horizon Europe. Ils citent également le règlement pour une industrie « zéro net », le cadre relatif aux réseaux électriques, le programme pour une Europe numérique, les programmes spatiaux et InvestEU. Ils rattachent cette densité aux dépenses effectuées par l’intermédiaire des agences exécutives, des entreprises communes et des comités de programme. Ils opposent les trois structures habituelles aux huit du cadre « NIS 2 / CER », dans lequel la sécurité est le moteur de la coordination.",
+    "section.26.text": "Les auteurs dénombrent 13 structures pour Horizon Europe. Ils citent également le règlement pour une industrie « zéro net », le cadre relatif aux réseaux électriques, le programme pour une Europe numérique, les programmes spatiaux et InvestEU. Ils rattachent cette densité aux dépenses effectuées par l’intermédiaire des agences exécutives, des entreprises communes et des comités de programme. Ils opposent les trois structures habituelles aux huit du cadre formé par la directive SRI 2 et la directive sur la résilience des entités critiques, dans lequel la sécurité est le moteur de la coordination.",
     "section.27.group": "Enseignements des cartographies",
     "section.27.title": "Des organisations extérieures assument des responsabilités publiques",
     "section.27.text": "Les auteurs recensent dix organisations formellement désignées. Ils examinent le rôle du CEN, du Cenelec et de l’ETSI en tant qu’organismes de normalisation, y compris celui des normes dans le règlement sur l’intelligence artificielle, et celui de l’EA en tant que coordinateur de l’accréditation. Ils citent l’ESA et EUMETSAT pour les opérations spatiales, le REGRT pour l’électricité, le REGRT pour le gaz et l’entité des GRD de l’Union pour la gouvernance de l’énergie, et EURid en tant qu’opérateur du domaine .eu.",
@@ -4705,7 +4750,7 @@
     "gloss.type.❹": "Autres organes et organismes de l’Union dotés de la personnalité juridique ou d’un statut sui generis, mais qui ne sont ni une agence exécutive ou décentralisée ni une entreprise commune (par exemple, ECCC, BEI, EDPB, CEPD, Parquet européen). L’organe de l’UE doit figurer dans le répertoire officiel de toutes les institutions et de tous les organes de l’UE.",
     "gloss.type.❺": "Comités de représentants des États membres qui assistent la Commission dans l’adoption d’actes d’exécution en vertu du règlement (UE) nº 182/2011 (par exemple, le comité des communications (COCOM), le comité pour les services numériques, le comité « Dispositifs médicaux »). Le comité doit figurer dans le registre de comitologie de l’UE.",
     "gloss.type.❻": "Organes au sein desquels des États membres, des autorités nationales, des régulateurs, des organes de surveillance, des points de contact, des bureaux de liaison, des organismes publics ou des représentants des gouvernements participent à la coordination de la mise en œuvre, du contrôle de l’application, de la surveillance, de la coopération opérationnelle, de la réaction aux crises ou de l’alignement stratégique. Cette catégorie comprend les réseaux, comités, groupes de coordination, groupes de pilotage et plateformes (par exemple, REC, CPC, Comité européen de l’intelligence artificielle, EBDS ou Comité européen pour les services de médias) composés exclusivement de représentants du secteur public, qu’ils figurent ou non dans le registre des groupes d’experts de la Commission et autres entités similaires.",
-    "gloss.type.❼": "Organes composés, en tout ou en partie, d’experts indépendants, de scientifiques, d’universitaires, de représentants de l’industrie, d’organisations de la société civile, d’associations de consommateurs, de partenaires sociaux, d’experts techniques ou d’autres parties prenantes, dont le rôle est de conseiller, d’apporter une expertise, d’émettre des avis ou de soutenir la mise en œuvre grâce à des connaissances spécialisées. Cette catégorie comprend les groupes scientifiques, les forums de parties prenantes, les forums consultatifs, les groupes d’experts et les groupes consultatifs techniques (par exemple, AI Advisory Forum, Consumer Policy Advisory Group, Forum sur l’écoconception, Groupe d’experts sur la TVA), qu’ils figurent ou non dans le registre des groupes d’experts de la Commission et autres entités similaires. Lorsque la composition d’un organe associe des autorités publiques à des experts indépendants ou à des parties prenantes, il est classé dans cette catégorie.",
+    "gloss.type.❼": "Organes composés, en tout ou en partie, d’experts indépendants, de scientifiques, d’universitaires, de représentants de l’industrie, d’organisations de la société civile, d’associations de consommateurs, de partenaires sociaux, d’experts techniques ou d’autres parties prenantes, dont le rôle est de conseiller, d’apporter une expertise, d’émettre des avis ou de soutenir la mise en œuvre grâce à des connaissances spécialisées. Cette catégorie comprend les groupes scientifiques, les forums de parties prenantes, les forums consultatifs, les groupes d’experts et les groupes consultatifs techniques (par exemple, Forum consultatif institué par le règlement sur l’intelligence artificielle, Groupe consultatif sur la politique des consommateurs, Forum sur l’écoconception, Groupe d’experts sur la TVA), qu’ils figurent ou non dans le registre des groupes d’experts de la Commission et autres entités similaires. Lorsque la composition d’un organe associe des autorités publiques à des experts indépendants ou à des parties prenantes, il est classé dans cette catégorie.",
     "gloss.type.❽": "Organisations indépendantes ou intergouvernementales formellement désignées par le droit de l’UE pour exécuter des missions publiques (par exemple, CEN, Cenelec, ETSI, EA, ESA, EURid).",
     "gloss.type.❾": "Organes de partenariat public-privé fondés sur l’article 187 du TFUE (par exemple, entreprise commune EuroHPC, entreprise commune Semi-conducteurs, entreprise commune « Réseaux et services intelligents »).",
     "gloss.key.assessment.Applicable law": "Contient un lien vers l’analyse d’impact initiale publiée avec la proposition législative de la Commission européenne.",
@@ -5138,7 +5183,7 @@
       "also": 0
     },
     "55": {
-      "designation": "Règlement (UE/Euratom) 2023/2841",
+      "designation": "Règlement (UE, Euratom) 2023/2841",
       "short": null,
       "acronym": null,
       "acronymSource": null,
@@ -5155,7 +5200,7 @@
       "designation": "Règlement (UE) 2017/2394",
       "short": null,
       "acronym": "CPC",
-      "acronymSource": "https://iate.europa.eu/entry/result/3542120/en-fr",
+      "acronymSource": "https://iate.europa.eu/entry/result/3568750/en-fr",
       "also": 0
     },
     "58": {
@@ -5390,8 +5435,8 @@
       "also": 0
     },
     "91": {
-      "designation": "Proposition de règlement COM(2022) 119",
-      "short": "Sécurité de l’information dans les institutions, organes et organismes de l’Union",
+      "designation": "Proposition de règlement COM(2022) 119 final",
+      "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
@@ -5425,7 +5470,7 @@
       "also": 0
     },
     "96": {
-      "designation": "Proposition de règlement COM(2026) 567",
+      "designation": "Proposition de règlement COM(2026) 567 final",
       "short": "Règlement européen sur l’innovation",
       "acronym": null,
       "acronymSource": null,
@@ -5622,7 +5667,7 @@
       "also": 0
     },
     "125": {
-      "designation": "Proposition de règlement COM(2026) 681",
+      "designation": "Proposition de règlement COM(2026) 681 final",
       "short": "EU KIDS ACT",
       "acronym": null,
       "acronymSource": null,
@@ -5727,8 +5772,8 @@
       "also": 0
     },
     "140": {
-      "designation": "Proposition de règlement COM(2026) 321",
-      "short": "Cadre juridique du 28e régime pour les entreprises – « EU INC. »",
+      "designation": "Proposition de règlement COM(2026) 321 final",
+      "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
@@ -5773,14 +5818,14 @@
       "also": 0
     },
     "147": {
-      "designation": "Proposition de règlement COM(2025) 555",
+      "designation": "Proposition de règlement COM(2025) 555 final",
       "short": null,
       "acronym": "FEC",
       "acronymSource": "https://iate.europa.eu/entry/result/3646630/en-fr",
       "also": 0
     },
     "148": {
-      "designation": "Proposition de règlement COM(2025) 335",
+      "designation": "Proposition de règlement COM(2025) 335 final",
       "short": null,
       "acronym": null,
       "acronymSource": null,
@@ -5798,8 +5843,8 @@
       "also": 0
     },
     "151": {
-      "designation": "Proposition de règlement COM(2025) 838",
-      "short": "Portefeuilles européens d’identité numérique pour les entreprises",
+      "designation": "Proposition de règlement COM(2025) 838 final",
+      "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
@@ -5819,14 +5864,14 @@
       "also": 0
     },
     "154": {
-      "designation": "Proposition de règlement COM(2026) 100",
+      "designation": "Proposition de règlement COM(2026) 100 final",
       "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
     },
     "155": {
-      "designation": "Proposition de règlement COM(2026) 16",
+      "designation": "Proposition de règlement COM(2026) 16 final",
       "short": "Règlement sur les réseaux numériques",
       "acronym": null,
       "acronymSource": null,
@@ -5848,22 +5893,22 @@
       "also": 0
     },
     "159": {
-      "designation": "Proposition de règlement COM(2023) 360",
+      "designation": "Proposition de règlement COM(2023) 360 final",
       "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
     },
     "160": {
-      "designation": "Proposition de règlement COM(2026) 502",
+      "designation": "Proposition de règlement COM(2026) 502 final",
       "short": "Règlement sur le développement de l’informatique en nuage et de l’IA",
       "acronym": null,
       "acronymSource": null,
       "also": 0
     },
     "161": {
-      "designation": "Proposition de règlement COM(2026) 1010",
-      "short": "Système de communications critiques de l’Union européenne (EUCCS)",
+      "designation": "Proposition de règlement COM(2026) 1010 final",
+      "short": null,
       "acronym": "EUCCS",
       "acronymSource": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:52026PC1010",
       "also": 0
@@ -5876,35 +5921,35 @@
       "also": 0
     },
     "163": {
-      "designation": "Proposition de règlement COM(2023) 369",
-      "short": "Euro numérique",
+      "designation": "Proposition de règlement COM(2023) 369 final",
+      "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
     },
     "164": {
-      "designation": "Proposition de règlement COM(2022) 209",
-      "short": "Règles en vue de prévenir et de combattre les abus sexuels sur enfants",
+      "designation": "Proposition de règlement COM(2022) 209 final",
+      "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
     },
     "165": {
-      "designation": "Proposition de règlement COM(2026) 231",
-      "short": "Réservation multimodale et billetterie ferroviaire",
+      "designation": "Proposition de règlement COM(2026) 231 final",
+      "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 1
     },
     "166": {
-      "designation": "Proposition de règlement COM(2024) 670",
+      "designation": "Proposition de règlement COM(2024) 670 final",
       "short": null,
       "acronym": null,
       "acronymSource": null,
       "also": 0
     },
     "167": {
-      "designation": "Proposition de règlement COM(2026) 992",
+      "designation": "Proposition de règlement COM(2026) 992 final",
       "short": "Règlement sur la transférabilité des compétences",
       "acronym": null,
       "acronymSource": null,
