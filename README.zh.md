@@ -1,26 +1,24 @@
 # EU Digital Policy
 
-[English](README.md) · [Français](README.fr.md) · 中文
+[English](README.md) · [Français](README.fr.md) · **简体中文**
 
-CEPS欧盟数字法律数据集（Zenner和Marcus，2026年，第五版）的独立交互式指南：171部适用法律、相关的677项治理职权，以及每部法律的影响评估与事后评估记录。提供英文、法文和中文版本。
+EU Digital Policy是CEPS欧盟数字法律数据集（Zenner和Marcus，2026年，第五版）的独立交互式指南，有据可查地呈现哪些欧盟数字法律正在适用、哪些被标记为待修订、由哪些机构负责治理：171部适用法律、相关的677项治理职权，以及每部法律的影响评估与事后评估记录。
 
-*本文件为README的中文参考译文，不具权威性；如有出入，以[英文版本](README.md)为准。*
+本指南面向律师、企业法务与合规人员、监管机构、政策分析人员、研究人员和记者，可免费使用：无需注册或安装，用任何浏览器即可打开，提供简体中文、英文和法文版本。
 
-**[打开中文版指南](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh)** · [English version](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=en) · [Version française](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [最新发布版本](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [引用与再利用](#引用与再利用)
+**[打开中文版指南](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh)** · [Open in English](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=en) · [Ouvrir en français](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [下载离线版](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [引用与再利用](#引用与再利用)
 
 [![EU Digital Policy，提供英文、法文和中文版本：171部适用法律，89部被标记为待修订，677项治理职权](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh)
 
 **数据截至**：2026年10月20日（CEPS数据集第五版）；**指南更新日期**：2026年12月19日
 
+*本文件为README的中文参考译文，不具权威性；如有出入，以[英文版本](README.md)为准。*
+
 ## 范围与限制
 
 CEPS数据集通过一份政策概览、一个工作簿和两幅大型图（Green Wall和Governance Iceberg）梳理欧盟数字立法。EU Digital Policy将这些材料汇集在一个页面上，可供检索、引用和离线查阅。每部法律都有一份记录，汇集其状态、工作簿条目、影响评估、事后评估、治理机构、关联法律，以及政策概览中论及该法律的段落。
 
-本指南是独立的配套指南，既不是CEPS或欧盟的出版物，也不构成法律意见。它呈现截至2026年10月20日的数据，不追踪此后的变化。它按原样转载CEPS材料：如政策概览、工作簿与图之间存在差异，它会在标明为本指南说明的注释中同时列出两种说法，绝不更正来源。
-
-## 适用读者
-
-律师、企业法务与合规人员、监管机构、政策分析人员、研究人员和记者，即需要有据可查地了解哪些欧盟数字法律正在适用、哪些正在修订、由哪些机构负责治理的读者。
+本指南是独立的配套指南，既不是CEPS或欧盟的出版物，也不构成法律意见。它呈现截至2026年10月20日的数据，不追踪此后的变化。它按原样转载CEPS材料：如政策概览、工作簿与图之间存在差异，它会在标有**指南说明**的注释中同时列出两种说法，绝不更正来源。
 
 ## 功能
 
@@ -34,9 +32,9 @@ CEPS数据集通过一份政策概览、一个工作簿和两幅大型图（Gree
 
 - **法律记录**：截至2026年10月20日的状态（同时列出CEPS图2和工作簿表1的两种表述）、工作簿条目、影响评估、事后评估、治理记录、Iceberg上的机构、关联法律、政策概览中论及该法律的段落，以及来源之间的差异（如有）。
 - **机构记录**：机构类型、在图中的底纹和角标、所属法律组、关联法律，以及提及该机构的段落。
-- **搜索**：可按名称、缩写（GDPR）或法令编号（2016/679）搜索法律、机构、研究发现和表格，不区分大小写和重音，输入有误时提示最接近的结果；中文版同样可以搜索英文名称，输入中文时无需空格。
-- **链接与引用**：每份记录都有一个标明其名称、可供分享的链接；**复制引用**会附上确切的工作簿单元格或页码。
-- **CSV导出**：按当前的筛选和排序导出法律表，每行附有工作簿单元格和链接，可直接用电子表格软件打开。
+- **搜索**：可按名称、缩写（GDPR）或法令编号（2016/679）搜索法律、机构、研究发现和表格；不区分大小写和重音，输入有误时改用最接近的拼写。中文版同样可以搜索英文名称，输入中文时无需空格。
+- **链接与引用**：当前视图、筛选条件、排序方式和已打开的记录均写入网址，因此页面的任何状态都可以收藏或分享；记录链接带有法律或机构的名称。**复制引用**给出数据集的引用格式，并附上该记录的确切位置（工作簿单元格、图或页码）、数据日期和链接。
+- **CSV导出**：按当前的筛选和排序导出法律表，每行附有工作簿单元格和链接。文件采用带字节顺序标记（BOM）的UTF-8编码，电子表格软件可正确显示中文和带重音的字符；可能被电子表格当作公式的单元格已作处理。
 - **打印**：打印版式的页眉列出记录链接、数据日期和打印日期。
 
 ## 语言
@@ -47,6 +45,10 @@ CEPS数据集通过一份政策概览、一个工作簿和两幅大型图（Gree
 - **法文**：法令采用EUR-Lex公布的官方标题，记录中为完整标题，列表中为官方简称。欧盟机构采用取自欧盟来源的官方法文名称；凡欧盟来源规定了官方法文缩写（如RGPD、ABE、AEMF），即采用该缩写，否则保留英文缩写（如DSA、DMA）。凡EUR-Lex发布了法文文本，其链接即打开法文文本。
 - **两种语言版本**：CEPS的原文保留英文，与原出版物一致；其中的定义、标题和说明附有“指南译文”，并予以标明。
 - **审校**：两种译文均经独立审校人员多轮审校，依据欧盟一手资料核对术语和名称，结合上下文审读母语法律文体，并逐句核对与英文原文的一致性。
+
+## 离线使用
+
+从[最新发布版本](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest)下载离线压缩包，解压后打开`index.html`即可，此后无需联网。压缩包包含指南、其链接的CEPS来源文件以及各项许可文本。
 
 ## 数据完整性
 
@@ -61,7 +63,7 @@ CEPS数据集通过一份政策概览、一个工作簿和两幅大型图（Gree
 
 > Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.
 
-指南中每份记录上的**复制引用**会附上确切的工作簿单元格或页码。如需引用本指南，请使用[CITATION.cff](CITATION.cff)（GitHub上的*Cite this repository*）。
+如需引用某一份记录，请使用指南中的**复制引用**。如需引用本指南，请使用[CITATION.cff](CITATION.cff)（GitHub上的*Cite this repository*）。
 
 | 再利用的内容 | 署名 | 条件 |
 |---|---|---|
@@ -77,15 +79,15 @@ Futureproof Solutions的标识不适用上述任何许可。[NOTICE](NOTICE)列�
 - **数据、图和政策概览**：Kai Zenner和J. Scott Marcus，CEPS。
 - **EU Digital Policy（本指南）**：由[Bo Yu](https://www.linkedin.com/in/bycsr/)（[Futureproof Solutions](https://www.futureproofsolutions.fr/?lang=en)）制作。
 
-EU Digital Policy并非由CEPS或作者制作、审阅或认可。其摘要和说明均为本指南自行编写，不作任何保证，引用前请对照原始出版物进行核实。如发现错误，请[提交issue](https://github.com/Bo-debug-netizen/eu-digital-policy/issues)。
+EU Digital Policy并非由CEPS或作者制作、审阅或认可。其摘要和说明均为本指南自行编写，不作任何保证，引用前请对照原始出版物进行核实。
 
-## 离线使用
+## 反馈
 
-从[最新发布版本](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest)下载离线压缩包，解压后打开`index.html`。压缩包包含指南及其链接的CEPS来源文件。
+欢迎指正和提问，可使用中文、英文或法文：请[提交issue](https://github.com/Bo-debug-netizen/eu-digital-policy/issues)。
 
 ## 开发
 
-`index.html`由`source/`（代码、数据和各语言文件）生成。环境要求：Node.js 22或更高版本；浏览器检查需要Microsoft Edge或Google Chrome。
+`index.html`由`source/`（代码、数据和各语言文件）生成。无需安装任何依赖：构建和检查只需Node.js 22或更高版本，浏览器检查另需Microsoft Edge或Google Chrome。
 
 ```sh
 node source/build.js              # 构建index.html并校验数据

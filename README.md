@@ -1,10 +1,12 @@
 # EU Digital Policy
 
-English · [Français](README.fr.md) · [中文](README.zh.md)
+**English** · [Français](README.fr.md) · [简体中文](README.zh.md)
 
-An independent, interactive guide to the CEPS dataset of EU digital legislation (Zenner and Marcus, 2026, Fifth Edition): 171 applicable laws, the 677 governance mandates attached to them, and each law's impact-assessment and evaluation record. Available in English, French and Chinese.
+EU Digital Policy is an independent, interactive guide to the CEPS dataset of EU digital legislation (Zenner and Marcus, 2026, Fifth Edition). It shows which EU digital laws apply, which are marked for revision and which bodies govern them, each with its source: 171 applicable laws, the 677 governance mandates attached to them, and each law's impact-assessment and evaluation record.
 
-**[Open the guide](https://www.futureproofsolutions.fr/eu-digital-policy/guide)** · [Version française](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [中文版](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh) · [Latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [Citation and reuse](#citation-and-reuse)
+It is intended for lawyers, compliance officers, regulators, policy analysts, researchers and journalists, and is free to use: it opens in any browser, with no account or installation, in English, French and Simplified Chinese.
+
+**[Open the guide](https://www.futureproofsolutions.fr/eu-digital-policy/guide)** · [Ouvrir en français](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [打开中文版](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh) · [Download for offline use](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [Cite or reuse](#citation-and-reuse)
 
 [![EU Digital Policy, in English, French and Chinese: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide)
 
@@ -12,13 +14,9 @@ An independent, interactive guide to the CEPS dataset of EU digital legislation 
 
 ## Scope and limitations
 
-The CEPS dataset maps EU digital legislation across a policy overview, a workbook and two large-format figures, the Green Wall and the Governance Iceberg. EU Digital Policy brings them together on a single page that can be searched, cited and used offline. Each law opens a record that combines its status, workbook entry, impact assessment, evaluation, governing bodies, related laws and the passages of the policy overview that discuss it.
+The CEPS dataset maps EU digital legislation across a policy overview, a workbook and two large-format figures, the Green Wall and the Governance Iceberg. EU Digital Policy brings them together on a single page that can be searched, cited and used offline. Each law opens a record that combines its status, workbook entry, impact assessment, evaluation, governing bodies, connected laws and the passages of the policy overview that discuss it.
 
-The guide is an independent companion. It is not a CEPS or EU publication and does not constitute legal advice. It reflects the data as of 20 October 2026 and does not track later developments. CEPS material is reproduced as published: where the policy overview, the workbook and the figures disagree, the guide shows both readings in a note attributed to itself and never corrects the source.
-
-## Audience
-
-Lawyers, compliance officers, regulators, policy analysts, researchers and journalists who need a sourced view of which EU digital laws apply, which are under revision and which bodies govern them.
+The guide is an independent companion. It is not a CEPS or EU publication and does not constitute legal advice. It reflects the data as of 20 October 2026 and does not track later developments. CEPS material is reproduced as published: where the policy overview, the workbook and the figures disagree, the guide shows both readings in a note labelled **Guide's note** and never corrects the source.
 
 ## Features
 
@@ -30,11 +28,11 @@ Lawyers, compliance officers, regulators, policy analysts, researchers and journ
 | **Governance Iceberg** | CEPS Figure 3: the bodies that govern each group of laws, sector by sector; each box opens its record |
 | **Sources & method** | The status key, the nine body types, the authors' counting rules, discrepancies between sources, the source files and the dataset terms |
 
-- **Law records:** status as of 20 October 2026 in both CEPS wordings (Figure 2 and workbook Table 1), workbook entry, impact assessment, evaluation, governance records, Iceberg bodies, related laws, the relevant passages of the policy overview, and any discrepancy between sources.
-- **Body records:** institutional type, shading and badge in the figure, law group, related laws and the passages that mention the body.
-- **Search:** laws, bodies, findings and tables by name, acronym (GDPR) or act number (2016/679). Matching ignores accents and case and suggests the nearest match for a typo; the French and Chinese versions also match English names.
-- **Links and citations:** every record has a shareable link that names it; **Copy citation** adds the exact workbook cell or page.
-- **CSV export:** the Laws table as displayed, with its filters and sort order and each row's workbook cell and links, safe to open in a spreadsheet.
+- **Law records:** status as of 20 October 2026 in both CEPS wordings (Figure 2 and workbook Table 1), workbook entry, impact assessment, evaluation, governance records, Iceberg bodies, connected laws, the relevant passages of the policy overview, and any discrepancy between sources.
+- **Body records:** institutional type, shading and badge in the figure, law group, connected laws and the passages that mention the body.
+- **Search:** laws, bodies, findings and tables by name, acronym (GDPR) or act number (2016/679). Accents and case are ignored, and a misspelt query falls back to the closest match. The French and Chinese versions also match English names.
+- **Links and citations:** the view, filters, sort order and open record are part of the address, so any state of the page can be bookmarked or shared; a record's link carries the name of the law or body. **Copy citation** returns the dataset's citation with the record's exact place in it (workbook cell, figure or page), the data date and the link.
+- **CSV export:** the Laws table as displayed, with its filters and sort order and each row's workbook cell and links. The file is UTF-8 with a byte-order mark, so spreadsheets display French and Chinese text correctly, and cells that a spreadsheet could read as formulas are neutralised.
 - **Print:** a print layout headed by the record's link, the data date and the print date.
 
 ## Languages
@@ -45,6 +43,10 @@ English is the authoritative version. The French and Simplified Chinese versions
 - **Chinese:** a reference translation, marked as non-authoritative on every page and in print. Acts and bodies keep their official English names and numbers. A Chinese name is used only where an authoritative EU source in Chinese uses one, in practice the EU Delegation to China's own pages (for example 通用数据保护条例 for the GDPR), and the source is recorded. EUR-Lex publishes no Chinese texts, so its links open the English text.
 - **Both:** CEPS's own wording remains in English, as published; its definitions, headings and notes are followed by the guide's translation, labelled as such.
 - **Review:** both translations went through several rounds of independent review, covering terminology and names against primary EU sources, the native legal register in context, and sentence-by-sentence fidelity to the English.
+
+## Offline use
+
+Download the offline archive from the [latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest), unzip it and open `index.html`; no connection is needed after that. The archive contains the guide, the CEPS source files it links to and the licence texts.
 
 ## Data integrity
 
@@ -59,7 +61,7 @@ Cite the data in the form the dataset requires:
 
 > Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.
 
-**Copy citation**, on every record, adds the exact workbook cell or page. To cite the guide itself, use [CITATION.cff](CITATION.cff) (*Cite this repository* on GitHub).
+To cite a specific record, use **Copy citation** in the guide. To cite the guide itself, use [CITATION.cff](CITATION.cff) (*Cite this repository* on GitHub).
 
 | Reused material | Credit | Terms |
 |---|---|---|
@@ -75,15 +77,15 @@ The Futureproof Solutions marks are not covered by these licences. [NOTICE](NOTI
 - **Data, figures and policy overview:** Kai Zenner and J. Scott Marcus, CEPS.
 - **EU Digital Policy (this guide):** made by [Bo Yu](https://www.linkedin.com/in/bycsr/) ([Futureproof Solutions](https://www.futureproofsolutions.fr/?lang=en)).
 
-EU Digital Policy is not produced, reviewed or endorsed by CEPS or the authors. Its summaries and notes are its own and come without warranty; check them against the original publication before citing them. To report an error, [open an issue](https://github.com/Bo-debug-netizen/eu-digital-policy/issues).
+EU Digital Policy is not produced, reviewed or endorsed by CEPS or the authors. Its summaries and notes are its own and come without warranty; check them against the original publication before citing them.
 
-## Offline use
+## Feedback
 
-Download the offline archive from the [latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest), unzip it and open `index.html`. The archive contains the guide and the CEPS source files it links to.
+Corrections and questions are welcome in English, French or Chinese: [open an issue](https://github.com/Bo-debug-netizen/eu-digital-policy/issues).
 
 ## Development
 
-`index.html` is generated from `source/`: code, data and one language file per language. Requirements: Node.js 22 or later; Microsoft Edge or Google Chrome for the browser checks.
+`index.html` is generated from `source/`: code, data and one language file per language. There is nothing to install: the build and the checks need only Node.js 22 or later, and the browser checks drive Microsoft Edge or Google Chrome.
 
 ```sh
 node source/build.js              # build index.html and validate the data
