@@ -18,4 +18,7 @@ catch { console.error('Not published: the page check failed. Nothing was committ
 run('git', ['add', '-A']);
 run('git', ['commit', '-m', message]);
 run('git', ['push']);
-console.log('Published. The site updates in about a minute: ' + meta.url);
+// GitHub Pages rebuilds by itself; the main address (futureproofsolutions.fr) changes only when the website imports this commit
+const [, owner, repoName] = (meta.repo || '').match(/github\.com\/([^/]+)\/([^/]+)/) || [];
+const pages = owner ? 'https://' + owner.toLowerCase() + '.github.io/' + repoName + '/' : meta.url;
+console.log('Published. GitHub Pages updates in about a minute: ' + pages + (pages !== meta.url ? '\nThe main address, ' + meta.url + ', changes only when the website imports this commit, with Bo\'s go-ahead.' : ''));
