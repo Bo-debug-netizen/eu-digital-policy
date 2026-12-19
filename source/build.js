@@ -255,11 +255,21 @@ ${sprite}
 </html>
 `, 'utf8');
 
-// keep the README's date line in step with the page
-const readme = path.join(root, 'README.md');
-if (fs.existsSync(readme)) {
-  const before = fs.readFileSync(readme, 'utf8'), after = before.replace(/(\*\*Guide last updated:\*\* )[^\n]*/, '$1' + pretty)
-    .replace(/(- \*\*EU Digital Policy \(this guide\):\*\* made by )[^\n]*/, '$1' + mdLink(people[0]) + ' (' + mdLink(people[1]) + ').');
-  if (after !== before) fs.writeFileSync(readme, after, 'utf8');
+// keep the READMEs' date and credit lines in step with the page: English, and the French and Chinese versions beside it
+// (French dates write the first of the month as « 1er »; the French credit links the company's French site)
+const longDate = (iso, locale) => { const [a, b, c] = iso.split('-').map(Number), s = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(a, b - 1, c))); return locale === 'fr-FR' && c === 1 ? s.replace(/^1 /, '1er ') : s; };
+const companyIn = l => ({ ...people[1], url: i18n[l]?.companyUrl || people[1].url });
+const READMES = [
+  ['README.md', pretty, /(\*\*Guide last updated:\*\* )[^\n]*/, /(- \*\*EU Digital Policy \(this guide\):\*\* made by )[^\n]*/, mdLink(people[0]) + ' (' + mdLink(people[1]) + ').'],
+  ['README.fr.md', longDate(meta.updated, 'fr-FR'), /(\*\*Dernière mise à jour du guide\u202f:\*\* )[^\n]*/, /(- \*\*EU Digital Policy \(le présent guide\)\u202f:\*\* réalisé par )[^\n]*/, mdLink(people[0]) + ' (' + mdLink(companyIn('fr')) + ').'],
+  ['README.zh.md', longDate(meta.updated, 'zh-CN'), /(\*\*指南更新日期\*\*：)[^\n]*/, /(- \*\*EU Digital Policy（本指南）\*\*：由)[^\n]*/, mdLink(people[0]) + '（' + mdLink(people[1]) + '）制作。'],
+];
+for (const [file, date, dateLine, creditLine, credit] of READMES) {
+  const p = path.join(root, file);
+  if (!fs.existsSync(p)) continue;
+  const before = fs.readFileSync(p, 'utf8');
+  if (!dateLine.test(before) || !creditLine.test(before)) throw new Error(file + ': the date or credit line the build keeps in step is missing');
+  const after = before.replace(dateLine, (m, a) => a + date).replace(creditLine, (m, a) => a + credit);
+  if (after !== before) fs.writeFileSync(p, after, 'utf8');
 }
 console.log('wrote index.html', (out.length / 1048576).toFixed(2) + ' MB', '· updated', pretty);

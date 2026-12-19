@@ -8,10 +8,12 @@ title: "EU Digital Policy: an independent guide to the CEPS dataset of EU digita
 abstract: >-
   An independent, interactive guide to EU digital legislation and the bodies
   that govern it, built on the CEPS dataset by Kai Zenner and J. Scott Marcus
-  (Fifth Edition, data as of 20 October 2026). Not produced, reviewed or
-  endorsed by CEPS.
-version: 1.0.0
-date-released: 2026-12-18
+  (Fifth Edition, data as of 20 October 2026): 171 applicable laws, 677
+  governance mandates, and the impact assessment and evaluation record of
+  each law. In English, French and Simplified Chinese; English is the
+  authoritative version. Not produced, reviewed or endorsed by CEPS.
+version: 1.2.0
+date-released: 2026-12-19
 authors:
   - family-names: Yu
     given-names: Bo
@@ -26,7 +28,12 @@ keywords:
   - digital policy
   - regulation
   - governance
+  - data protection
+  - artificial intelligence
+  - cybersecurity
+  - online platforms
   - data visualisation
+  - multilingual
 references:
   - type: data
     title: "A dataset of EU legal and policy instruments for the digital world"
