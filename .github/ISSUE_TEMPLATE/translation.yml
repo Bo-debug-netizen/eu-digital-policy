@@ -1,0 +1,42 @@
+name: Translation
+description: A French or Chinese term, name or sentence that should read differently
+title: 'Translation: '
+body:
+- type: markdown
+  attributes:
+    value: 'English is the authoritative version. In French, act titles are the official EUR-Lex titles and EU bodies carry their official French names. The Chinese version is a reference translation.
+
+      '
+- type: dropdown
+  id: language
+  attributes:
+    label: Language
+    options:
+    - French
+    - Chinese
+  validations:
+    required: true
+- type: input
+  id: where
+  attributes:
+    label: Where
+    description: The law, body or view, and the address of the page if you have it
+  validations:
+    required: true
+- type: textarea
+  id: current
+  attributes:
+    label: Current wording
+  validations:
+    required: true
+- type: textarea
+  id: proposed
+  attributes:
+    label: Proposed wording
+  validations:
+    required: true
+- type: input
+  id: source
+  attributes:
+    label: Source
+    description: 'For the name of an act or a body: the EU publication that uses the term you propose'

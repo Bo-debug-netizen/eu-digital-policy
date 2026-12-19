@@ -1,0 +1,17 @@
+name: Question
+description: About the guide, its data, or how to cite or reuse it
+title: 'Question: '
+labels:
+- question
+body:
+- type: markdown
+  attributes:
+    value: 'You can write in English, French or Chinese.
+
+      '
+- type: textarea
+  id: question
+  attributes:
+    label: Your question
+  validations:
+    required: true

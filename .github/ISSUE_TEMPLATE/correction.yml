@@ -1,0 +1,50 @@
+name: Correction
+description: The guide differs from the CEPS source, or shows something wrong
+title: 'Correction: '
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: 'Thank you. You can write in English, French or Chinese.
+
+
+      The guide reproduces CEPS material as published and never corrects the source. [CONTRIBUTING](https://github.com/Bo-debug-netizen/eu-digital-policy/blob/main/CONTRIBUTING.md) explains what can be changed.
+
+      '
+- type: input
+  id: record
+  attributes:
+    label: Law or body
+    description: Its name, and the address of its record in the guide if you have it
+    placeholder: GDPR (2016/679)
+  validations:
+    required: true
+- type: textarea
+  id: shown
+  attributes:
+    label: What the guide shows
+  validations:
+    required: true
+- type: textarea
+  id: source
+  attributes:
+    label: What the CEPS source shows
+    description: 'And where: the workbook cell, the figure or the page of the policy overview'
+  validations:
+    required: true
+- type: dropdown
+  id: language
+  attributes:
+    label: Language you were reading
+    options:
+    - English
+    - French
+    - Chinese
+  validations:
+    required: true
+- type: input
+  id: browser
+  attributes:
+    label: Browser and device
+    description: Only for a problem of display
