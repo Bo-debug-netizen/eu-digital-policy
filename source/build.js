@@ -178,7 +178,7 @@ const out = `<!doctype html>
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${meta.url}">
-<meta property="og:image" content="${meta.url}social-card.png">
+<meta property="og:image" content="${meta.image || meta.url + 'social-card.png'}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${meta.name}, in English, French and Chinese: 171 applicable EU digital laws, 89 marked for revision, 677 governance mandates.">
@@ -186,7 +186,7 @@ const out = `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${desc}">
-<meta name="twitter:image" content="${meta.url}social-card.png">
+<meta name="twitter:image" content="${meta.image || meta.url + 'social-card.png'}">
 <style>
 ${face('InstrumentSans-Regular.ttf', 400)}
 ${face('InstrumentSans-Bold.ttf', 700)}

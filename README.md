@@ -4,9 +4,9 @@ English · [Français](README.fr.md) · [中文](README.zh.md)
 
 An independent, interactive guide to the CEPS dataset of EU digital laws (Zenner and Marcus, 2026, Fifth Edition): 171 applicable laws, the 677 governance mandates behind them, and the impact assessment and evaluation record of each law, in English, French and Chinese.
 
-**[Open the guide](https://bo-debug-netizen.github.io/eu-digital-policy/)** · [Version française](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=fr) · [中文版](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=zh) · [Latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [How to cite](#citation)
+**[Open the guide](https://www.futureproofsolutions.fr/eu-digital-policy/guide)** · [Version française](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [中文版](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh) · [Latest release](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [How to cite](#citation)
 
-[![EU Digital Policy, in English, French and Chinese: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/)
+[![EU Digital Policy, in English, French and Chinese: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide)
 
 **Data as of:** 20 October 2026 (CEPS dataset, Fifth Edition)
 

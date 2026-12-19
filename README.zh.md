@@ -6,9 +6,9 @@ CEPS欧盟数字法律数据集（Zenner和Marcus，2026年，第五版）的独
 
 *本文件为README的中文参考译文，不具权威性；如有出入，以[英文版本](README.md)为准。*
 
-**[打开中文版指南](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=zh)** · [English version](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=en) · [Version française](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=fr) · [最新发布版本](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [引用方式](#引用方式)
+**[打开中文版指南](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh)** · [English version](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=en) · [Version française](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [最新发布版本](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [引用方式](#引用方式)
 
-[![EU Digital Policy，提供英文、法文和中文版本：171部适用法律，89部被标记为待修订，677项治理职权](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=zh)
+[![EU Digital Policy，提供英文、法文和中文版本：171部适用法律，89部被标记为待修订，677项治理职权](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh)
 
 **数据截至**：2026年10月20日（CEPS数据集第五版）
 

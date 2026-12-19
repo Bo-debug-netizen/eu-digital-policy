@@ -6,9 +6,9 @@ Guide interactif et indépendant de l’ensemble de données du CEPS sur le droi
 
 *Version française du README. En cas de divergence, la [version anglaise](README.md) fait foi.*
 
-**[Ouvrir le guide en français](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=fr)** · [English version](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=en) · [中文版](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=zh) · [Dernière version publiée](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [Citer](#citer)
+**[Ouvrir le guide en français](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr)** · [English version](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=en) · [中文版](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh) · [Dernière version publiée](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [Citer](#citer)
 
-[![EU Digital Policy, en anglais, en français et en chinois : 171 actes applicables, 89 signalés pour révision, 677 mandats de gouvernance](social-card.png)](https://bo-debug-netizen.github.io/eu-digital-policy/?lang=fr)
+[![EU Digital Policy, en anglais, en français et en chinois : 171 actes applicables, 89 signalés pour révision, 677 mandats de gouvernance](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr)
 
 **Date des données :** 20 octobre 2026 (ensemble de données du CEPS, cinquième édition)
 

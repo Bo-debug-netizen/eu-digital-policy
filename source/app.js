@@ -1334,6 +1334,8 @@ document.addEventListener('keydown', e => {
 
 /* ---------- the page around the views, in the reader's language; the language picker ---------- */
 function translateShell() {
+  // each language names its own address, as the hreflang links do, so search engines index the French and Chinese pages as pages of their own
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', withLang(PUBLIC_URL, LANG));
   document.documentElement.lang = L.htmlLang;
   if (LANG !== 'en') {
     for (const el of document.querySelectorAll('[data-t]')) {
