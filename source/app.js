@@ -679,7 +679,7 @@ function connectedLaws(i) {
     const shared = [...theirs.keys()].filter(k => mine.has(k)).map(k => mine.get(k));
     if (shared.length) out.push([j, shared]);
   }
-  return out.sort((a, b) => b[1].length - a[1].length || lawLabel(a[0]).localeCompare(lawLabel(b[0]), LOCALE));
+  return out.sort((a, b) => b[1].length - a[1].length || lawName(a[0]).localeCompare(lawName(b[0]), EN.locale));   // the same order in every language
 }
 // « En commun : A, B et 3 autres » with A and B as nodes (marked lang="en" where they stay in English); the text keeps its plural form
 function sharesNodes(shared) {
@@ -731,7 +731,7 @@ function lawPanel(i) {
     iceKids.push(h('p', { text: t('ice.notShown') }));
     const mentions = iceData.bodyMentions[i] || [];
     if (mentions.length) iceKids.push(h('p', { class: 'lbl', text: t('ice.mentions') }),
-      h('div', { class: 'stack' }, mentions.map(id => { const t = iceById.get(id); return btn(groupOfIce(t).label + ' · ' + bodyName(t), () => go({ panel: 'body/' + id })); })));
+      h('div', { class: 'stack' }, mentions.map(id => { const x = iceById.get(id); return btn([enIf(LANG !== 'en', groupOfIce(x).label), ' · ', bodyNode(x)], () => go({ panel: 'body/' + id })); })));
   }
   secs.push(sect('ice', t('view.iceberg'), t('fig.n', { n: 3 }), iceKids));
   const conn = connectedSect(i);
