@@ -2,7 +2,7 @@ EU Digital Policy
 Copyright 2026 Bo Yu (Futureproof Solutions)
 
 The MIT licence in LICENSE covers the code only: source/app.js, styles.css,
-shell.html, build.js, check.js, publish.js, woff2.js, social-card.html,
+shell.html, build.js, check.js, publish.js, social-card.html,
 404.html, and the same code inside index.html.
 
 The rest of this repository is under other terms:
@@ -12,8 +12,11 @@ The rest of this repository is under other terms:
 - The CEPS material (workbook records, figures, tables and the files in ceps/)
   stays under the CEPS dataset terms. It is not produced, reviewed or endorsed
   by CEPS.
-- Instrument Sans is under the SIL Open Font License 1.1 (source/fonts/OFL.txt).
-- The EU Digital Policy logo and the Futureproof Solutions marks are not
-  covered by the licences above.
+- The typefaces, Schibsted Grotesk (source/fonts/OFL-Schibsted-Grotesk.txt)
+  and FP Display, Futureproof Solutions' cut of Bricolage Grotesque
+  (source/fonts/OFL-Bricolage-Grotesque.txt), are under the SIL Open Font
+  License 1.1.
+- The Futureproof Solutions marks (the FP mark and icons) are not covered by
+  the licences above.
 
 README.md (Credits and licences) gives the terms for each part.

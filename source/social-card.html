@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <title>EU Digital Policy social card</title>
 <style>
-@font-face { font-family: "Instrument Sans"; font-weight: 400; src: url(fonts/InstrumentSans-Regular.ttf) }
-@font-face { font-family: "Instrument Sans"; font-weight: 700; src: url(fonts/InstrumentSans-Bold.ttf) }
+/* Futureproof Solutions' typefaces, as on the page: FP Display (one weight, 500) for the name and titles, Schibsted Grotesk for the rest */
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 400 700; src: url(fonts/SchibstedGrotesk-Variable-latin.woff2) format("woff2") }
+@font-face { font-family: "FP Display"; font-weight: 500; src: url(fonts/FPDisplay-Medium-latin.woff2) format("woff2") }
 * { box-sizing: border-box; margin: 0 }
 html, body { width: 1200px; height: 630px; overflow: hidden }
-body { display: flex; flex-direction: column; padding: 56px 64px 48px; background: #f4f7f3; color: #152a25; font: 400 24px/1.35 "Instrument Sans", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; -webkit-font-smoothing: antialiased }
-.brand { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; letter-spacing: -.01em }
-.brand img { display: block; width: 52px; height: 52px }
-h1 { margin-top: 38px; font-size: 76px; line-height: 1.04; letter-spacing: -.035em }
+body { display: flex; flex-direction: column; padding: 56px 64px 48px; background: #f4f7f3; color: #152a25; font: 400 24px/1.35 "Schibsted Grotesk", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; -webkit-font-smoothing: antialiased }
+.brand, h1, .sub { font-family: "FP Display", "Schibsted Grotesk", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-weight: 500; font-synthesis: style }
+.brand .langs { font-family: "Schibsted Grotesk", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif }
+/* the FP mark in the proportions of Futureproof's horizontal logo, as beside the name on the page */
+.brand { display: flex; align-items: center; gap: 16px; font-size: 28px; letter-spacing: -.01em }
+.brand img { display: block; width: 40px; height: 40px }
+h1 { margin-top: 38px; font-size: 76px; line-height: 1.04; letter-spacing: -.03em }
 /* the guide's ruled key figures: thin rules, a label above each number, the lead figure in green */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; border-top: 2px solid #b7c6bb; border-bottom: 2px solid #b7c6bb }
 .stats div { display: flex; flex-direction: column; padding: 22px 32px 26px 0 } .stats div + div { padding-left: 32px; border-left: 2px solid #d8e0d9 }
@@ -22,7 +26,7 @@ h1 { margin-top: 38px; font-size: 76px; line-height: 1.04; letter-spacing: -.035
 .foot { display: flex; justify-content: space-between; gap: 32px; margin-top: 26px; color: #40544b; font-size: 19px; white-space: nowrap }
 :lang(zh-Hans) h1, :lang(zh-Hans) .stats span { letter-spacing: 0 } .foot span:first-child { overflow: hidden; text-overflow: ellipsis } .langs { margin-left: auto; display: flex; gap: 0; border: 2px solid #b7c6bb; font-size: 20px; font-weight: 700 } .langs i { font-style: normal; padding: 6px 14px } .langs i + i { border-left: 2px solid #b7c6bb } .langs i.on { background: #1d6252; color: #fff } .sub { margin-top: 14px; color: #40544b; font-size: 30px; line-height: 1.3; letter-spacing: -.01em } .sub span { display: block } .sub span:lang(zh-Hans) { letter-spacing: 0 }
 </style>
-<div class="brand"><img src="brand/logo-mark.svg" alt="">EU Digital Policy<span class="langs"><i class="">EN</i><i class="">FR</i><i class="">中文</i></span></div>
+<div class="brand"><img src="brand/futureproof-mark.svg" alt="">EU Digital Policy<span class="langs"><i class="">EN</i><i class="">FR</i><i class="">中文</i></span></div>
 <h1>EU digital laws and governance</h1><p class="sub"><span lang="fr">Le droit numérique de l’UE et sa gouvernance</span><span lang="zh-Hans">欧盟数字法律与治理</span></p>
 <div class="stats">
   <div><b>171</b><span>Applicable laws</span></div>

@@ -114,9 +114,9 @@ async function run(wsUrl) {
   const cases = [
     ['#overview', s => [s.title === 'Overview · EU Digital Policy' || 'title ' + s.title,
       /as of 20 October 2026/.test(s.foot) || 'footer lacks the data date', /Not produced or endorsed by CEPS/.test(s.foot) || 'footer lacks the CEPS line'],
-      `(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => /Instrument Sans/.test(x.family));
+      `(async () => { await document.fonts.ready; const f = [...document.fonts].filter(x => /Schibsted Grotesk|FP Display/.test(x.family));
         await Promise.all(f.map(x => x.load().catch(() => null)));
-        return [f.length === 2 && f.every(x => x.status === 'loaded') || 'fonts: ' + f.map(x => x.weight + ' ' + x.status).join(', ')]; })()`],
+        return [f.length === 2 && f.every(x => x.status === 'loaded') || 'fonts: ' + f.map(x => x.family + ' ' + x.weight + ' ' + x.status).join(', ')]; })()`],
     // the citation, the data date and the maker's name flow inside their sentences, never on lines of their own
     ['#overview', s => [], `[[...document.querySelectorAll('.intro .byline [data-slot], #foot [data-slot]')].every(n => /^inline/.test(getComputedStyle(n).display)) || 'a sentence in the intro or footer is broken onto separate lines']`],
     ['#overview/findings/p9', s => [s.view === 'v-overview' || 'view ' + s.view], `(() => { const f = document.getElementById('p-9');

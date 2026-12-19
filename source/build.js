@@ -131,9 +131,9 @@ for (const l of LANGS) if (i18n[l].companyUrl && !/^https:\/\/[^\s"'<>]+$/.test(
 for (const o of [...people, { url: meta.repo }]) if (o.url && !/^https:\/\/[^\s"'<>]+$/.test(o.url)) throw new Error('maker and repository links must be plain https addresses: ' + o.url);
 const aLink = (o, rel) => o.url ? '<a class="quiet" href="' + o.url + '" target="_blank" rel="' + (rel || 'noopener') + '">' + o.name + '</a>' : o.name;
 const mdLink = o => o.url ? '[' + o.name + '](' + o.url + ')' : o.name;
-// the maker's own marks, shown small and quiet: a one-colour symbol and the wordmark
+// the maker's own marks, small, quiet and without wording (Bo, 19 Dec 2026): a one-colour symbol in the footer, the green FP mark under "Made by"
 const fpSymbol = read('brand/futureproof-symbol.svg').trim().replace('<svg ', '<svg class="fpMark" aria-hidden="true" ').replace(/\n/g, '');
-const fpLogo = read('brand/futureproof-solutions.svg').trim();
+const fpLogo = read('brand/futureproof-mark.svg').trim().replace(/\n/g, '');
 // the shell's English: {{t:key}} from en.json, with its {slots} filled; other languages swap the text in at start-up (app.js)
 const SLOTS = {
   maker: '<span data-slot="maker">' + aLink(people[0], 'author noopener') + ' (' + aLink(people[1]) + ')</span>',
@@ -152,15 +152,23 @@ const langPick = LANGS.length < 2 ? '' : '<div class="langSwitch" id="lang" role
 const fill = s => s.split('{{DATA_ISO}}').join(meta.dataAsOf).split('{{LANG_PICK}}').join(langPick).split('{{UPDATED_ISO}}').join(meta.updated).split('{{UPDATED}}').join(pretty).split('{{URL}}').join(meta.url).split('{{REPO}}').join(meta.repo || '').split('{{MAKER}}').join(meta.maker)
   .split('{{MAKER_HTML}}').join(aLink(people[0], 'author noopener') + ' (' + aLink(people[1]) + ')').split('{{MAKER_JSON}}').join(JSON.stringify(people).replace(/\\/g, '\\\\').replace(/'/g, "\\'"))
   .split('{{FP_SYMBOL}}').join(fpSymbol).split('{{FP_LOGO}}').join(fpLogo);
-// the fonts go in as WOFF2, packed here from the TrueType files (woff2.js checks every table comes back unchanged)
-const { pack } = require('./woff2.js');
-const face = (file, weight) => `@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: ${weight}; font-display: swap; src: url(data:font/woff2;base64,${pack(fs.readFileSync(path.join(here, 'fonts', file))).toString('base64')}) format("woff2") }`;
+// the typefaces of Futureproof Solutions' website, in the WOFF2 files it serves (Bo, 19 Dec 2026): Schibsted Grotesk for text
+// (one variable font, weights 400 to 700) and FP Display, the site's medium cut of Bricolage Grotesque, for headings.
+// Their Latin set covers every letter the guide uses; Chinese takes the system's typeface, as before
+const face = (family, file, weight) => {
+  const woff2 = fs.readFileSync(path.join(here, 'fonts', file));
+  if (woff2.readUInt32BE(0) !== 0x774f4632) throw new Error('fonts/' + file + ' is not a WOFF2 font');
+  return `@font-face { font-family: "${family}"; font-style: normal; font-weight: ${weight}; font-display: swap; src: url(data:font/woff2;base64,${woff2.toString('base64')}) format("woff2") }`;
+};
 
 const title = meta.name + ' · Independent guide to the CEPS dataset of EU digital laws';
 const desc = 'An independent interactive guide to the CEPS dataset of EU digital laws (Zenner and Marcus, 2026, Fifth Edition): 171 applicable laws and 677 governance mandates, searchable by law, sector and body.';
-const mark = read('brand/logo-mark.svg').trim(), sprite = read('brand/icons.svg').trim();
-const icon = 'data:image/svg+xml,' + encodeURIComponent(mark.replace(/\n/g, ''));
-const inlineMark = mark.replace('role="img" aria-label="EU Digital Policy"', 'class="mark" aria-hidden="true"').replace(/\n/g, '');
+const sprite = read('brand/icons.svg').trim();
+// Futureproof Solutions' own marks, from its brand library (Bo, 19 Dec 2026): beside the name, the green FP mark drawn for light
+// backgrounds; in the browser tab and on a home screen, the icons its website uses
+const icon = 'data:image/svg+xml,' + encodeURIComponent(read('brand/futureproof-favicon.svg').trim().replace(/\n/g, ''));
+const inlineMark = read('brand/futureproof-mark.svg').trim().replace(/\n/g, '').replace(' role="img"', ' class="mark" aria-hidden="true"').replace(/<title>[^<]*<\/title>/, '');
+if (!/^<svg [^>]*class="mark" aria-hidden="true"/.test(inlineMark) || /^<svg [^>]*\swidth=/.test(inlineMark) || /<title>/.test(inlineMark)) throw new Error('brand/futureproof-mark.svg no longer has the shape the header mark expects');
 const out = `<!doctype html>
 <html lang="en">
 <head>
@@ -188,8 +196,8 @@ const out = `<!doctype html>
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="${meta.image || meta.url + 'social-card.png'}">
 <style>
-${face('InstrumentSans-Regular.ttf', 400)}
-${face('InstrumentSans-Bold.ttf', 700)}
+${face('Schibsted Grotesk', 'SchibstedGrotesk-Variable-latin.woff2', '400 700')}
+${face('FP Display', 'FPDisplay-Medium-latin.woff2', 500)}
 ${read('styles.css')}
 </style>
 </head>
@@ -220,24 +228,23 @@ const target = path.join(root, 'index.html');
 fs.writeFileSync(target + '.tmp', out, 'utf8');
 fs.renameSync(target + '.tmp', target);
 
-// brand files for reuse: the mark, the icon sprite and a sheet that shows both
+// brand files for reuse: the icon sprite, and a sheet that shows it with the name as the page sets it, beside Futureproof's FP mark
 const assets = path.join(root, 'assets');
 fs.mkdirSync(assets, { recursive: true });
-fs.writeFileSync(path.join(assets, 'logo-mark.svg'), mark + '\n', 'utf8');
 fs.writeFileSync(path.join(assets, 'icons.svg'), sprite + '\n', 'utf8');
 const names = [...sprite.matchAll(/id="i-([a-z]+)"/g)].map(x => x[1]);
 fs.writeFileSync(path.join(assets, 'brand.html'), `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${meta.name} · logo and icons</title>
+<title>${meta.name} · name and icons</title>
 <style>
-@font-face { font-family: "Instrument Sans"; font-weight: 400; src: url(../source/fonts/InstrumentSans-Regular.ttf) }
-@font-face { font-family: "Instrument Sans"; font-weight: 700; src: url(../source/fonts/InstrumentSans-Bold.ttf) }
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 400 700; src: url(../source/fonts/SchibstedGrotesk-Variable-latin.woff2) format("woff2") }
+@font-face { font-family: "FP Display"; font-weight: 500; src: url(../source/fonts/FPDisplay-Medium-latin.woff2) format("woff2") }
 * { box-sizing: border-box; margin: 0 }
-body { padding: 48px; color: #152a25; font: 400 16px/1.4 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased }
-h1 { margin: 40px 0 16px; font-size: 20px }
-.lockup { display: flex; align-items: center; gap: 28px; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1; white-space: nowrap }
+body { padding: 48px; color: #152a25; font: 400 16px/1.4 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+h1 { margin: 40px 0 16px; font-family: "FP Display", "Schibsted Grotesk", sans-serif; font-size: 20px; font-weight: 500 }
+.lockup { display: flex; align-items: center; gap: 58px; font-family: "FP Display", "Schibsted Grotesk", sans-serif; font-size: 104px; font-weight: 500; letter-spacing: -.03em; line-height: 1; white-space: nowrap }
 .lockup svg { flex: none; width: 150px; height: 150px }
 .grid { display: grid; grid-template-columns: repeat(6, 176px); gap: 12px }
 .grid div { display: grid; justify-items: center; gap: 14px; padding: 26px 8px 18px; border: 1px solid #d8e0d9; border-radius: 10px; background: #fff; color: #40544b; font-size: 15px }
@@ -249,8 +256,8 @@ h1 { margin: 40px 0 16px; font-size: 20px }
 </style>
 ${sprite}
 <script>if (location.hash) document.documentElement.dataset.only = location.hash.slice(1)</script>
-<h1>Logo</h1>
-<div class="lockup">${mark.replace(/\n/g, '')}<span>${meta.name}</span></div>
+<h1>Name, beside Futureproof Solutions' FP mark (not covered by the guide's licences)</h1>
+<div class="lockup">${inlineMark}<span>${meta.name}</span></div>
 <div class="icons"><h1>Icons</h1><div class="grid">${names.map(n => '<div><svg class="ic"><use href="#i-' + n + '"/></svg>' + n + '</div>').join('')}</div></div>
 </html>
 `, 'utf8');

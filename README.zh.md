@@ -69,7 +69,7 @@ CEPS数据集通过一份政策概览、一个工作簿和两幅大型图（Gree
 
 - **数据、图和政策概览**：版权所有：CEPS 2026。该数据集可用于任何目的，可原样或经修改后使用，并可自由传播，但须恰当注明来源，且不得有任何内容暗示CEPS认可该使用（[完整声明](ceps/Dataset_112026-Policy-overview.pdf)，第2页）。
 - **EU Digital Policy（本指南）**：由[Bo Yu](https://www.linkedin.com/in/bycsr/)（[Futureproof Solutions](https://www.futureproofsolutions.fr/?lang=en)）制作。
-- **许可**：代码采用[MIT](LICENSE)许可；本指南自行编写的文本采用[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)许可，署名为Bo Yu (Futureproof Solutions), EU Digital Policy；Instrument Sans字体采用[SIL OFL 1.1](source/fonts/OFL.txt)许可。标志及Futureproof Solutions的标识不在上述许可范围内。详见[NOTICE](NOTICE)。
+- **许可**：代码采用[MIT](LICENSE)许可；本指南自行编写的文本采用[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)许可，署名为Bo Yu (Futureproof Solutions), EU Digital Policy；[Schibsted Grotesk](source/fonts/OFL-Schibsted-Grotesk.txt)和[FP Display（基于Bricolage Grotesque）](source/fonts/OFL-Bricolage-Grotesque.txt)字体均采用SIL OFL 1.1许可。Futureproof Solutions的标识不在上述许可范围内。详见[NOTICE](NOTICE)。
 
 EU Digital Policy并非由CEPS或作者制作、审阅或认可。其摘要和说明均为本指南自行编写，不作任何保证，引用前请对照原始出版物进行核实。如发现错误，请[提交issue](https://github.com/Bo-debug-netizen/eu-digital-policy/issues)。
 
