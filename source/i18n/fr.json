@@ -4256,7 +4256,7 @@
     "showAll": "Tout afficher ({n})",
     "showFewer": "Afficher moins",
     "status.app": "Acte applicable",
-    "status.upd": "Acte en cours de mise à jour",
+    "status.upd": "Acte visé par une mise à jour",
     "status.proc": "En cours d’adoption",
     "status.plan": "Initiative prévue",
     "status.asof": "Chaque statut est donné au {date}. Sur les 89 actes signalés pour révision, la figure 4 en compte 26 pour lesquels la Commission n’a pas encore présenté de proposition.",
