@@ -18,6 +18,25 @@ The CEPS dataset maps EU digital legislation across a policy overview, a workboo
 
 The guide is an independent companion. It is not a CEPS or EU publication and does not constitute legal advice. It reflects the data as of 20 October 2026 and does not track later developments. CEPS material is reproduced as published: where the policy overview, the workbook and the figures disagree, the guide shows both readings in a note labelled **Guide's note** and never corrects the source.
 
+## Sectors covered
+
+The dataset sorts EU digital legislation into twelve sectors, from research and emerging technologies to the digital transformation of individual industries. The sector names are CEPS's. The descriptions are this guide's short summaries of the CEPS definitions, which the guide gives in full.
+
+|  | Sector | What it covers |
+|---|---|---|
+| A | Research, Innovation & Emerging Technologies | Funding and governance of research in AI, quantum, high-performance computing and other critical technologies |
+| B | Industrial Policy & Strategic Autonomy | Industrial capacity and economic security, including semiconductors, cloud, energy grids and critical raw materials |
+| C | Connectivity & Digital Infrastructure | Telecom networks, radio spectrum, domain names, public-sector interoperability and space programmes |
+| D | Competition & Market Access | Competition, state aid, public procurement, customs and company digitalisation |
+| E | Product Safety, Compliance & Standards | Product safety, conformity assessment and standardisation |
+| F | Intellectual Property & Digital Creativity | Copyright, designs, trade marks, patents, databases, software and trade secrets |
+| G | Data Governance, Privacy & Digital Identity | Data protection and privacy, digital identity and trust services, data sharing and reuse |
+| H | Cybersecurity & Digital Resilience | Security of networks, information systems, products with digital elements and critical entities |
+| I | Platforms, Online Services & Media | Online platforms, gatekeepers, audiovisual and media services, political advertising and platform work |
+| J | Digital Consumer Rights & E-Commerce | Consumer protection, contracts and redress in online commerce |
+| K | Digital Justice, Security & Rights | Cybercrime, digital evidence, digitalised judicial and border procedures, and their fundamental-rights safeguards |
+| L | Sectoral Digital Transformation | Sector rules that depend on data and digital systems, in finance, tax, health, mobility, labour and migration |
+
 ## Features
 
 | View | Contents |

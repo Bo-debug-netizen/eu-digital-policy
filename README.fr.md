@@ -20,6 +20,25 @@ L’ensemble de données du CEPS recense la législation numérique de l’UE da
 
 Ce guide indépendant n’est ni une publication du CEPS ou de l’Union européenne, ni un conseil juridique. Il présente les données au 20 octobre 2026 et ne suit pas les évolutions ultérieures. Il reproduit les contenus du CEPS tels qu’ils ont été publiés : lorsque la présentation des politiques, le classeur et les figures divergent, il donne les deux versions dans une note intitulée **Note du guide** et ne corrige jamais la source.
 
+## Secteurs couverts
+
+L’ensemble de données répartit la législation numérique de l’UE en douze secteurs, de la recherche et des technologies émergentes à la transformation numérique de secteurs d’activité particuliers. Les intitulés sont ceux du CEPS, traduits par le guide. Les descriptions résument brièvement les définitions du CEPS, que le guide reproduit en entier.
+
+|  | Secteur | Ce qu’il couvre |
+|---|---|---|
+| A | Recherche, innovation et technologies émergentes | Financement et gouvernance de la recherche en intelligence artificielle, technologies quantiques, calcul à haute performance et autres technologies critiques |
+| B | Politique industrielle et autonomie stratégique | Capacités industrielles et sécurité économique, notamment semi-conducteurs, informatique en nuage, réseaux électriques et matières premières critiques |
+| C | Connectivité et infrastructures numériques | Réseaux de communications électroniques, spectre radioélectrique, noms de domaine, interopérabilité du secteur public et programmes spatiaux |
+| D | Concurrence et accès au marché | Concurrence, aides d’État, marchés publics, douanes et numérisation du droit des sociétés |
+| E | Sécurité des produits, conformité et normes | Sécurité des produits, évaluation de la conformité et normalisation |
+| F | Propriété intellectuelle et créativité numérique | Droit d’auteur, dessins ou modèles, marques, brevets, bases de données, logiciels et secrets d’affaires |
+| G | Gouvernance des données, vie privée et identité numérique | Protection des données et vie privée, identité numérique et services de confiance, partage et réutilisation des données |
+| H | Cybersécurité et résilience numérique | Sécurité des réseaux, des systèmes d’information, des produits comportant des éléments numériques et des entités critiques |
+| I | Plateformes, services en ligne et médias | Plateformes en ligne, contrôleurs d’accès, services audiovisuels et de médias, publicité à caractère politique et travail via une plateforme |
+| J | Droits des consommateurs dans le numérique et commerce électronique | Protection des consommateurs, contrats et voies de recours dans le commerce en ligne |
+| K | Justice, sécurité et droits dans le numérique | Cybercriminalité, preuves électroniques, procédures judiciaires et frontalières numérisées, et garanties des droits fondamentaux qui les encadrent |
+| L | Transformation numérique sectorielle | Régimes sectoriels qui reposent sur les données et les systèmes numériques, dans la finance, la fiscalité, la santé, la mobilité, le travail et la migration |
+
 ## Fonctionnalités
 
 | Vue | Contenu |
