@@ -1,5 +1,6 @@
 // Opens the built index.html straight from disk in a headless Edge or Chrome and checks that it works.
 // Usage: node source/check.js        Exit code 1 on any failure. Set CHROME_PATH to choose the browser.
+// Its independent parts run at the same time, each in a browser of its own, so a full run takes about a minute.
 // No dependencies: it speaks the browser's DevTools protocol over Node's built-in WebSocket (Node 22 or later).
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
@@ -30,10 +31,20 @@ function findBrowser() {
 async function main() {
   if (typeof WebSocket !== 'function') throw new Error('Node 22 or later is needed (built-in WebSocket)');
   const bin = findBrowser();
-  if (!bin) { console.warn('check: no Edge or Chrome found, so the page was not checked in a browser. Set CHROME_PATH to run it.'); return; }
+  if (!bin) throw new Error('no Edge or Chrome found, so the page was not checked. Set CHROME_PATH to the browser to use.');
+  const parts = ['records', 'widths', 'tools', ...LANGS.filter(l => l !== 'en')], done = await Promise.all(parts.map(p => inBrowser(bin, p)));
+  const total = done.reduce((a, x) => a + x.checks, 0) + 1;
+  // the READMEs give the number of checks: keep them in step
+  for (const f of ['README.md', 'README.fr.md', 'README.zh.md']) if (!new RegExp('\\D' + total + '( automated checks| contrôles automatisés|项自动检查)').test(fs.readFileSync(path.join(root, f), 'utf8'))) fail(f, 'does not say ' + total + ' checks');
+  console.log('check: ' + total + ' checks in ' + done.reduce((a, x) => a + x.loads, 0) + ' page loads (languages: ' + LANGS.join(', ') + ')');
+}
+
+async function inBrowser(bin, part) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'eu-digital-policy-check-'));
   const proc = spawn(bin, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run',
-    '--no-default-browser-check', '--disable-extensions', '--disable-gpu', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    '--no-default-browser-check', '--disable-extensions', '--disable-gpu', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'],
+    env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== '__COMPAT_LAYER')) });   // under that Windows variable, set in Git Bash, Edge restarts itself and is lost
+  const gone = new Promise(r => proc.once('exit', r));
   try {
     const wsUrl = await new Promise((resolve, reject) => {
       let buf = '';
@@ -41,15 +52,20 @@ async function main() {
       proc.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(timer); resolve(m[1]); } });
       proc.on('exit', code => { clearTimeout(timer); reject(new Error('the browser exited with code ' + code)); });
     });
-    await run(wsUrl);
+    return await run(wsUrl, part);
   } finally {
+    await Promise.race([gone, new Promise(r => setTimeout(r, 5000))]);
     proc.kill();
-    await new Promise(r => setTimeout(r, 500));
-    try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch {}
+    await Promise.race([gone, new Promise(r => setTimeout(r, 5000))]);   // the profile can go only once the browser has let go of it
+    for (let k = 1; ; k++) {   // asynchronous, so the other parts go on meanwhile
+      try { await fs.promises.rm(profile, { recursive: true, force: true }); break; }
+      catch (e) { if (k === 20) { console.warn('check: could not remove ' + profile + ': ' + e.message); break; } await new Promise(r => setTimeout(r, 500)); }
+    }
   }
 }
 
-async function run(wsUrl) {
+async function run(wsUrl, part) {
+  let checks = 0;
   const ws = new WebSocket(wsUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('could not connect to the browser')); });
   let seq = 0, sessionId = null;
@@ -84,13 +100,22 @@ async function run(wsUrl) {
     while (Date.now() < end) { try { if (await evaluate(expr)) return true; } catch {} await sleep(100); }
     return false;
   }
+  // real input, as a reader's keyboard, finger and mouse send it
+  const KEYS = { Enter: [13, '\r'], Escape: [27], ArrowRight: [39], ArrowLeft: [37], k: [75] };
+  const press = async (key, modifiers = 0) => { const [code, text] = KEYS[key], p = { key, code: key === 'k' ? 'KeyK' : key, windowsVirtualKeyCode: code, modifiers };
+    await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...p, ...(text ? { text } : {}) }); await send('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); await sleep(250); };
+  const tap = async ([x, y]) => { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(300); };
+  const click = async ([x, y]) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) }); await sleep(300); };
   let loads = 0;
   async function open(hash, width, height, lang) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 });
     for (let attempt = 1; ; attempt++) {   // a busy machine can stall one load of the 6 MB page: try once more before failing
       await send('Page.navigate', { url: 'about:blank' });
       await send('Page.navigate', { url: PAGE + '?check=' + (++loads) + (lang ? '&lang=' + lang : '') + hash });
-      if (await until('document.readyState === "complete" && / · EU Digital Policy$/.test(document.title)', 30000)) break;
+      if (await until('!!document.getElementById("failed") || document.readyState === "complete" && / · EU Digital Policy$/.test(document.title)', 30000)) {
+        if (await evaluate('!!document.getElementById("failed")')) throw new Error('the page could not start: ' + errors.at(-1));
+        break;
+      }
       if (attempt === 2) throw new Error('the page did not finish loading');
     }
     if (!await until('!document.querySelector(".view.loading")', 30000)) throw new Error('the Iceberg did not finish building');
@@ -229,7 +254,8 @@ async function run(wsUrl) {
     ['#wall', 1440, 900, `(() => { const p = document.querySelector('#v-wall .figPort').getBoundingClientRect();
       return [p.bottom <= innerHeight + 1 && p.bottom > innerHeight - 30 || 'the Wall does not fill the screen: it ends at ' + p.bottom + ' of ' + innerHeight]; })()`]];
 
-  for (const [hash, test, extra] of cases) {
+  if (part === 'records') for (const [hash, test, extra] of cases) {
+    checks++;
     const where = hash + ' at 1440';
     try {
       const before = errors.length;
@@ -239,8 +265,9 @@ async function run(wsUrl) {
       if (errors.length > before) fail(where, 'console error: ' + errors.slice(before).join(' | '));
     } catch (e) { fail(where, e.message); }
   }
-  try {
+  if (part === 'records') try {
     await open('#overview', 1440, 900);
+    checks += SEARCHES.length;
     for (const [term, want, how] of SEARCHES) {
       const got = await evaluate(`(() => { const q = document.getElementById('q'); q.value = ${JSON.stringify(term)}; q.dispatchEvent(new Event('input', { bubbles: true }));
         return [...document.querySelectorAll('#results a')].map(a => a.firstChild.textContent); })()`);
@@ -249,8 +276,9 @@ async function run(wsUrl) {
       if (!ok) fail('search “' + term + '”', JSON.stringify(want) + ' should be ' + how + '; results: ' + JSON.stringify(got.slice(0, 4)));
     }
   } catch (e) { fail('search', e.message); }
-  for (const [w, hgt] of WIDTHS) for (const hash of OVERFLOW) {
+  if (part === 'widths') for (const [w, hgt] of WIDTHS) for (const hash of OVERFLOW) {
     const where = hash + ' at ' + w;
+    checks++;
     try {
       const before = errors.length;
       await open(hash, w, hgt);
@@ -261,7 +289,8 @@ async function run(wsUrl) {
     } catch (e) { fail(where, e.message); }
   }
   // the CSV as a spreadsheet would receive it, for a filtered table
-  try {
+  if (part === 'tools') try {
+    checks++;
     await open('#laws/H+proc', 1440, 900);
     const csv = await evaluate(`(async () => { let blob = null, name = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
       URL.createObjectURL = b => { blob = b; return 'blob:check'; }; HTMLAnchorElement.prototype.click = function () { name = this.download; };
@@ -270,7 +299,8 @@ async function run(wsUrl) {
     const lines = csv.text.replace(/^﻿/, '').split('\r\n');
     if (csv.name !== 'eu-digital-laws-ceps-2026-H-proc.csv') fail('CSV', 'file name ' + csv.name);
     if (!/^"Law","References",.*"Workbook cell","Source link","Guide link"$/.test(lines[0])) fail('CSV', 'header ' + lines[0]);
-    if (!/^"Information Security Regulation",/.test(lines[1]) || lines.length !== 5) fail('CSV', lines.length + ' lines; first row ' + lines[1].slice(0, 60));
+    if (!/^"Information Security Regulation",/.test(lines[1]) || lines.length !== 6) fail('CSV', lines.length + ' lines; first row ' + lines[1].slice(0, 60));
+    if (!lines.some(x => /^"Source links that use an old address/.test(x))) fail('CSV', 'no note on the source link that no longer opens');
     await open('#laws', 1440, 900);
     const all = await evaluate(`(async () => { let blob = null; const oc = URL.createObjectURL, ok = HTMLAnchorElement.prototype.click;
       URL.createObjectURL = b => { blob = b; return 'blob:check'; }; HTMLAnchorElement.prototype.click = function () {};
@@ -279,8 +309,9 @@ async function run(wsUrl) {
     if ((all.match(/(^|,)"'-/gm) || []).length < 13) fail('CSV', 'cells starting with a hyphen are not kept as text');
   } catch (e) { fail('CSV', e.message); }
   // print to PDF: a law record on few pages, with where it came from
-  for (const [hash, link, maxPages] of [['#laws~law/66', '#laws~law/general-data-protection-regulation-gdpr', 3], ['#overview', '#overview', 14]]) {
+  if (part === 'tools') for (const [hash, link, maxPages] of [['#laws~law/66', '#laws~law/general-data-protection-regulation-gdpr', 3], ['#overview', '#overview', 14]]) {
     try {
+      checks++;
       await open(hash, 1440, 900);
       const head = await evaluate(`document.getElementById('printHead').textContent`);
       if (!head.includes(link + ' ') || !head.includes('20 October 2026')) fail('print ' + hash, 'print header: ' + head);
@@ -291,7 +322,8 @@ async function run(wsUrl) {
     } catch (e) { fail('print ' + hash, e.message); }
   }
   // a record's Copy link button copies its link (a header Share button once called a function that did not exist; it is gone)
-  try {
+  if (part === 'tools') try {
+    checks++;
     const before = errors.length;
     await open('#laws~law/66', 1440, 900);
     // a headless browser refuses the clipboard, so the page offers the link in a prompt to copy by hand: catch that prompt here
@@ -307,7 +339,8 @@ async function run(wsUrl) {
   } catch (e) { fail('copy link', e.message); }
   // every link that leaves the guide carries the external-link mark, on every view (the maker's quiet credit links and logo excepted)
   const EXT = ['#overview', '#overview/findings', '#laws~law/66', '#wall~law/91', '#iceberg~body/G-body-18', '#sources'];
-  for (const hash of EXT) {
+  if (part === 'tools') for (const hash of EXT) {
+    checks++;
     try {
       await open(hash, 1440, 900);
       const bare = await evaluate(`[...document.querySelectorAll('a[target="_blank"]')].filter(a => a.getClientRects().length && !a.matches('.quiet, .fpLogo') && !a.querySelector('.ext')).map(a => a.textContent.trim().slice(0, 40))`);
@@ -315,26 +348,26 @@ async function run(wsUrl) {
     } catch (e) { fail('external links ' + hash, e.message); }
   }
   // one language: no picker, and nothing names a language in the links
-  if (LANGS.length < 2) try {
+  if (part === 'tools' && LANGS.length < 2) try {
+    checks++;
     await open('#overview', 1440, 900);
     const r = await evaluate(`[document.documentElement.lang === 'en' || 'html lang ' + document.documentElement.lang, !document.getElementById('lang') || 'a language picker with one language', !shareUrl().includes('lang=') || 'share link ' + shareUrl()]`);
     for (const x of r) if (x !== true) fail('languages', x);
   } catch (e) { fail('languages', e.message); }
   // every other language: the same pages at three widths, complete text, the right language tags, and links that keep the language
-  let langChecks = 0;
-  for (const l of LANGS.filter(x => x !== 'en')) {
+  for (const l of LANGS.filter(x => x === part)) {
     const L = ui(l);
     // a word inside a Chinese name, and a word that only the French official title has, find the act
     const inName = { zh: ["数据保护", "GDPR"], fr: ["secrets d’affaires", "2016/943"] }[l];
     if (inName) try {
-      langChecks++;
+      checks++;
       await open("#overview", 1440, 900, l);
       const got = await evaluate(`(() => { const q = document.getElementById("q"); q.value = ${JSON.stringify(inName[0])}; q.dispatchEvent(new Event("input", { bubbles: true })); return document.querySelector("#results a")?.innerText || ""; })()`);
       if (!got.includes(inName[1])) fail(l + " search “" + inName[0] + "”", "the first result is " + JSON.stringify(got));
     } catch (e) { fail(l + " search", e.message); }
     for (const [w, hgt] of [[375, 812], [1440, 900], [1920, 1080]]) for (const hash of OVERFLOW) {
       const where = l + ' ' + hash + ' at ' + w;
-      langChecks++;
+      checks++;
       try {
         const before = errors.length;
         await open(hash, w, hgt, l);
@@ -356,7 +389,7 @@ async function run(wsUrl) {
     }
   }
   // the choice is remembered, and an English link stays English
-  if (LANGS.length > 1) try {
+  if (part === 'tools' && LANGS.length > 1) try {
     const l = LANGS[1];
     await open('#laws', 1440, 900, l);
     await evaluate(`document.querySelector('#lang [data-lang=en]').click()`);
@@ -370,10 +403,11 @@ async function run(wsUrl) {
     await send('Page.navigate', { url: PAGE + '?lang=en#overview' }); await sleep(2500);
     if (!await evaluate(`document.documentElement.lang === 'en'`)) fail('language switch', 'an English link (lang=en) did not open in English');
     await evaluate(`localStorage.removeItem('edp-lang')`);
-    langChecks += 2;
+    checks += 3;
   } catch (e) { fail('language switch', e.message); }
 
-  for (const [hash, w, hgt, expr] of [...SMALL, ...WHOLE]) {
+  if (part === 'widths') for (const [hash, w, hgt, expr] of [...SMALL, ...WHOLE]) {
+    checks++;
     const where = hash + ' at ' + w + ' × ' + hgt;
     try {
       await open(hash, w, hgt);
@@ -382,8 +416,63 @@ async function run(wsUrl) {
       for (const r of await evaluate(expr)) if (r !== true) fail(where, r);
     } catch (e) { fail(where, e.message); }
   }
-  ws.close();
-  console.log('check: ' + (cases.length + SEARCHES.length + WIDTHS.length * OVERFLOW.length + SMALL.length + WHOLE.length + EXT.length + 6 + langChecks) + ' checks in ' + loads + ' page loads (languages: ' + LANGS.join(', ') + ')');
+  // what a reader does with keys, a finger and the Back button
+  const at = (sel, k = 0) => evaluate(`(() => { const r = document.querySelectorAll(${JSON.stringify(sel)})[${k}].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  const focused = `(document.activeElement.closest('tr')?.rowIndex ?? document.activeElement.id)`;
+  const REAL = {
+    'keyboard: open and close a record': async () => {
+      await open('#laws', 1440, 900);
+      const n = await evaluate(`(document.querySelectorAll('#lawsTable tbody button')[2].focus(), history.length)`);
+      await press('Enter');
+      const a = await evaluate(`[!document.getElementById('panel').hidden || 'Enter did not open the record', history.length]`);
+      await press('Escape');
+      return [a[0], ...await evaluate(`[document.getElementById('panel').hidden || 'Escape did not close the record', ${focused} === 3 || 'focus is on ' + ${focused}, location.hash === '#laws' || 'the address is ' + location.hash, history.length <= ${n} + 1 || 'closing added a step to the history']`)];
+    },
+    'keyboard: search': async () => { await open('#overview', 1440, 900); await press('k', 2); return evaluate(`[document.activeElement.id === 'q' || 'Ctrl K does not reach the search']`); },
+    'keyboard: move in the Wall': async () => {
+      await open('#wall', 1440, 900);
+      const from = await evaluate(`(() => { const b = document.querySelector('#v-wall button.tile[tabindex="0"]'); b.focus(); return b.getAttribute('aria-label'); })()`);
+      await press('ArrowRight');
+      return evaluate(`[document.activeElement.matches('#v-wall button.tile') && document.activeElement.getAttribute('aria-label') !== ${JSON.stringify(from)} || 'the arrow key does not move', document.querySelectorAll('#v-wall button.tile[tabindex="0"]').length === 1 || 'more than one box is a tab stop']`);
+    },
+    'keyboard: read Figure 1': async () => {
+      await open('#overview', 1440, 900);
+      await evaluate(`document.querySelector('svg.fig1').focus()`); await press('ArrowLeft');
+      return evaluate(`[/20\\d\\d/.test(document.getElementById('live').textContent) || 'the year is not announced', !document.getElementById('tip').hidden || 'no reading on screen']`);
+    },
+    'touch: read Figure 1': async () => {
+      await open('#overview', 375, 812); await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+      await evaluate(`document.querySelector('svg.fig1').scrollIntoView({ block: 'center' })`); await sleep(300);
+      await tap(await at('svg.fig1 .hit'));
+      const r = await evaluate(`[!document.getElementById('tip').hidden && /\\d{4}/.test(document.getElementById('tip').textContent) || 'a tap gives no reading']`);
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false }); return r;
+    },
+    'Back returns to the row': async () => {
+      await open('#laws', 1440, 900);
+      await evaluate(`document.querySelectorAll('#lawsTable tbody tr')[60].scrollIntoView({ block: 'center' })`); await sleep(300);
+      const top = await evaluate(`document.querySelectorAll('#lawsTable tbody tr')[60].getBoundingClientRect().top`);
+      await click(await at('#lawsTable tbody tr:nth-child(61) td:nth-child(2)')); await evaluate('history.back()'); await sleep(500);
+      return evaluate(`(() => { const r = document.querySelectorAll('#lawsTable tbody tr')[60].getBoundingClientRect();
+        return [document.getElementById('panel').hidden || 'the record is still open', Math.abs(r.top - ${top}) < 60 || 'the row moved from ${Math.round(top)} to ' + Math.round(r.top), ${focused} === 61 || 'focus is on ' + ${focused}]; })()`);
+    },
+    'Back returns to the place on another view': async () => {
+      await open('#laws', 1440, 900); await evaluate('scrollTo(0, 2500)'); await sleep(200);
+      await evaluate(`location.hash = '#sources'`); await sleep(500); const top = await evaluate('scrollY'); await evaluate('history.back()'); await sleep(600);
+      return evaluate(`[${top} === 0 || 'a new view opens at ${top}', Math.abs(scrollY - 2500) < 5 || 'back at ' + scrollY]`);
+    },
+    'sorting: the third click gives the opening order back': async () => {
+      await open('#laws', 1440, 900);
+      return evaluate(`(() => { const first = () => document.querySelector('#lawsTable tbody tr button').textContent, a = first(), b = document.querySelector('#lawsTable thead button'); b.click(); const x = first(); b.click(); b.click();
+        return [x !== a || 'sorting changes nothing', first() === a || 'the first row is ' + first(), location.hash === '#laws' || 'the address is ' + location.hash]; })()`);
+    },
+  };
+  if (part === 'tools') for (const [name, go] of Object.entries(REAL)) {
+    checks++;
+    try { for (const r of await go()) if (r !== true) fail(name, r); } catch (e) { fail(name, e.message); }
+  }
+  send('Browser.close', {}, null).catch(() => {});   // closed properly, the browser lets go of its files
+  await new Promise(r => { ws.onclose = r; setTimeout(r, 5000); });
+  return { checks, loads };
 }
 
 main().then(() => {

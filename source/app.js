@@ -4,6 +4,7 @@ let started = false;
 addEventListener('error', e => { if (!started && !/ResizeObserver/.test(e.message || '')) startFailed(); });
 function startFailed() {
   const main = document.getElementById('main');
+  document.getElementById('tooOld')?.remove();
   if (!main || document.getElementById('failed')) return;
   for (const v of main.querySelectorAll('.view')) v.hidden = true;
   // in the reader's language when the strings loaded, otherwise in English
@@ -52,7 +53,8 @@ const tx = (key, en) => LANG === 'en' || en == null || en === '' ? en : L.text?.
 // CEPS wording stays in English: it is marked so that screen readers and translators treat it as English
 const enLang = node => { if (LANG !== 'en' && node && node.setAttribute) node.setAttribute('lang', 'en'); return node; };
 const PCT = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
-const fmtDate = d => new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+// French writes the first of the month as « 1er »
+const fmtDate = d => { const v = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }).format(d); return LANG === 'fr' && d.getDate() === 1 ? v.replace(/^1(?=\s)/, '1er') : v; };
 const isoDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 // every link carries the language once there is more than one, so a link opens in the language it was copied in
 const withLang = (url, lang = LANG) => { if (!MULTI) return url; const u = new URL(url, location.href); u.searchParams.set('lang', lang); return u.href; };
@@ -159,7 +161,7 @@ const gloss = key => LANG !== 'en' && L.text?.[key] ? h('span', { class: 'gloss'
 const officialNode = i => {
   if (!TITLES) return null;
   const acts = TITLES[i]?.acts || [];
-  if (!acts.length) return h('p', { class: 'official none', text: t('rec.noOfficial') });
+  if (!acts.length) return h('p', { class: 'official none', text: t('rec.noOfficial', { date: DATA_DATE }) });
   return h('div', { class: 'official' }, h('span', { class: 'src', text: t('rec.official') }), acts.map(a => h('p', { text: a.title })), h('span', { class: 'src', text: t('rec.officialSrc') }));
 };
 const sectorOf = i => rec(i).law.ref.match(/^[A-Z]+/)[0];
@@ -194,18 +196,22 @@ const isApplicable = status => status === 'Applicable law' || status === 'Update
 const noColon = s => s.replace(/\s*[:：]\s*$/, '');
 // a source line that quotes a CEPS label: the label keeps its English (lang="en"); in a key list the closing colon goes
 const srcNodes = (key, label, drop) => { const n = tNodes(key, { label: enLang(h('span', { text: label })) }); if (drop && typeof n[n.length - 1] === 'string') n[n.length - 1] = noColon(n[n.length - 1]); return n; };
+// a translated page also gives the status's English label, the one printed in the figure
+const srcOf = (key, status, drop) => LANG === 'en' ? t(key) : srcNodes(key + 'as', status, drop);
+// a status named inside a sentence: CEPS's English label in quotation marks, then its translation
+const statusCited = status => LANG === 'en' ? status : [quoted(status), t('punct.parenOpen'), statusLabel(status), t('punct.parenClose')];
 function statusKeyRow(status) {
   const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
   const def = (label, text, g) => h('div', { class: 'skDef' }, h('span', { class: 'skSrc' }, typeof label === 'string' ? noColon(label) : label), h('p', {}, quoted(text), gloss(g)));
   return h('div', { class: 'skRow' + (!wb || same ? ' one' : '') }, h('dt', {}, badge(status)), h('dd', {},
-    same ? def(t('src.fig2table1'), fig, 'gloss.statusFig.' + status) : !wb ? def(t('src.fig2'), fig, 'gloss.statusFig.' + status)
-      : [def(t('src.fig2'), fig, 'gloss.statusFig.' + status), def(wb.label !== status ? srcNodes('src.table1as', wb.label, true) : t('src.table1'), wb.text, 'gloss.statusWb.' + status)]));
+    same ? def(srcOf('src.fig2table1', status, true), fig, 'gloss.statusFig.' + status) : !wb ? def(srcOf('src.fig2', status, true), fig, 'gloss.statusFig.' + status)
+      : [def(srcOf('src.fig2', status, true), fig, 'gloss.statusFig.' + status), def(wb.label !== status || LANG !== 'en' ? srcNodes('src.table1as', wb.label, true) : t('src.table1'), wb.text, 'gloss.statusWb.' + status)]));
 }
 function statusDefs(status) {
   const fig = SDEF[status], wb = WB_STATUS[status], same = wb && wb.text.trim() === fig;
   return [
-    h('p', { class: 'def' }, h('span', { class: 'src', text: same ? t('src.fig2table1') : t('src.fig2') }), t('punct.space'), quoted(fig), gloss('gloss.statusFig.' + status)),
-    wb && !same ? h('p', { class: 'def' }, h('span', { class: 'src' }, wb.label !== status ? srcNodes('src.table1as', wb.label) : t('src.table1')), t('punct.space'), quoted(wb.text), gloss('gloss.statusWb.' + status)) : null];
+    h('p', { class: 'def' }, h('span', { class: 'src' }, srcOf(same ? 'src.fig2table1' : 'src.fig2', status)), t('punct.space'), quoted(fig), gloss('gloss.statusFig.' + status)),
+    wb && !same ? h('p', { class: 'def' }, h('span', { class: 'src' }, wb.label !== status || LANG !== 'en' ? srcNodes('src.table1as', wb.label) : t('src.table1')), t('punct.space'), quoted(wb.text), gloss('gloss.statusWb.' + status)) : null];
 }
 
 const iceItems = [...iceData.tiles, ...iceData.sectors];
@@ -248,6 +254,32 @@ function parse() {
   const [view, ...rest] = v.split('/');
   return { view: VIEWS.includes(view) ? view : 'overview', sub: rest.join('/'), panel: p };
 }
+/* each step of the browser's history carries a number, so the page can tell Back and Forward from a new link, return to the
+   place it was left at, and close a record by going back to the list it was opened from */
+const steps = (() => { try { return JSON.parse(sessionStorage.getItem('edp-steps')) || {}; } catch { return {}; } })();   // number → [address, scroll position]
+let step = Number.isInteger(history.state?.step) ? history.state.step : Math.max(-1, ...Object.keys(steps).map(Number)) + 1, returnTo = null;
+const setUrl = (url, n = step) => { try { history.replaceState({ step: n }, '', url); } catch {} };
+const keepPlace = () => { steps[step] = [location.hash, scrollY]; };
+try { history.scrollRestoration = 'manual'; } catch {}
+addEventListener('pagehide', () => { keepPlace(); try { sessionStorage.setItem('edp-steps', JSON.stringify(steps)); } catch {} });
+function moved(e) {   // the address changed: by Back or Forward (the step has a number), or by a link (it has none yet)
+  const from = new URL(e.oldURL).hash, n = history.state?.step;
+  steps[step] = [from, scrollY];
+  if (Number.isInteger(n)) { step = n; returnTo = steps[n]?.[1] ?? null; }
+  else {
+    step++; returnTo = null;
+    for (const k of Object.keys(steps)) if (+k >= step) delete steps[k];
+    setUrl(location.href);
+  }
+  render();
+}
+function closePanel() {
+  const target = hrefFor({ panel: '' });
+  let n = step - 1;
+  while (n >= 0 && steps[n] && steps[n][0].includes('~') && steps[n][0].split('~')[0] === target) n--;   // records opened one from another in the same view
+  if (n >= 0 && steps[n]?.[0] === target) { history.go(n - step); return; }
+  setUrl(target); render();
+}
 const hrefFor = o => { const n = { ...R, ...o }; return '#' + n.view + (n.sub ? '/' + n.sub : '') + (n.panel ? '~' + n.panel : ''); };
 function go(o) {
   const next = hrefFor(o);
@@ -273,12 +305,13 @@ const bodySlug = new Map(), bodyBySlug = new Map();
 const bodyTile = v => iceById.get(v) || iceById.get(bodyBySlug.get(v));
 const named = hash => hash.replace(/~law\/(\d+)$/, (m, n) => lawSlug.has(+n) ? '~law/' + lawSlug.get(+n) : m)
   .replace(/~body\/([\w-]+)$/, (m, id) => bodySlug.has(id) ? '~body/' + bodySlug.get(id) : m);
-if (MULTI && new URLSearchParams(location.search).get('lang') !== LANG) try { history.replaceState(null, '', withLang(location.href)); } catch {}
+setUrl(MULTI && new URLSearchParams(location.search).get('lang') !== LANG ? withLang(location.href) : location.href);
 function nav(href) { if (location.hash === href) { lastKey = ''; render(); } else location.hash = href; }
 const sameHash = e => { const a = e.currentTarget; if (location.hash === a.getAttribute('href')) { e.preventDefault(); nav(location.hash); } };
 
 /* ---------- tooltip ---------- */
 const tip = $('tip');
+let tipSince = 0, tipFor = null;   // what the label is about, so that one chart never closes another's
 function placeTip(x, y) {
   const w = tip.offsetWidth, ht = tip.offsetHeight;
   tip.style.left = Math.max(6, Math.min(x + 14, innerWidth - w - 8)) + 'px';
@@ -286,11 +319,15 @@ function placeTip(x, y) {
 }
 function showTip(target, nodes, event) {
   tip.replaceChildren(...nodes);
-  tip.hidden = false;
+  tip.hidden = false; tipSince = performance.now(); tipFor = target;
   if (event) placeTip(event.clientX, event.clientY);
   else { const r = target.getBoundingClientRect(); placeTip(r.left, r.bottom - 12); }
 }
 const hideTip = () => { tip.hidden = true; };
+addEventListener('scroll', () => { if (performance.now() - tipSince > 250) hideTip(); }, { passive: true });   // not the scroll that brought the box into view
+const tipText = nodes => nodes.map(n => typeof n === 'string' ? n : n.textContent).filter(Boolean).join(' · ');
+// a button that repeats down the page says what it is about to a screen reader
+const withName = (b, name) => { b.setAttribute('aria-label', b.textContent + t('cite.sep') + name); return b; };
 
 /* ---------- figures: zoom, pan, sticky headers, hover preview ---------- */
 function Figure(o) {
@@ -306,8 +343,14 @@ function Figure(o) {
   }
   function sized() {
     out.textContent = PCT.format(z);
-    zOut.disabled = z <= 1; zIn.disabled = z >= 8;
+    zOut.setAttribute('aria-disabled', String(z <= 1)); zIn.setAttribute('aria-disabled', String(z >= 8));   // not disabled: keyboard focus stays on the button
     stickyRow.style.fontSize = Math.max(9, Math.min(13, o.sticky[0].w / o.W * page.clientWidth / 8.5)) + 'px';
+    // the heading row shows each name in full, all to one height; where a name does not fit its column, the sector's letter
+    const labels = [...stickyRow.children], put = k => labels.forEach((n, i) => { n.textContent = o.sticky[i][k]; });
+    stickyRow.style.removeProperty('--rowH'); put('label');
+    let tall = Math.max(...labels.map(n => n.scrollHeight));
+    if (labels.some(n => n.scrollWidth > n.clientWidth + 1) || tall > port.clientHeight / 5) { put('short'); tall = Math.max(...labels.map(n => n.scrollHeight)); }
+    stickyRow.style.setProperty('--rowH', tall + 'px');
     upd();
   }
   addEventListener('resize', () => { if (built && !sec.hidden) sized(); });
@@ -326,6 +369,25 @@ function Figure(o) {
     port.scrollTop = top ? it.y / o.H * page.clientHeight - 8 : (it.y + it.h / 2) / o.H * page.clientHeight - port.clientHeight / 2;
     upd();
   }
+  // below 1100 px an open record lies over the page: the part of the figure it leaves free, and room to bring an edge box into it
+  function freeArea() {
+    const p = port.getBoundingClientRect(), d = $('panel'), a = { l: p.left, r: p.right, t: Math.max(p.top, 0), b: Math.min(p.bottom, innerHeight) };
+    const over = !d.hidden && getComputedStyle(d).position === 'fixed', below = over && d.offsetWidth > innerWidth * .8;
+    if (below) a.b = Math.min(a.b, d.offsetTop); else if (over) a.r = Math.min(a.r, d.offsetLeft);
+    page.style.setProperty('--roomR', (over && !below ? Math.max(0, p.right - a.r) : 0) + 'px');
+    page.style.setProperty('--roomB', (below ? Math.max(0, p.bottom - a.b) : 0) + 'px');
+    return a;
+  }
+  function bring(it, b) {   // box b in the free part of the figure
+    const d = $('panel');
+    if (!d.hidden && getComputedStyle(d).position === 'fixed' && d.offsetWidth > innerWidth * .8 && port.getBoundingClientRect().top > 8) scrollBy(0, port.getBoundingClientRect().top);
+    const a = freeArea(), r = b.getBoundingClientRect(), p = port.getBoundingClientRect(), head = stickyRow.classList.contains('on') ? stickyRow.firstElementChild.offsetHeight : 34;
+    if (r.top >= a.t + head && r.bottom <= a.b && r.left >= a.l && r.right <= a.r) return;
+    port.scrollLeft = (it.x + it.w / 2) / o.W * page.clientWidth - ((a.l + a.r) / 2 - p.left);
+    port.scrollTop = (it.y + it.h / 2) / o.H * page.clientHeight - ((a.t + a.b) / 2 - p.top);
+    upd();
+  }
+  function rove(b) { if (!b || b === roving) return; roving.tabIndex = -1; b.tabIndex = 0; roving = b; }   // the box that Tab reaches
   function zoomTo(it, px, top) {
     z = clamp(px / (it.w / o.W * port.clientWidth));
     page.style.width = z * 100 + '%';
@@ -338,6 +400,7 @@ function Figure(o) {
     page.append($(o.tpl).content);
     const layer = page.querySelector(o.cells);
     layer.classList.add('cellsLayer');
+    layer.setAttribute('aria-label', sec.getAttribute('aria-label')); layer.lang = L.htmlLang;
     btns = o.items.map((it, i) => {
       const live = o.live(it);
       const b = document.createElement(live ? 'button' : 'span');
@@ -358,7 +421,7 @@ function Figure(o) {
     layer.addEventListener('dblclick', e => { const b = tileOf(e); if (b) zoomTo(o.items[+b.dataset.i], 300); });
     layer.addEventListener('focusin', e => {
       const b = tileOf(e); if (!b) return;
-      roving.tabIndex = -1; b.tabIndex = 0; roving = b;
+      rove(b);
       if (b.matches(':focus-visible')) showTip(b, o.tip(+b.dataset.i));
     });
     layer.addEventListener('focusout', hideTip);
@@ -373,6 +436,9 @@ function Figure(o) {
     layer.addEventListener('mousemove', e => { if (!tip.hidden && !dragging) placeTip(e.clientX, e.clientY); });
     layer.addEventListener('mouseout', e => { if (!e.relatedTarget?.closest?.('button.tile')) hideTip(); });
     for (const s of o.sticky) stickyRow.append(h('span', { style: `left:${s.x / o.W * 100}%;width:${s.w / o.W * 100}%`, text: s.label }));
+    // a keyboard reader who reaches the figure is told how to move in it
+    port.addEventListener('focus', () => { if (port.matches(':focus-visible')) showTip(port, [t('ice.keys')]); });
+    port.addEventListener('blur', hideTip);
   }
   port.addEventListener('scroll', () => { upd(); hideTip(); }, { passive: true });
   port.addEventListener('wheel', e => {
@@ -408,21 +474,24 @@ function Figure(o) {
     show() { build(); sized(); },
     get built() { return built; },
     select(i) {
-      if (cur >= 0) btns[cur]?.classList.remove('current');
+      btns[cur]?.removeAttribute('aria-current');
+      if (i < 0 && cur >= 0 && narrow()) { freeArea(); return; }   // where the record covered the figure, its box stays marked once the record is closed
+      btns[cur]?.classList.remove('current');
       cur = i;
       if (i < 0 || !btns[i]) return;
       const b = btns[i];
-      b.classList.add('current');
-      const r = b.getBoundingClientRect(), p = port.getBoundingClientRect();
-      if (r.top < p.top + 34 || r.bottom > p.bottom || r.left < p.left || r.right > p.right) center(o.items[i]);
+      b.classList.add('current'); b.setAttribute('aria-current', 'true');
+      rove(b); bring(o.items[i], b);
     },
+    rove: i => rove(btns[i]),
+    press(fn) { if (built) btns.forEach((b, i) => { const v = fn(i); if (v != null) b.setAttribute('aria-pressed', String(v)); }); },
     mark(test) {   // test(i) says whether box i matches the search; null clears the marks
       if (!built) return;
       const hits = test ? o.items.map((x, i) => test(i)) : null, any = !!hits && hits.includes(true);
       btns.forEach((b, i) => { b.classList.toggle('match', any && hits[i]); b.classList.toggle('miss', any && !hits[i]); });
     },
     relate(set) { if (built) btns.forEach((b, i) => b.classList.toggle('rel', set.has(i))); },
-    dim(fn) { if (built) btns.forEach((b, i) => b.classList.toggle('dim', fn(i))); },
+    dim(fn) { if (built) btns.forEach((b, i) => { const v = fn(i); b.classList.toggle('dim', v); if (v) b.setAttribute('aria-description', t('filter.out')); else b.removeAttribute('aria-description'); }); },
     zoomTo, setZoom
   };
 }
@@ -430,18 +499,22 @@ function Figure(o) {
 /* ---------- filters shared by the Laws table and the Green Wall ---------- */
 const F = { status: new Set(), sector: '' };
 const pass = i => (!F.status.size || F.status.has(cells[i].status)) && (!F.sector || sectorOf(i) === F.sector);
-const clearFilters = () => { F.status.clear(); F.sector = ''; applyFilters(); };
+const clearFilters = () => {   // the button goes once pressed, so focus moves to the sector menu beside it
+  const view = document.activeElement?.closest?.('.view');
+  F.status.clear(); F.sector = ''; applyFilters();
+  view?.querySelector('.filters select')?.focus({ preventScroll: true });
+};
 const statusCount = Object.fromEntries(STATUSES.map(s => [s, lawIds.filter(i => cells[i].status === s).length]));
 for (const bar of document.querySelectorAll('[data-filters]')) {
   bar.append(
-    ...STATUSES.map(s => h('button', { type: 'button', class: 'chip ' + SC[s], 'data-status': s, title: SDEF[s], 'aria-pressed': 'false',
+    h('div', { class: 'chips' }, STATUSES.map(s => h('button', { type: 'button', class: 'chip ' + SC[s], 'data-status': s, title: SDEF[s], 'aria-pressed': 'false',
       onclick: () => { F.status.has(s) ? F.status.delete(s) : F.status.add(s); applyFilters(); } },
-      h('i', { class: 'dot' }), statusLabel(s), h('b', { text: String(statusCount[s]) }))),
+      h('i', { class: 'dot' }), statusLabel(s), h('b', { text: String(statusCount[s]) })))),
     h('label', {}, t('filter.sector'), h('select', { onchange: e => { F.sector = e.target.value; applyFilters(); } },
       h('option', { value: '', text: t('filter.allSectors', { n: SECTORS.length }) }), ...SECTORS.map(s => h('option', { value: s, text: s + ' · ' + sectorName(s) })))),
     h('button', { type: 'button', class: 'clear', onclick: clearFilters }, icon('close'), t('filter.clear')),
     h('output', { 'aria-live': 'polite' }));
-  bar.after(h('p', { class: 'unitNote', text: t('filter.unit') }));
+  bar.after(h('p', { class: 'unitNote', text: t('filter.unit') }), bar.closest('#v-laws') ? h('p', { class: 'unitNote hiddenCols', text: t('laws.narrow') }) : '');
 }
 function applyFilters() {
   const shown = lawIds.filter(pass).length, active = F.status.size || F.sector;
@@ -455,11 +528,13 @@ function applyFilters() {
     }
     bar.querySelector('select').value = F.sector;
     bar.querySelector('select').classList.toggle('on', !!F.sector);
+    bar.querySelector('select').title = F.sector ? F.sector + ' · ' + sectorName(F.sector) : '';
     bar.querySelector('.clear').hidden = !active;
     bar.querySelector('output').textContent = active ? tn('filter.shown', lawIds.length, { shown: fmtNum(shown) }) : tn('filter.entries', lawIds.length);
     bar.querySelector('output').classList.toggle('none', !shown);
   }
   wall.dim(i => cells[i].status ? !pass(i) : !!F.sector && SECTORS[headings.indexOf(cells[i])] !== F.sector);
+  wall.press(i => cells[i].status ? null : SECTORS[headings.indexOf(cells[i])] === F.sector);
   refreshLaws();
   syncFilterUrl();
 }
@@ -481,7 +556,7 @@ function syncFilterUrl() {
   if ((R.view !== 'laws' && R.view !== 'wall') || R.sub === viewSub()) return;
   R.sub = viewSub();
   lastKey = R.view + '/' + R.sub;
-  history.replaceState(null, '', hrefFor({}));
+  setUrl(hrefFor({}));
   printHead();
 }
 // the head of a printout: the address as it stands now, how many entries the filters leave, and the date of printing
@@ -494,7 +569,7 @@ addEventListener('beforeprint', printHead);
 /* ---------- Green Wall ---------- */
 const wall = Figure({
   view: 'wall', tpl: 'wallTpl', cells: '#cells', W: PW, H: PH, items: cells,
-  sticky: headings.map(c => ({ x: c.x, w: c.w, label: nameOf(c) })), stickyY: headings[0].y + headings[0].h,
+  sticky: headings.map(c => ({ x: c.x, w: c.w, label: nameOf(c), short: SECTORS[headings.indexOf(c)] })), stickyY: headings[0].y + headings[0].h,
   live: () => true,
   aria: (c, i) => c.status ? [nameOf(c), statusLabel(c.status), sectorName(sectorOf(i))].join(' · ') : t('wall.filterBy', { name: nameOf(c) }),
   open(i) {
@@ -519,9 +594,9 @@ const wall = Figure({
 /* ---------- Governance Iceberg ---------- */
 const ice = Figure({
   view: 'iceberg', tpl: 'iceTpl', cells: '#iceCells', W: IW, H: IH, items: iceItems,
-  sticky: iceData.sectors.map(s => ({ x: s.x, w: s.w, label: s.sector + ' · ' + s.label })), stickyY: iceData.sectors[0].y + iceData.sectors[0].h,
+  sticky: iceData.sectors.map(s => ({ x: s.x, w: s.w, label: s.sector + ' · ' + s.label, short: s.sector })), stickyY: iceData.sectors[0].y + iceData.sectors[0].h,
   live: () => true,
-  aria: x => [bodyName(x), x.countMark, x.kind === 'body' ? groupOfIce(x).label : '', t('sector.n', { s: x.sector })].filter(Boolean).join(' · '),
+  aria(x, i) { return tipText(this.tip(i)); },   // what the label over the box shows
   open(i) {
     const t = iceItems[i];
     go(t.kind === 'sector' ? { sub: t.sector, panel: narrow() ? '' : 'sector/' + t.sector } : { panel: panelFor(t) });
@@ -545,6 +620,15 @@ $('iceSectors').append(
   h('button', { type: 'button', 'data-s': '', 'aria-pressed': 'true', text: t('ice.allSectors'), onclick: () => go({ sub: '', panel: R.panel.startsWith('sector/') ? '' : R.panel }) }),
   ...iceData.sectors.map(s => h('button', { type: 'button', 'data-s': s.sector, 'aria-pressed': 'false', title: iceSectorName(s), 'aria-label': t('sector.n', { s: s.sector }) + ' · ' + iceSectorName(s), text: s.sector, onclick: () => go({ sub: s.sector, panel: narrow() ? '' : 'sector/' + s.sector }) })));
 $('iceSectors').after(h('output', { id: 'iceName', class: 'loc' }));
+// the figure's own key sits at its foot, in very small type: one button shows it here, in the reader's language and at reading size
+const ICE_KEY = [['EU Institutions', '#0d2545'], ['Executive Agencies', '#26469d', '#a1add0'], ['Decentralised Agencies', '#4f76c2', '#c7d2e9'], ['EU bodies', '#488ca3', '#aac4cf'], ['Comitology Committee', '#8ea63a', '#aebc75'],
+  ['Public Authority Networks and Boards', '#c7b94e', '#dbd7ab'], ['Independent Expert and Stakeholder Bodies', '#c56f42', '#d4b6a3'], ['Formally Appointed Organisation', '#c85b67', '#d0a8ac'], ['Joint Undertakings', '#b069a4', '#cbb3cb']];   // colours as Figure 3 prints them
+const swatches = colours => h('span', { class: 'sw', 'aria-hidden': 'true' }, colours.map(c => { const n = h('i'); n.style.background = c; return n; }));
+const iceKey = h('ul', { id: 'iceKey', hidden: true }, h('li', {}, swatches(['#207164']), t('ice.keyLaw')), ICE_KEY.map(([name, ...colours]) => h('li', {}, swatches(colours), category(name))), h('li', { class: 'shades', text: t('ice.keyShades') }));
+const keyBtn = btn(t('ice.key'), () => { iceKey.hidden = !iceKey.hidden; keyBtn.setAttribute('aria-expanded', String(!iceKey.hidden)); }, 'btn keyBtn');
+keyBtn.setAttribute('aria-expanded', 'false'); keyBtn.setAttribute('aria-controls', 'iceKey');
+$('v-iceberg').querySelector('.figBar').append(iceKey);
+$('iceName').after(keyBtn);
 let iceFocus = null;
 function focusSector(s) {
   $('iceName').textContent = s ? s + ' · ' + sectorName(s) : '';
@@ -554,6 +638,7 @@ function focusSector(s) {
   if (s === iceFocus) return;
   iceFocus = s;
   const sec = iceData.sectors.find(x => x.sector === s);
+  ice.rove(iceItems.indexOf(sec || iceItems[0]));
   if (sec) ice.zoomTo(sec, $('v-iceberg').querySelector('.figPort').clientWidth * 0.42, true);
   else ice.setZoom(1);
 }
@@ -609,13 +694,21 @@ function lawDiffs(i) {
   if (namesDiffer(i)) out.push(guideNote(t('diff.names')),
     h('p', { class: 'def' }, h('span', { class: 'src', text: t('src.fig2') }), t('punct.space'), quoted(nameOf(cells[i]))),
     h('p', { class: 'def' }, h('span', { class: 'src', text: t('src.table1cell', { ref: rec(i).law.ref }) }), t('punct.space'), quoted(clean(rec(i).law.text))));
-  if (commentSaysUpdate(i)) out.push(guideNote(t('diff.commentUpdate', { app: statusLabel('Applicable law'), upd: statusLabel('Updated law') })));
+  if (commentSaysUpdate(i)) out.push(guideNote(...tNodes('diff.commentUpdate', { app: statusCited('Applicable law'), upd: statusCited('Updated law') })));
   for (const j of notesForLaw(i)) out.push(guideNote(cmpText(j), t('punct.space'), ...pageLinks(policy.comparisons[j].pages)));
   return out;
 }
 // the source reference sits beside the heading, not in it, so the heading reads as its title alone
 const sect = (id, title, ref, ...kids) => h('section', { class: 'pSec', id: 'ps-' + id, 'data-title': title },
-  h('div', { class: 'secHead' }, h('h3', { text: title }), ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
+  h('div', { class: 'secHead' }, h('h3', { text: title, tabIndex: -1 }), ref ? h('small', { class: 'ref', text: ref }) : null), ...kids);
+// a jump inside the record scrolls the record alone, lands below its section menu, and takes the keyboard along
+const pNavH = () => { const n = $('pBody').querySelector('.pNav'); return n && getComputedStyle(n).position === 'sticky' ? n.offsetHeight : 0; };
+function jumpTo(sec) {
+  if (!sec) return;
+  const box = $('pBody');
+  box.scrollTop += sec.getBoundingClientRect().top - box.getBoundingClientRect().top - pNavH() - 2;
+  sec.querySelector('h3')?.focus({ preventScroll: true });
+}
 function passageSect(ids) {
   if (!ids.length) return null;
   return sect('passages', t('sec.passages'), tn('count.passages', ids.length),
@@ -672,7 +765,7 @@ function citeFor(kind, id, hash) {
     const r = policy.sections[id];
     pin = t('cite.overview', { pages: r.page < 3 ? t(r.page === 1 ? 'paper.cover' : 'paper.editionInline') : r.endPage > r.page ? t('cite.pp', { from: r.page - 2, to: r.endPage - 2 }) : t('cite.p', { p: r.page - 2 }) }) + (r.heading ? t('punct.comma') + t('cite.quote', { q: r.heading }) : '') + t('punct.stop');
   }
-  return CITATION + t('punct.space') + pin + t('cite.viewed', { url: shareUrl(hash), date: fmtDate(new Date()) });
+  return CITATION + ' ' + pin + t('cite.viewed', { url: shareUrl(hash), date: fmtDate(new Date()) });
 }
 const citeBtn = (make, cls = 'btn') => {
   const b = btn(t('copy.cite'), e => copyText(e.currentTarget, make(), t('copy.cite'), t('copy.citeDone')), cls, 'file');
@@ -723,7 +816,7 @@ const keyLine = (kind, status) => {   // the workbook's own key to how Table 2 o
 function lawPanel(i) {
   const r = rec(i), c = cells[i], s = sectorOf(i), iceLaw = iceLawOf.get(i), bodies = bodiesOfLaw(i);
   const ia = recBody(r.assessment, i), ev = recBody(r.evaluation, i);
-  const jump = id => () => $('ps-' + id)?.scrollIntoView({ block: 'start' });
+  const jump = id => () => jumpTo($('ps-' + id));
   const fact = (k, v, id, ceps) => h(id ? 'button' : 'div', { type: id ? 'button' : null, onclick: id ? jump(id) : null }, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v, lang: ceps && LANG !== 'en' ? 'en' : null }));
   const wt = (n, ref) => t('ref.table', { n, ref });
   const secs = [sect('entry', t('sec.entry'), wt(1, r.law.ref), recordNodes(r.law, null, true))];
@@ -775,8 +868,8 @@ function lawPanel(i) {
         copyBtn(), citeBtn(() => citeFor('law', i)),
         R.view !== 'wall' ? btn(t('show.wall'), () => go({ view: 'wall', sub: '' }), 'btn', 'wall') : null,
         iceLaw && R.view !== 'iceberg' ? btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: '' }), 'btn', 'iceberg') : null),
-      deadLinkNote(r.law.url),
-      h('nav', { class: 'pNav', 'aria-label': t('panel.sections') }, secs.map(x => h('button', { type: 'button', text: x.dataset.title, onclick: () => x.scrollIntoView({ block: 'start' }) }))),
+      deadLinkNote(r.law.url), URLMAP.has(r.law.url) ? guideNote(t('note.linkOriginal')) : null,
+      h('nav', { class: 'pNav', 'aria-label': t('panel.sections') }, secs.map(x => h('button', { type: 'button', text: x.dataset.title, onclick: () => jumpTo(x) }))),
       ...secs]
   };
 }
@@ -825,11 +918,11 @@ function sectorPanel(s) {
         sec ? h('div', {}, h('span', { class: 'k', text: t('fact.lawsFig3') }), h('span', { class: 'v', text: String(sec.laws) })) : null,
         sec ? h('div', {}, h('span', { class: 'k', text: t('fact.mandatesFig3') }), h('span', { class: 'v', text: String(sec.mandates) })) : null),
       h('div', { class: 'pActions' },
-        btn(t('show.laws'), () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: '' }); }, 'btn', 'table'),
+        btn(t('show.laws'), () => { F.sector = s; applyFilters(); go({ view: 'laws', sub: R.view === 'laws' ? viewSub() : fSub(), panel: narrow() ? '' : R.panel }); }, 'btn', 'table'),
         R.view !== 'iceberg' ? btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: s }), 'btn', 'iceberg') : null),
       sd ? sect('def', t('sec.sectorDef'), t('ref.table', { n: 1, ref: sd.ref }), sd.notes.map(noteNode), gloss('gloss.sector.' + s)) : null,
       sect('wall', t('sec.wallEntries'), String(laws.length), h('div', { class: 'stack' }, laws.map(i =>
-        h('button', { type: 'button', class: 'pill ' + SC[cells[i].status], title: statusLabel(cells[i].status), onclick: () => go({ panel: 'law/' + i }) }, h('i', { class: 'dot' }), lawNode(i))))),
+        h('button', { type: 'button', class: 'pill ' + SC[cells[i].status], title: statusLabel(cells[i].status), onclick: () => go({ panel: 'law/' + i }) }, h('i', { class: 'dot' }), h('span', {}, lawNode(i), h('small', { text: ' · ' + statusLabel(cells[i].status) })))))),
       sect('boxes', t('sec.iceLaws'), String(boxes.length), h('div', { class: 'stack' }, boxes.map(x => {
         const n = bodiesOfGroup(groupForLaw.get(x.id)).length;
         return btn([enIf(LANG !== 'en', x.label), ' · ' + tn('count.bodies', n)], () => go({ panel: panelFor(x) }));
@@ -843,7 +936,8 @@ function renderPanel() {
   const samePanel = R.panel === lastPanel, keep = $('pBody').scrollTop;
   lastPanelView = R.view;
   const viaPanel = panel.contains(document.activeElement);
-  if (panel.hidden) opener = document.activeElement;
+  if (panel.hidden) opener = document.activeElement === document.body ? null : document.activeElement;
+  const wasLaw = lastPanel.match(/^law\/(.+)$/), wasRow = wasLaw && R.view === 'laws' ? lawRows.get(/^\d+$/.test(wasLaw[1]) ? +wasLaw[1] : lawBySlug.get(wasLaw[1])) : null;
   lastPanel = R.panel;
   const [kind, ...rest] = R.panel.split('/'), id = rest.join('/');
   const li = lawIdx();
@@ -851,7 +945,9 @@ function renderPanel() {
   if (!made) {
     if (R.panel) notice(t('notice.missing'));
     panel.hidden = true; trail = []; lastPanel = '';
-    if (viaPanel) (opener?.isConnected && !opener.closest('[hidden]') ? opener : $('main')).focus({ preventScroll: true });
+    // focus goes back to what opened the record; opened from a link, to its row in the table, or to the page
+    const usable = n => n?.isConnected && !n.closest('[hidden]');
+    if (viaPanel) (usable(opener) ? opener : usable(wasRow) ? wasRow.querySelector('button') : $('main')).focus({ preventScroll: true });
     return;
   }
   if (trail[trail.length - 2] === R.panel) trail.pop(); else if (trail[trail.length - 1] !== R.panel) trail.push(R.panel);
@@ -861,28 +957,40 @@ function renderPanel() {
   $('pBody').replaceChildren(...made.body.filter(Boolean));
   panel.hidden = false;
   $('pBody').scrollTop = samePanel ? keep : 0;
+  $('pBody').style.scrollPaddingTop = pNavH() + 8 + 'px';
   const h2 = $('pBody').querySelector('h2');
   if (viaPanel || (!samePanel && (narrow() || !opener?.closest?.('.cellsLayer')))) h2.focus({ preventScroll: true });
   else if (!samePanel) $('live').textContent = t('panel.details', { name: h2.textContent });
 }
 $('pBack').addEventListener('click', () => go({ panel: trail[trail.length - 2] || '' }));
-$('pClose').addEventListener('click', () => go({ panel: '' }));
+$('pClose').addEventListener('click', closePanel);
 
 /* ---------- Laws table ---------- */
 const lawCols = [
-  [t('col.law'), i => lawLabel(i).toLocaleLowerCase(LOCALE)], [t('col.sector'), i => sectorOf(i)], [t('col.status'), i => STATUSES.indexOf(cells[i].status)],
-  [t('sec.ia'), i => recBody(rec(i).assessment, i).toLowerCase() || '~'], [t('sec.eval'), i => recBody(rec(i).evaluation, i).toLowerCase() || '~'],
+  [t('col.law'), i => lawLabel(i)], [t('col.sector'), i => sectorOf(i)], [t('col.status'), i => STATUSES.indexOf(cells[i].status)],
+  [t('sec.ia'), i => recBody(rec(i).assessment, i)], [t('sec.eval'), i => recBody(rec(i).evaluation, i)],
   [t('fact.govRecords'), i => govCount(i), 1], [t('col.iceBodies'), i => bodiesOfLaw(i).length, 1]];
 let sortCol = -1, sortDir = 1;
+const COLLATE = new Intl.Collator(LOCALE, { numeric: true });   // the reader's alphabet, with numbers in order of size
 const lawRows = new Map();
+const lawsOrder = h('span', { class: 'asof', id: 'lawsOrder' });
+$('v-laws').querySelector('.lawsHead').append(lawsOrder);
+function openRow(i, e) {
+  if (e.detail > 1) return;   // the second click of a double-click would open whatever has moved under the pointer
+  lawRows.get(i).querySelector('button').focus({ preventScroll: true });
+  go({ panel: 'law/' + i });
+}
 function buildLaws() {
   const head = $('lawsTable').tHead.rows[0];
   lawCols.forEach(([label, , num], k) => head.append(h('th', { scope: 'col', class: num ? 'n' : null },
-    h('button', { type: 'button', text: label, onclick: () => { sortDir = sortCol === k ? -sortDir : 1; sortCol = k; refreshLaws(); syncFilterUrl(); } }))));
+    h('button', { type: 'button', text: label, onclick: () => {   // up, down, then back to the opening order
+      if (sortCol !== k) { sortCol = k; sortDir = 1; } else if (sortDir > 0) sortDir = -1; else { sortCol = -1; sortDir = 1; }
+      refreshLaws(); syncFilterUrl();
+    } }))));
   for (const i of lawIds) {
     const r = rec(i), clip = t => h('td', { class: 'clip' }, h('div', { title: t, text: t || '—' }));
-    lawRows.set(i, h('tr', { onclick: () => go({ panel: 'law/' + i }) },
-      h('td', { class: 'law' }, h('button', { type: 'button', text: lawLabel(i), lang: lawIsEn(i) ? 'en' : null }), refsShown(i) ? enLang(h('small', { text: refsShown(i) })) : null),
+    lawRows.set(i, h('tr', { onclick: e => openRow(i, e) },
+      h('th', { class: 'law', scope: 'row' }, h('button', { type: 'button', text: lawLabel(i), lang: lawIsEn(i) ? 'en' : null }), refsShown(i) ? enLang(h('small', { text: refsShown(i) })) : null),
       h('td', { title: sectorName(sectorOf(i)), text: sectorOf(i) + ' · ' + sectorName(sectorOf(i)) }),
       h('td', {}, badge(cells[i].status)),
       enLang(clip(recBody(r.assessment, i))), enLang(clip(recBody(r.evaluation, i))),
@@ -894,7 +1002,7 @@ function shownLaws() {   // the entries the Laws table shows, in its order
   const ids = lawIds.filter(pass);
   if (sortCol >= 0) {
     const f = lawCols[sortCol][1];
-    ids.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
+    ids.sort((a, b) => { const x = f(a), y = f(b); return x === '' || y === '' ? (x === '') - (y === '') : (typeof x === 'string' ? COLLATE.compare(x, y) : x - y) * sortDir; });   // rows without a text stay last
   }
   return ids;
 }
@@ -905,11 +1013,15 @@ function refreshLaws() {
   [...$('lawsTable').tHead.rows[0].cells].forEach((th, k) => {
     if (k === sortCol) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
   });
+  lawsOrder.textContent = sortCol < 0 ? t('laws.order') : '';
   markLawRow();
 }
 function markLawRow() {
   const li = lawIdx();
-  for (const [i, tr] of lawRows) tr.classList.toggle('current', li === i);
+  for (const [i, tr] of lawRows) {
+    tr.classList.toggle('current', li === i);
+    if (li === i) tr.querySelector('button').setAttribute('aria-current', 'true'); else tr.querySelector('button').removeAttribute('aria-current');
+  }
 }
 // the Laws table as shown (filters and order), with each row's workbook cell and links, for spreadsheets
 function lawsCsv() {
@@ -918,7 +1030,9 @@ function lawsCsv() {
   const rows = [[t('col.law'), t('csv.refs'), ...(TITLES ? [t('csv.official')] : []), t('col.sector'), t('col.status'), t('sec.ia'), t('sec.eval'), t('fact.govRecords'), t('col.iceBodies'), t('csv.cell'), t('csv.source'), t('csv.guide')]];
   for (const i of shownLaws()) rows.push([lawName(i), lawRefs(i), ...(TITLES ? [(TITLES[i]?.acts || []).map(a => a.title).join(' | ')] : []), sectorOf(i) + ' · ' + sectorName(sectorOf(i)), statusLabel(cells[i].status), recBody(rec(i).assessment, i), recBody(rec(i).evaluation, i),
     rec(i).governance ? govCount(i) : '', iceLawOf.has(i) ? bodiesOfLaw(i).length : '', t('csv.table1', { ref: rec(i).law.ref }), rec(i).law.url || '', shareUrl(hrefFor({ view: 'laws', sub: '', panel: 'law/' + i }))]);
-  rows.push([], [t('csv.sourceLine', { citation: CITATION, date: DATA_DATE })],
+  const old = shownLaws().filter(i => oeilNow(rec(i).law.url));   // the export says so too when a source link no longer opens
+  rows.push([], [t('csv.sourceLine', { citation: CITATION, date: DATA_DATE })], ...(LANG === 'en' ? [] : [[t('print.authoritative')]]),
+    ...(old.length ? [[t('csv.oldLinks', { list: old.map(i => lawName(i) + t('cite.sep') + oeilNow(rec(i).law.url)).join(' | ') })]] : []),
     [t('csv.exported', { url: shareUrl(hrefFor({ panel: '' })), date: fmtDate(new Date()) })]);
   const name = 'eu-digital-laws-ceps-2026' + (fSub() ? '-' + fSub().split('+').join('-') : '') + (LANG === 'en' ? '' : '-' + LANG) + '.csv';
   const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: name });
@@ -934,9 +1048,10 @@ new ResizeObserver(([e]) => requestAnimationFrame(() => $('v-laws').style.setPro
 new ResizeObserver(([e]) => requestAnimationFrame(() => document.documentElement.style.setProperty('--headMeasured', e.target.offsetHeight + 'px'))).observe($('bar'));
 
 /* ---------- Overview: charts, tables, findings ---------- */
-function tableNode(t, key) {   // key: where the table's labels sit in the language files (its numbers stay as they are)
+function tableNode(t, key, name) {   // key: where the table's labels sit in the language files (its numbers stay as they are)
   const node = h('table', { class: 'data num' }), head = node.createTHead().insertRow(), lab = (k, en) => key ? tx(key + k, en) : en;
   t.columns.forEach((c, n) => head.append(h('th', { scope: 'col', text: lab('.h' + n, c) })));
+  if (name) node.setAttribute('aria-label', name);
   const body = node.createTBody();
   t.rows.forEach((row, m) => body.append(h('tr', {}, row.map((v, k) => h(k ? 'td' : 'th', { scope: k ? null : 'row', text: lab('.' + m + '.' + k, String(v)) })))));
   return h('div', { class: 'tableWrap' }, node);
@@ -950,8 +1065,9 @@ function openChart(id) {
   $('chartTitle').lang = LANG === 'en' ? '' : 'en';
   enLang($('chartTitle'));
   $('chartFull').replaceChildren(gloss('gloss.chart.' + id + '.caption') || '', h('div', { class: 'pActions' }, size, paperLink(c.pdfPage)), art,
-    guideNotes(chartNotes(id)), ...c.tables.flatMap((x, j) => [h('h3', { class: 'partTitle', text: tx('chart.' + id + '.t' + j + '.title', x.title) }), tableNode(x, 'chart.' + id + '.t' + j)]));
+    guideNotes(chartNotes(id)), ...c.tables.flatMap((x, j) => [h('h3', { class: 'partTitle', text: tx('chart.' + id + '.t' + j + '.title', x.title) }), tableNode(x, 'chart.' + id + '.t' + j, tx('chart.' + id + '.t' + j + '.title', x.title))]));
   $('chartDetail').showModal();
+  $('chartDetail').scrollTop = 0;
 }
 $('chartClose').addEventListener('click', () => $('chartDetail').close());
 /* Figure 1, redrawn from the dataset's numbers. Sizes are in real pixels and it redraws on resize, so text never shrinks. */
@@ -959,7 +1075,7 @@ function drawFig1(host) {
   const c = policy.charts['1'], yrs = c.series.years, cum = c.series.cumulative, n = yrs.length;
   const W = Math.round(host.clientWidth);
   if (W < 120) return;
-  const slim = W < 620, H = Math.round(Math.max(240, Math.min(440, W * 0.44)));
+  let slim = W < 620; const H = Math.round(Math.max(240, Math.min(440, W * 0.44)));
   const m = { t: slim ? 22 : 36, r: slim ? 6 : 12, b: 30, l: 34 };
   const pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / n, bw = Math.max(3, Math.min(26, band * 0.64));
   const top = 180, y = v => m.t + ph - v / top * ph, x = i => m.l + band * i + (band - bw) / 2;
@@ -979,50 +1095,61 @@ function drawFig1(host) {
     if (last || (yr % every === 0 && yr !== 2025) || (i === 0 && band * 3 > 46)) svg.append(s('text', { class: 'tick', x: bx + bw / 2, y: H - 9, 'text-anchor': 'middle' }, yr + (last ? '*' : '')));
     return bar;
   });
-  const mid = i => x(i) + bw / 2;
-  if (slim) svg.append(s('text', { class: 'big', x: mid(i19), y: y(cum[i19]) - 6, 'text-anchor': 'middle' }, String(cum[i19])));
-  else {
-    const xa = m.l + pw * 0.22;
-    svg.append(s('line', { class: 'lead', x1: xa, x2: x(i19) - 3, y1: y(cum[i19]), y2: y(cum[i19]) }),
-      s('text', { class: 'note', x: xa, y: y(cum[i19]) - 8 }, s('tspan', { class: 'big' }, String(cum[i19])), t('punct.space') + t('fig1.half')),
+  const mid = i => x(i) + bw / 2, inc24 = cum[i24] - cum[i24 - 1];
+  host.replaceChildren(svg);   // on the page from here on, so the annotations can be measured
+  if (!slim) {
+    // the two annotations are CEPS's wording, in English in every language; a translated page gives its translation below the chart
+    const xa = m.l + pw * 0.22, sp = ' ', long = [s('line', { class: 'lead', x1: xa, x2: x(i19) - 3, y1: y(cum[i19]), y2: y(cum[i19]) }),
+      s('text', { class: 'note', x: xa, y: y(cum[i19]) - 8 }, s('tspan', { class: 'big' }, String(cum[i19])), sp + EN.ui['fig1.half']),
       s('line', { class: 'lead', x1: mid(i24), x2: mid(i24), y1: m.t - 14, y2: y(cum[i24]) - 3 }),
-      s('text', { class: 'note', x: mid(i24) - 7, y: m.t - 12, 'text-anchor': 'end' }, s('tspan', { class: 'big' }, String(cum[i24] - cum[i24 - 1])), t('punct.space') + t('fig1.peak')));
+      s('text', { class: 'note', x: mid(i24) - 7, y: m.t - 12, 'text-anchor': 'end' }, s('tspan', { class: 'big' }, String(inc24)), sp + EN.ui['fig1.peak'])];
+    svg.append(...long); long.forEach(enLang);
+    const [a, b] = [long[1], long[3]].map(n => n.getBBox());
+    if (a.x + a.width > x(i19) - 2 || b.x < m.l) { slim = true; long.forEach(n => n.remove()); }   // no room: the short labels
   }
+  if (slim) svg.append(s('text', { class: 'big', x: mid(i19), y: y(cum[i19]) - 6, 'text-anchor': 'middle' }, String(cum[i19])),
+    s('text', { class: 'note', x: mid(i24) - 1, y: y(cum[i24]) - 6, 'text-anchor': 'end' }, yrs[i24] + t('cite.sep') + '+' + inc24));
   svg.append(s('text', { class: 'big', x: mid(n - 1), y: y(cum[n - 1]) - 6, 'text-anchor': 'middle' }, String(cum[n - 1])));
   let cur = -1;
-  const show = (i, evt) => {
+  const show = (i, evt, say) => {
     if (cur >= 0) bars[cur].classList.remove('on');
     cur = i;
-    if (i < 0) return hideTip();
+    if (i < 0) { if (tipFor === svg) hideTip(); return; }
     bars[i].classList.add('on');
     const inc = i ? cum[i] - cum[i - 1] : cum[0];
     const nodes = [h('b', { text: i === n - 1 ? t('fig1.partYear', { year: yrs[i] }) : String(yrs[i]) }), h('span', { text: tn('fig1.cum', cum[i]) }), h('small', { text: inc ? tn('fig1.inc', inc) : t('fig1.none') })];
+    if (say) $('live').textContent = nodes.map(x => x.textContent).join(t('punct.comma'));
     if (evt) return showTip(svg, nodes, evt);
     const r = bars[i].getBoundingClientRect();
-    tip.replaceChildren(...nodes); tip.hidden = false; placeTip(r.right - 8, Math.max(8, r.top - 44));
+    tip.replaceChildren(...nodes); tip.hidden = false; tipSince = performance.now(); tipFor = svg; placeTip(r.right - 8, Math.max(8, r.top - 44));
   };
   const hit = s('rect', { class: 'hit', x: m.l, y: m.t - 10, width: pw, height: ph + 10 });
-  hit.addEventListener('mousemove', e => show(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left - m.l) / band))), e));
-  hit.addEventListener('mouseleave', () => show(-1));
+  // a mouse reads the year under it; a finger can also slide along the years, and the reading stays when it lifts
+  const read = e => show(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left - m.l) / band))), e.pointerType === 'mouse' ? e : null);
+  hit.addEventListener('pointerdown', read);
+  hit.addEventListener('pointermove', read);
+  hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(-1); });
   svg.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && cur >= 0) { e.stopPropagation(); show(-1); }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    show(Math.max(0, Math.min(n - 1, cur < 0 ? (e.key === 'ArrowLeft' ? n - 1 : 0) : cur + (e.key === 'ArrowRight' ? 1 : -1))));
+    show(Math.max(0, Math.min(n - 1, cur < 0 ? (e.key === 'ArrowLeft' ? n - 1 : 0) : cur + (e.key === 'ArrowRight' ? 1 : -1))), null, true);
   });
+  svg.addEventListener('focus', () => { if (svg.matches(':focus-visible')) showTip(svg, [t('fig1.keys')]); });
   svg.addEventListener('blur', () => show(-1));
   svg.append(hit);
-  host.replaceChildren(svg);
+  if (LANG !== 'en' && !slim) host.append(h('p', { class: 'noteLine' }, h('span', { class: 'gloss' }, h('span', { class: 'tag', text: t('tag.gloss') }), ' ' + cum[i19] + t('punct.space') + t('fig1.half') + t('punct.stop') + inc24 + t('punct.space') + t('fig1.peak') + t('punct.stop').trim())));
 }
 function buildCharts() {
   const c1 = policy.charts['1'], c4 = policy.charts['4'];
   const fig1Host = h('div', { class: 'fig1Host' });
   let fig1W = 0;
   new ResizeObserver(() => requestAnimationFrame(() => { const w = Math.round(fig1Host.clientWidth); if (w !== fig1W) { fig1W = w; drawFig1(fig1Host); } })).observe(fig1Host);
-  const head = (id, c, label) => h('header', {}, h('div', {}, h('small', { class: 'fig' }, t('fig.n', { n: id }) + ' · ', paperLink(c.pdfPage)), h('h3', { text: label }), enLang(h('p', { class: 'sub', text: c.title })), gloss('gloss.chart.' + id + '.title')),
-    btn(t('chart.open'), () => openChart(id), 'btn'));
+  const head = (id, c, label) => h('header', {}, h('div', {}, h('small', { class: 'fig' }, t('fig.n', { n: id }) + ' · ', paperLink(c.pdfPage)), h('h3', { text: label, tabIndex: -1 }), enLang(h('p', { class: 'sub', text: c.title })), gloss('gloss.chart.' + id + '.title')),
+    withName(btn(t('chart.open'), () => openChart(id), 'btn'), t('fig.n', { n: id })));
   $('charts').append(
     h('article', { class: 'card chartCard', id: 'chart-1' }, head('1', c1, t('chart.1')),
-      fig1Host,
+      fig1Host, h('p', { class: 'src slideHint', text: t('fig1.slide') }),
       h('p', { class: 'noteLine' }, h('i', { class: 'swatch' }), h('span', { class: 'src', text: t('fig1.note') + t('punct.space') }), quoted(c1.footnote), gloss('gloss.chart.1.footnote')),
       guideNotes([chartNotes('1')[0], tx('chart.1.redrawn', c1.redrawn)])),
     h('article', { class: 'card chartCard', id: 'chart-4' }, head('4', c4, t('chart.4')),
@@ -1048,14 +1175,17 @@ function showTable(k) {
   $('tableLoc').replaceChildren(paperLink(tb.page));
   $('tableBody').replaceChildren(
     h('div', { class: 'tableMain' },
-      tb.parts.map((p, j) => [p.title ? h('h3', { class: 'partTitle', text: tx('table.' + k + '.' + j + '.title', p.title) }) : null, tableNode(p, 'table.' + k + '.' + j)])),
+      tb.parts.map((p, j) => [p.title ? h('h3', { class: 'partTitle', text: tx('table.' + k + '.' + j + '.title', p.title) }) : null, tableNode(p, 'table.' + k + '.' + j, p.title ? tx('table.' + k + '.' + j + '.title', p.title) : tx('table.' + k + '.title', tb.title))])),
     tb.note || tb.comparison ? h('aside', { class: 'tableSide' },
       tb.note ? guideNote(tx('table.' + k + '.note', tb.note)) : null,
       tb.comparison ? h('p', {}, h('a', { class: 'pill', href: '#sources/n' + (tb.comparison - 1), text: t('cmp.link', { title: cmpTitle(tb.comparison - 1) }) })) : null) : '');
 }
 function buildOverview() {
   buildCharts();
-  policy.tables.forEach((t, k) => $('tableSegs').append(h('button', { type: 'button', 'aria-pressed': 'false', text: tx('table.' + k + '.title', t.title), onclick: () => showTable(k) })));
+  policy.tables.forEach((t, k) => $('tableSegs').append(h('button', { type: 'button', 'aria-pressed': 'false', text: tx('table.' + k + '.title', t.title), onclick: () => {
+    showTable(k);
+    R.sub = 'figures/t' + k; lastKey = 'overview/' + R.sub; setUrl(hrefFor({})); printHead();   // the address follows the table on screen
+  } })));
   showTable(0);
   let group = null;
   policy.sections.forEach((r, i) => {
@@ -1063,7 +1193,7 @@ function buildOverview() {
     $('rail').append(h('a', { href: '#overview/findings/p' + i, 'data-p': i, text: headlineOf(i), onclick: sameHash }));
     const bodyNames = new Map();
     for (const id of r.bodies) { const t = iceById.get(id); if (!bodyNames.has(t.label)) bodyNames.set(t.label, []); bodyNames.get(t.label).push(t); }
-    const notes = policy.comparisons.map((n, j) => j).filter(j => r.number && policy.comparisons[j].findings?.includes(r.number));
+    const notes = policy.comparisons.map((n, j) => j).filter(j => (r.number && policy.comparisons[j].findings?.includes(r.number)) || policy.comparisons[j].passages?.includes(i));
     const related = [
       r.laws.length ? [h('p', { class: 'lbl', text: t('find.onWall') }), h('div', { class: 'pills' }, r.laws.map(li => h('button', { type: 'button', class: 'pill ' + SC[cells[li].status], title: statusLabel(cells[li].status), onclick: () => go({ panel: 'law/' + li }) }, h('i', { class: 'dot' }), lawNode(li))))] : null,
       bodyNames.size ? [h('p', { class: 'lbl', text: t('find.bodies') }), h('div', { class: 'pills' }, [...bodyNames].map(([label, items]) =>
@@ -1075,8 +1205,8 @@ function buildOverview() {
         r.number ? null : h('small', { class: 'grp', text: secGroup(i) }),
         h('h3', { text: headlineOf(i), tabIndex: -1 }),
         r.heading ? h('p', { class: 'authorHead' }, h('span', { class: 'src', text: t('find.authorsHeading') }), quoted(r.heading), gloss('gloss.heading.' + i)) : null,
-        h('p', { class: 'meta' }, paperLink(r.page, r.endPage), copyBtn('#overview/findings/p' + i, t('copy.link'), 'linkBtn'),
-          citeBtn(() => citeFor('finding', i, '#overview/findings/p' + i), 'linkBtn'))),
+        h('p', { class: 'meta' }, paperLink(r.page, r.endPage), withName(copyBtn('#overview/findings/p' + i, t('copy.link'), 'linkBtn'), headlineOf(i)),
+          withName(citeBtn(() => citeFor('finding', i, '#overview/findings/p' + i), 'linkBtn'), headlineOf(i)))),
       h('p', { class: 'txt' }, h('span', { class: 'tag', text: t('tag.summary') }), tx('section.' + i + '.text', r.text)),
       related.length ? h('div', { class: 'fRel' }, related) : null));
   });
@@ -1099,29 +1229,31 @@ function showOverview(sub, changed) {
   const findings = tab === 'findings';
   $('ovFigures').hidden = findings; $('ovFindings').hidden = !findings;
   for (const a of document.querySelectorAll('.tabs a')) a.setAttribute('aria-current', String(a.dataset.tab === (findings ? 'findings' : 'figures')));
-  if (!changed) return;
+  if (changed && arg?.[0] === 't' && policy.tables[+arg.slice(1)]) showTable(+arg.slice(1));
+  if (!changed || returnTo != null) return;   // Back and Forward keep the reader's place
   const n = arg ? +arg.slice(1) : NaN;
   if (arg?.[0] === 'p' && $('p-' + n)) { $('p-' + n).scrollIntoView({ block: 'start' }); flash($('p-' + n)); $('p-' + n).querySelector('h3').focus({ preventScroll: true }); }
-  else if (arg?.[0] === 't' && policy.tables[n]) { showTable(n); $('tablesHeading').scrollIntoView({ block: 'start' }); }
-  else if (arg?.[0] === 'c' && $('chart-' + n)) $('chart-' + n).scrollIntoView({ block: 'start' });
+  else if (arg?.[0] === 't' && policy.tables[n]) { $('tablesHeading').scrollIntoView({ block: 'start' }); $('tablesHeading').focus({ preventScroll: true }); }
+  else if (arg?.[0] === 'c' && $('chart-' + n)) { $('chart-' + n).scrollIntoView({ block: 'start' }); $('chart-' + n).querySelector('h3').focus({ preventScroll: true }); }
   else if (!arg) scrollTo(0, 0);
 }
 
 /* ---------- Sources & method ---------- */
 // the section menu stays at the top while the page scrolls and wraps to two or three rows on narrower screens:
 // its height tells a section where to land when the menu jumps to it (styles.css, --subH)
-new ResizeObserver(([e]) => requestAnimationFrame(() => $('v-sources').style.setProperty('--subH', e.target.offsetHeight + 'px'))).observe($('srcNav'));
+const measureSub = () => { const v = $('srcNav').offsetHeight; if (v) $('v-sources').style.setProperty('--subH', v + 'px'); };   // hidden, it has no height: keep the last one
+new ResizeObserver(() => requestAnimationFrame(measureSub)).observe($('srcNav'));
 function buildSources() {
   const body = $('srcBody'), add = (id, title, ...kids) => {
-    const sec = h('section', { class: 'srcSec', id: 'src-' + id }, h('h2', { text: title }), kids);
+    const sec = h('section', { class: 'srcSec', id: 'src-' + id }, h('h2', { text: title, tabIndex: -1 }), kids);
     body.append(sec);
-    $('srcNav').append(btn(title, () => sec.scrollIntoView({ block: 'start' })));
+    $('srcNav').append(btn(title, () => { sec.scrollIntoView({ block: 'start' }); sec.querySelector('h2').focus({ preventScroll: true }); }));
   };
   add('about', t('src.about'),
     h('p', { class: 'plain' }, t('about.1')),
     h('p', { class: 'plain' }, t('about.2')),
     h('dl', { class: 'credits' },
-      h('dt', { text: t('about.source') }), h('dd', {}, enLang(h('span', { text: CITATION })), t('punct.space') + t('about.asof', { date: DATA_DATE })),
+      h('dt', { text: t('about.source') }), h('dd', {}, enLang(h('span', { text: CITATION })), ' ' + t('about.asof', { date: DATA_DATE })),
       h('dt', { text: t('about.madeBy') }), h('dd', { class: 'madeBy' }, nameLink(MAKER[0], 'author noopener'), t('punct.parenOpen'), nameLink(MAKER[1]), t('punct.parenClose'), fpLogo()),
       h('dt', { text: t('about.updated') }), h('dd', { text: UPDATED_DATE }),
       h('dt', { text: t('about.typeface') }), h('dd', { text: t('about.font') }),
@@ -1145,10 +1277,10 @@ function buildSources() {
     h('p', { class: 'plain small' }, tNodes('file.method', { link: ext(METHOD, t('file.methodLink')) })),
     LANG !== 'en' ? h('p', { class: 'plain small', text: t('file.english') }) : null);
   add('count', t('src.count'),
-    guideNote(tx('ice.countDifference', iceData.countDifference)),
+    guideNote(tx('ice.countDifference', iceData.countDifference), t('punct.space'), h('small', { class: 'ref flush', text: t('ref.table', { n: 4, ref: iceData.flags.find(f => !f.tile && f.law == null).ref }) })),
     h('p', { class: 'plain' }, t('count.footnote') + t('punct.space'), paperLink(10)),
     cepsQuote(iceData.counting, t('fig.n', { n: 3 })), gloss('gloss.ice.counting'), cepsQuote(iceData.reading, t('fig.n', { n: 3 })), gloss('gloss.ice.reading'));
-  add('sectors', t('src.sectors'), h('div', { class: 'card' }, h('div', { class: 'tableWrap' }, h('table', { class: 'data num' },
+  add('sectors', t('src.sectors'), h('div', { class: 'card' }, h('div', { class: 'tableWrap' }, h('table', { class: 'data num', 'aria-label': t('src.sectors') },
     h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: t('sectors.col') }), h('th', { scope: 'col', text: t('sectors.laws') }), h('th', { scope: 'col', text: t('sectors.mandates') }))),
     h('tbody', {}, iceData.sectors.map(s => h('tr', {}, h('th', { scope: 'row' }, h('a', { href: '#iceberg/' + s.sector + '~sector/' + s.sector, text: s.sector + ' · ' + iceSectorName(s) })), h('td', { text: String(s.laws) }), h('td', { text: String(s.mandates) }))))))));
   add('compare', t('src.compare'), h('div', { class: 'notesGrid' }, policy.comparisons.map((n, j) => h('article', { class: 'card note', id: 'n-' + j },
@@ -1164,17 +1296,17 @@ function buildSources() {
   const list = ids => ids.flatMap((i, k) => k ? [t('list.sep'), lawLink(i)] : [lawLink(i)]);
   add('names', t('src.names'),
     h('p', { class: 'plain' }, h('span', { class: 'tag', text: t('tag.note') }), ' ' + t('names.intro', { n: named.length })),
-    h('div', { class: 'card' }, h('div', { class: 'tableWrap' }, h('table', { class: 'data' },
+    h('div', { class: 'card' }, h('div', { class: 'tableWrap' }, h('table', { class: 'data', 'aria-label': t('src.names') },
       h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: t('fig.n', { n: 2 }) }), h('th', { scope: 'col', text: t('names.table1') }))),
       h('tbody', {}, named.map(i => h('tr', {}, h('th', { scope: 'row' }, enLang(h('a', { href: '#wall~law/' + i, text: nameOf(cells[i]) }))),
         h('td', {}, enLang(h('span', { text: clean(rec(i).law.text) })), h('small', { class: 'ref', text: rec(i).law.ref })))))))),
-    commented.length ? h('p', { class: 'plain' }, ...tNodes('names.commented', { app: statusLabel('Applicable law'), list: h('span', {}, list(commented)) })) : null,
+    commented.length ? h('p', { class: 'plain' }, ...tNodes('names.commented', { app: statusCited('Applicable law'), list: h('span', {}, list(commented)) })) : null,
     dead.length ? h('p', { class: 'plain' }, ...tNodes('names.dead', { list: h('span', {}, list(dead)) })) : null);
   add('diff', t('src.iceDiff'),
     h('p', { class: 'plain' }, h('span', { class: 'tag', text: t('tag.notes') }), ' ' + t('iceDiff.intro')),
     h('ul', { class: 'flags' }, iceData.flags.filter(f => f.tile || f.law != null).map(f => h('li', {}, flagNote(f) + t('punct.space'),
       f.ref ? h('small', { class: 'ref flush', text: t('ref.table', { n: 4, ref: f.ref }) }) : null,
-      f.tile ? btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })) : btn(t('show.wall'), () => go({ view: 'wall', sub: '', panel: 'law/' + f.law }))))));
+      f.tile ? withName(btn(t('show.iceberg'), () => go({ view: 'iceberg', sub: '', panel: panelFor(iceById.get(f.tile)) })), bodyName(iceById.get(f.tile))) : withName(btn(t('show.wall'), () => go({ view: 'wall', sub: '', panel: 'law/' + f.law })), lawLabel(f.law))))));
   add('listed', t('src.listed'), h('ul', { class: 'links' }, workbook.general.map(g => h('li', {}, enLang(ext(g.url, g.text)), h('small', { class: 'ref', text: g.ref })))));
   add('terms', t('src.terms'),
     h('p', { class: 'plain' }, t('terms.text')),
@@ -1246,6 +1378,8 @@ function osa(a, b, max) {   // edit distance counting a swap of two letters as o
   return prev[b.length];
 }
 let index = null, vocab = null;
+// official short titles that CEPS abbreviates: searched, never shown
+const ALSO = { 'AI Act': 'Artificial Intelligence Act', 'Crypto-Assets Regulation (MiCA)': 'Markets in Crypto-Assets Regulation' };
 function closeWord(w) {   // the most frequent indexed word within one edit, or two for long words
   if (w.length < 4 || /\d/.test(w) || vocab.has(w)) return null;
   const max = w.length >= 8 ? 2 : 1;
@@ -1257,7 +1391,7 @@ function closeWord(w) {   // the most frequent indexed word within one edit, or 
   }
   return best;
 }
-const searchItem = (t, s, key, href) => ({ t, s, href, title: prep(t), key: prep(t + ' ' + key), paren: new Set([...t.matchAll(/\(([^)]+)\)/g)].map(m => wordsOf(m[1]).join(''))) });
+const searchItem = (t, s, key, href, en) => ({ t, s, href, en, title: prep(t), key: prep(t + ' ' + key), paren: new Set([...t.matchAll(/\(([^)]+)\)/g)].map(m => wordsOf(m[1]).join(''))) });
 const recText = r => r ? [r.text, ...(r.notes || [])].join(' ') : '';
 const groupLawIdx = x => { const g = groupOfIce(x), li = g && join(g.id).law; return li ?? null; };
 const groupLaw = x => { const li = groupLawIdx(x); return li != null ? lawLabel(li) : ''; };
@@ -1266,14 +1400,14 @@ function buildIndex() {
   for (const t of iceData.tiles) if (t.kind === 'body') { const k = t.label.toLowerCase(); bodies.has(k) ? bodies.get(k).push(t) : bodies.set(k, [t]); }
   index = [
     [t('res.laws'), lawIds.map(i => searchItem(lawLabel(i), [refsShown(i), statusLabel(cells[i].status)].filter(Boolean).join(' · '),
-      [lawName(i), DISPLAY?.[i] ? [DISPLAY[i].designation, DISPLAY[i].short, DISPLAY[i].acronym].filter(Boolean).join(' ') : '', recText(rec(i).law), nameOf(cells[i]), iceLawOf.get(i)?.label || '', recText(rec(i).assessment), recText(rec(i).evaluation), ...(TITLES?.[i]?.acts || []).map(a => a.title)].join(' '), () => hrefFor({ panel: 'law/' + i })))],
+      [lawName(i), ALSO[lawName(i)] || '', DISPLAY?.[i] ? [DISPLAY[i].designation, DISPLAY[i].short, DISPLAY[i].acronym].filter(Boolean).join(' ') : '', recText(rec(i).law), nameOf(cells[i]), iceLawOf.get(i)?.label || '', recText(rec(i).assessment), recText(rec(i).evaluation), ...(TITLES?.[i]?.acts || []).map(a => a.title)].join(' '), () => hrefFor({ panel: 'law/' + i })))],
     [t('res.bodies'), [...bodies.values()].map(ts => {
       const b = ts[0], groups = ts.map(x => groupOfIce(x).label);
       return searchItem(bodyName(b), (ts.length > 1 ? tn('res.groups', ts.length, { list: groups.join(t('punct.list')) }) : t('sector.n', { s: b.sector }) + ' · ' + groups[0]) + (b.category ? ' · ' + category(b.category) : ''),
         ts.map(x => [b.label, x.category || '', x.category ? category(x.category) : '', groupOfIce(x).label, groupLaw(x), (li => li != null ? lawName(li) : '')(groupLawIdx(x)), ...(join(x.id).refs || []).map(r => recordsByRef.get(r)?.text || '')].join(' ')).join(' '), () => hrefFor({ panel: 'body/' + b.id }));
     })],
     [t('res.findings'), policy.sections.map((r, i) => searchItem(headlineOf(i), r.heading ? t('res.heading', { heading: r.heading }) : secGroup(i),
-      [r.heading || '', r.text, LANG === 'en' ? '' : headline(r) + ' ' + tx('section.' + i + '.text', r.text)].join(' '), () => '#overview/findings/p' + i))],
+      [r.heading || '', r.text, LANG === 'en' ? '' : headline(r) + ' ' + tx('section.' + i + '.text', r.text)].join(' '), () => '#overview/findings/p' + i, r.heading))],
     [t('res.tables'), policy.tables.map((x, i) => searchItem(tx('table.' + i + '.title', x.title), x.note ? tx('table.' + i + '.note', x.note) : '', x.title + ' ' + x.parts.map((p, j) => [p.title, p.title && tx('table.' + i + '.' + j + '.title', p.title), ...p.rows.flatMap((r, m) => r.map((v, k) => String(v) + ' ' + tx('table.' + i + '.' + j + '.' + m + '.' + k, String(v))))].filter(Boolean).join(' ')).join(' ') + ' ' + (x.note || '') + ' ' + (x.note ? tx('table.' + i + '.note', x.note) : ''), () => '#overview/figures/t' + i))],
     [t('res.notes'), policy.comparisons.map((n, i) => searchItem(cmpTitle(i), cmpText(i), [n.title, n.text, cmpText(i)].join(' '), () => '#sources/n' + i))]
   ];
@@ -1317,7 +1451,7 @@ function runSearch() {
     out.push(h('p', { class: 'rh' }, label, hits.length > 6
       ? h('button', { type: 'button', text: all ? t('showFewer') : t('showAll', { n: fmtNum(hits.length) }), onclick: e => { e.stopPropagation(); all ? openGroups.delete(label) : openGroups.add(label); runSearch(); q.focus(); } })
       : h('span', { text: String(hits.length) })));
-    for (const it of all ? hits : hits.slice(0, 6)) out.push(h('a', { href: it.href(), onclick: e => { sameHash(e); pickResult(); } }, it.t, h('small', { text: it.s.length > 110 ? it.s.slice(0, 110) + '…' : it.s })));
+    for (const it of all ? hits : hits.slice(0, 6)) out.push(h('a', { href: it.href(), onclick: e => { sameHash(e); pickResult(); } }, it.t, h('small', {}, it.en && LANG !== 'en' ? tNodes('res.heading', { heading: enLang(h('span', { text: it.en })) }) : it.s.length > 110 ? it.s.slice(0, 110) + '…' : it.s)));
   }
   const first = out.find(n => n.tagName === 'A');
   if (first) first.append(h('kbd', { class: 'enter', 'aria-hidden': 'true', title: t('res.enterTitle'), text: t('res.enter') }));
@@ -1346,12 +1480,14 @@ results.addEventListener('keydown', e => {
   else if (e.key === 'Escape') { e.stopPropagation(); closeSearch(); q.focus(); }
 });
 document.addEventListener('click', e => { if (!$('searchBox').contains(e.target)) closeSearch(); });
+$('searchBox').addEventListener('focusout', e => { if (e.relatedTarget && !$('searchBox').contains(e.relatedTarget)) closeSearch(); });
 $('skip').addEventListener('click', e => { e.preventDefault(); $('main').focus(); });
 if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('qHint').textContent = '⌘K';
 document.addEventListener('keydown', e => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus(); q.select(); }
-  else if (e.key === 'Escape' && !typing && !document.querySelector('dialog[open]') && R.panel) go({ panel: '' });
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); q.focus({ preventScroll: getComputedStyle($('bar')).position === 'sticky' }); q.select(); }
+  else if (e.key === 'Escape' && !tip.hidden) hideTip();   // the label over a box closes first, then the record
+  else if (e.key === 'Escape' && !typing && !document.querySelector('dialog[open]') && R.panel) closePanel();
 });
 
 /* ---------- the page around the views, in the reader's language; the language picker ---------- */
@@ -1420,6 +1556,9 @@ function render() {
   const key = R.view + '/' + R.sub, changed = key !== lastKey, viewChanged = R.view !== lastKey.split('/')[0];
   lastKey = key;
   hideTip();
+  // the row of the record that opens or closes stays where it is on the screen while the table changes width
+  const rowOf = p => { const m = p.match(/^law\/(.+)$/); return m && lawRows.get(/^\d+$/.test(m[1]) ? +m[1] : lawBySlug.get(m[1])); };
+  const row = R.view === 'laws' && !viewChanged && R.panel !== lastPanel ? rowOf(R.panel) || rowOf(lastPanel) : null, at = row?.isConnected ? row.getBoundingClientRect() : null;
   if (viewChanged) scrollTo(0, 0);   // the whole page scrolls at every width (styles.css), so a new view starts at the top
   for (const v of VIEWS) $('v-' + v).hidden = v !== R.view;
   for (const a of $('views').children) {
@@ -1432,6 +1571,7 @@ function render() {
   if (R.view === 'overview') showOverview(R.sub, changed);
   if (R.view === 'laws') {
     markLawRow();
+    if (at && at.bottom > 0 && at.top < innerHeight) scrollBy(0, row.getBoundingClientRect().top - at.top);
     if (li >= 0 && viewChanged) lawRows.get(li)?.scrollIntoView({ block: 'center' });
   }
   if (R.view === 'wall') {
@@ -1448,10 +1588,11 @@ function render() {
       // the Iceberg is about 27,000 drawn shapes: say so first, let that paint, then build it
       $('v-iceberg').classList.add('loading');
       $('live').textContent = t('ice.loading');
-      requestAnimationFrame(() => setTimeout(() => { $('v-iceberg').classList.remove('loading'); if (R.view === 'iceberg') renderIceberg(lawIdx()); }, 0));
+      requestAnimationFrame(() => setTimeout(() => { $('v-iceberg').classList.remove('loading'); if (R.view === 'iceberg') { renderIceberg(lawIdx()); $('live').textContent = t('ice.ready'); } }, 0));
     }
   }
-  if (R.view === 'sources' && changed) {
+  if (R.view === 'sources') measureSub();
+  if (R.view === 'sources' && changed && returnTo == null) {
     const n = $('n-' + R.sub.slice(1));
     if (R.sub[0] === 'n' && n) { n.scrollIntoView({ block: 'start' }); flash(n); n.querySelector('h3').focus({ preventScroll: true }); } else scrollTo(0, 0);
   }
@@ -1459,12 +1600,16 @@ function render() {
   const record = $('panel').hidden ? '' : $('pBody').querySelector('h2')?.textContent;
   document.title = [record, t('view.' + R.view), 'EU Digital Policy'].filter(Boolean).join(' · ');
   printHead();
+  if (returnTo != null) { const y = returnTo; returnTo = null; scrollTo(0, y); requestAnimationFrame(() => { if (Math.abs(scrollY - y) > 2) scrollTo(0, y); }); }
 }
+$('v-iceberg').querySelector('.figPort').dataset.loading = t('ice.loading') + '…';
 translateShell();
 buildOverview();
 buildLaws();
 buildSources();
 applyFilters();
-addEventListener('hashchange', render);
+addEventListener('hashchange', moved);
+returnTo = steps[step]?.[0] === location.hash ? steps[step][1] : null;   // a reload, or a return from another page
 render();
 started = true;
+$('tooOld')?.remove();

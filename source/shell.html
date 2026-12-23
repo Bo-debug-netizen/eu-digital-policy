@@ -1,7 +1,8 @@
 <div id="wrap">
 <p id="printHead" aria-hidden="true"></p>
 <a class="skip" id="skip" href="#overview" data-t="skip">{{t:skip}}</a>
-<noscript><p class="lead">EU Digital Policy needs JavaScript. The underlying data is available without it: <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, <a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a>. Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.</p></noscript>
+<noscript><style>#tooOld { display: none }</style><p class="lead">EU Digital Policy needs JavaScript. The underlying data is available without it: <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, <a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a>. Source: Zenner, K. and Marcus, J.S. (2026), ‘A dataset of EU legal and policy instruments for the digital world’, Fifth Edition, CEPS.</p></noscript>
+<div id="tooOld"><p>This browser may be too old for EU Digital Policy. Please open it in a current browser. <span lang="fr">Ce navigateur est peut-être trop ancien : ouvrez le guide dans un navigateur à jour.</span> <span lang="zh-Hans">此浏览器版本可能过旧，请使用较新的浏览器打开本指南。</span></p><p>CEPS: <a href="ceps/Dataset_112026-Policy-overview.pdf">policy overview (PDF)</a>, <a href="ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx">Excel workbook</a></p></div>
 <header id="bar">
   <a class="brand" href="#overview">{{LOGO}}<span>EU Digital Policy</span></a>
   <nav id="views" aria-label="{{t:nav.label}}" data-ta="aria-label:nav.label">
@@ -59,7 +60,7 @@
 
     <section id="v-laws" class="view page" aria-labelledby="lawsTitle" hidden>
       <div class="figBar"><div class="lawsHead"><h1 id="lawsTitle" data-t="laws.title">{{t:laws.title}}</h1><span class="asof" data-t="laws.asof">{{t:laws.asof}}</span></div><div class="filters" data-filters></div></div>
-      <div class="tableWrap"><table class="data" id="lawsTable"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="tableWrap"><table class="data" id="lawsTable" aria-labelledby="lawsTitle"><thead><tr></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section id="v-wall" class="view fig" aria-label="{{t:wall.label}}" data-ta="aria-label:wall.label" hidden>

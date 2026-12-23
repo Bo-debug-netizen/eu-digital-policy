@@ -17,7 +17,7 @@
   --brand: #1c4238; --brand-2: #2a5a4c; --accent: #1d6252; --focus: #2f7a9e;
   --hi: #ffe2a1; --hi-soft: #fff3cf; --warn: #8a3b12;
   --s-app: #1d6a5b; --s-mark: #f2c14e; --s-proc: #3d9f8c; --s-plan: #c5e3d9;
-  --c1: #0b8068; --c2: #c9842a; --c3: #c5cdc8;
+  --c1: #0b8068; --c2: #b8741c; --c3: #c5cdc8;
   /* shape: square corners throughout; thin rules, not boxes, divide the page (Bo's "calm and ruled" choice, 18 Dec 2026) */
   --r-xs: 0; --r-sm: 0; --r-md: 0; --r-lg: 0;
   --shadow-pop: 0 18px 44px -10px rgb(20 43 37 / 26%), 0 2px 6px rgb(20 43 37 / 8%);
@@ -27,7 +27,9 @@
 }
 [hidden] { display: none !important }
 /* Chinese: Schibsted Grotesk (FP Display in headings) for Latin letters and figures, then the system's Chinese typeface (no font is shipped for it) */
-html:lang(zh-Hans) { --font: "Schibsted Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC", sans-serif }
+/* the Chinese dash and ellipsis come from the Chinese typeface already on the reader's device (full width, centred on the line), not from the Latin one */
+@font-face { font-family: "EDP zh marks"; src: local("PingFang SC"), local("PingFangSC-Regular"), local("Hiragino Sans GB"), local("Microsoft YaHei"), local("MicrosoftYaHei"), local("Noto Sans CJK SC"), local("Source Han Sans SC"), local("Noto Sans SC"); unicode-range: U+2014, U+2026 }
+html:lang(zh-Hans) { --font: "EDP zh marks", "Schibsted Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC", sans-serif }
 html { -webkit-text-size-adjust: 100% }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs-3)/var(--lh-ui) var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
 button, input, select { font: inherit; color: inherit }
@@ -60,8 +62,8 @@ a:hover { color: var(--brand) }
 #views a[aria-current=page] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent) }
 #views a:focus-visible { outline-offset: -2px }
 #searchBox { align-self: center; position: relative; flex: 1 1 15rem; min-width: 10rem; max-width: 34rem; margin-left: auto }
-#q { width: 100%; height: 2.5rem; padding: 0 .875rem 0 2.375rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface) }
-#q:hover { border-color: var(--line-3) }
+#q { width: 100%; height: 2.5rem; padding: 0 .875rem 0 2.375rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) }
+#q:hover { border-color: var(--ink-3) }
 /* the language switch: a small segmented toggle beside the search, square like every control, the current language filled */
 .langSwitch { align-self: center; flex: none; display: inline-flex; border: 1px solid var(--line-2); background: var(--surface) }
 .langSwitch button { min-width: 2.5rem; height: 2rem; padding: 0 .625rem; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-2); font-weight: var(--bold); letter-spacing: .02em; line-height: 1; cursor: pointer; transition: background-color var(--ease), color var(--ease) }
@@ -94,7 +96,7 @@ a:hover { color: var(--brand) }
 #foot .made { display: inline-flex; align-items: center; gap: .4rem }
 #foot .tnote { flex-basis: 100% }
 /* the maker's links and marks stay quiet: text colour and a hairline underline, full strength on hover */
-a.quiet { color: inherit; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); transition: color var(--ease), text-decoration-color var(--ease) }
+a.quiet { color: inherit; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 80%, transparent); transition: color var(--ease), text-decoration-color var(--ease) }
 a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor }
 .fpMark { flex: none; width: .75rem; height: .75rem; fill: currentColor; opacity: .6 }
 .madeBy .fpLogo { display: block; width: max-content; margin-top: .5rem; opacity: .5; transition: opacity var(--ease) }
@@ -107,11 +109,11 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 #panel { margin-left: .75rem }
 /* no box around the page: the views sit on the ground, aligned with the header, and thin rules divide them.
    clip, not hidden: nothing spills out, yet the box is no scroll area, so headings inside can stick to the screen */
-#main { min-width: 0; overflow: hidden; overflow: clip; container-type: inline-size }
+#main { min-width: 0; overflow: hidden; overflow: clip; overflow-clip-margin: 4px; container-type: inline-size }
 :is(#main, h1, h2, h3)[tabindex="-1"]:focus { outline: none }
 .view.page { padding: var(--page-pad) 0 3rem }
 /* the Wall and the Iceberg are zoomable figures: each fills the screen below the header and pans inside its own area */
-.view.fig { display: flex; flex-direction: column; height: max(18rem, calc(100dvh - var(--headH) - .625rem - 2px)); overflow: hidden }
+.view.fig { display: flex; flex-direction: column; height: max(18rem, calc(100vh - var(--headH) - .625rem - 2px)); height: max(18rem, calc(100dvh - var(--headH) - .625rem - 2px)); overflow: hidden }
 .view.page > h1 { font-size: var(--fs-7); line-height: 1.1; letter-spacing: -.03em }
 .view.page h2 { margin: 2.5rem 0 .875rem; font-size: var(--fs-6); letter-spacing: -.02em; scroll-margin-top: 4.5rem }
 .lead { max-width: 68ch; margin: .625rem 0 1.25rem; color: var(--ink-2); font-size: var(--fs-4); line-height: var(--lh-read); text-wrap: pretty }
@@ -134,6 +136,8 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .pill { min-height: 2rem; padding: .25rem .625rem; border-color: var(--line); background: var(--tint); color: var(--accent) }
 .segs { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: 1rem }
 .segs button[aria-pressed=true], .chip[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff }
+:is(.segs button[aria-pressed=true], .chip[aria-pressed=true], .keyBtn[aria-expanded=true]):hover { background: var(--brand-2); border-color: var(--brand-2); color: #fff }
+.keyBtn { min-height: 2.25rem; font-size: var(--fs-2) } .keyBtn[aria-expanded=true] { background: var(--brand); border-color: var(--brand); color: #fff }
 .chip b { color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums }
 .chip[aria-pressed=true] b { color: rgb(255 255 255 / 76%) }
 .chip[aria-pressed=true] .dot { outline: 1.5px solid #fff; outline-offset: 1px }
@@ -147,7 +151,7 @@ a.quiet:hover, a.quiet:focus-visible { color: var(--accent); text-decoration-col
 .ref { margin-left: .5rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: 400; letter-spacing: 0; white-space: nowrap }
 .ref.flush { margin-left: 0 }
 .lbl { margin: .875rem 0 0; color: var(--ink-3); font-size: var(--fs-1) }
-.linkBtn { display: inline-flex; align-items: center; gap: .3rem; padding: 0; border: 0; background: none; color: var(--ink-3); font-size: var(--fs-2); cursor: pointer }
+.linkBtn { display: inline-flex; align-items: center; gap: .3rem; min-height: 1.5rem; padding: 0; border: 0; background: none; color: var(--ink-3); font-size: var(--fs-2); cursor: pointer }
 .linkBtn .lab { text-decoration: underline; text-underline-offset: .2em }
 .linkBtn:hover { color: var(--accent) }
 .dot { display: inline-block; flex: none; width: .625rem; height: .625rem; border-radius: var(--r-xs); background: var(--s-app) }
@@ -228,28 +232,30 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .chartCard .sub { max-width: 70ch; margin: .375rem 0 0; color: var(--ink-2) }
 .fig1Host { min-height: 15rem }
 .fig1 { display: block; overflow: visible }
-.fig1:focus-visible { outline-offset: 4px }
+.fig1:focus-visible { outline-offset: 4px } .fig1:focus:not(:focus-visible) { outline: none }
 .fig1 .grid { stroke: var(--line) } .fig1 .axis { stroke: var(--line-2) } .fig1 .lead { stroke: var(--line-3) }
 .fig1 .tick { fill: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums }
 .fig1 .bar1 { fill: var(--c1); transition: fill var(--ease) } .fig1 .bar1.part { fill: url(#fig1hatch) }
 .fig1 .hBg { fill: #cfe6df } .fig1 .hFg { fill: var(--c1) }
 .fig1 .bar1.on, .fig1 .bar1.part.on { fill: var(--brand) }
 .fig1 .note { fill: var(--ink-2); font-size: 13px } .fig1 .big { fill: var(--ink); font-size: 14px; font-weight: var(--bold) }
-.fig1 .hit { fill: transparent; cursor: crosshair }
+.fig1 .hit { fill: transparent; cursor: crosshair; touch-action: pan-y }
+.slideHint { display: none; margin: .5rem 0 0 }
 .swatch { display: inline-block; width: .8em; height: .8em; margin-right: .5em; border-radius: 0; background: repeating-linear-gradient(45deg, var(--c1) 0 2px, #cfe6df 2px 4.5px); vertical-align: -.05em }
 .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem 2rem }
+html:lang(fr) .barBlock h4 { min-height: 4.2em }
 .barBlock h4 { min-height: 2.8em; margin: 0 0 .625rem; font-size: var(--fs-3); line-height: 1.4; letter-spacing: 0 }
 .bar { display: flex; gap: 2px; height: 1.5rem }
 .bar span { min-width: 4px } .bar span:first-child { border-radius: var(--r-xs) 0 0 var(--r-xs) } .bar span:last-child { border-radius: 0 var(--r-xs) var(--r-xs) 0 }
 .bar span:hover { filter: brightness(1.1) }
-.k0 { background: var(--c1) } .k1 { background: var(--c2) } .k2 { background: var(--c3); box-shadow: inset 0 0 0 1px #8f9b95 }
+.k0 { background: var(--c1) } .k1 { background: var(--c2) } .k2 { background: var(--c3); box-shadow: inset 0 0 0 1px #75817b }
 .legend { list-style: none; margin: .5rem 0 0; padding: 0; font-size: var(--fs-2) }
 .legend li { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; align-items: baseline; padding: .3rem 0; border-top: 1px solid var(--line) }
 .legend li:first-child { border-top: 0 }
 .legend i { align-self: center; width: .625rem; height: .625rem; border-radius: var(--r-xs) }
 .legend b { font-variant-numeric: tabular-nums }
 .readGrid { display: grid; grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: start }
-.rail { position: sticky; top: calc(var(--headH) + 1rem); max-height: calc(100dvh - var(--headH) - 2rem); overflow: auto; padding-right: .25rem; font-size: var(--fs-2); scrollbar-width: thin }
+.rail { position: sticky; top: calc(var(--headH) + 1rem); max-height: calc(100vh - var(--headH) - 2rem); max-height: calc(100dvh - var(--headH) - 2rem); overflow: auto; padding-right: .25rem; font-size: var(--fs-2); scrollbar-width: thin }
 .rail .railGrp { margin: 1.125rem 0 .375rem; color: var(--ink-3); font-size: var(--fs-1); font-weight: var(--bold) }
 .rail .railGrp:first-child { margin-top: 0 }
 .rail a { display: block; padding: .3rem .625rem; border-left: 2px solid var(--line); color: var(--ink-2); line-height: 1.35; text-decoration: none; transition: background-color var(--ease), color var(--ease) }
@@ -268,6 +274,8 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 /* ---------- laws table ---------- */
 .figBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .875rem; padding: 1rem 0 .75rem; border-bottom: 1px solid var(--line); background: var(--bg) }   /* on the page edge, its first row one step below the header, in every tool view */
 .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .375rem }
+.chips { display: contents }   /* on phones, a strip of its own (below) */
+.hiddenCols { display: none }
 .filters label { display: inline-flex; align-items: center; gap: .375rem; margin-left: .25rem; color: var(--ink-2); font-size: var(--fs-2) }
 .filters select { height: 2.25rem; max-width: 15rem; padding: 0 1.75rem 0 .625rem; border: 1px solid var(--line-3); border-radius: var(--r-sm); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2340544b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .5rem center / .75rem; font-size: var(--fs-2); appearance: none; cursor: pointer; transition: background-color var(--ease), border-color var(--ease), color var(--ease) }
 .filters select.on { border-color: var(--brand); background-color: var(--brand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: #fff }
@@ -296,16 +304,18 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 /* the sector names and number headings keep a readable width; Chinese may break between any two characters */
 #lawsTable :is(th, td):nth-child(2) { min-width: 7.5rem } #lawsTable th.n { min-width: 4.75em }
 #lawsTable thead button { width: 100%; padding: .625rem .75rem; border: 0; background: none; color: inherit; font-size: inherit; font-weight: var(--bold); text-align: inherit; white-space: normal; cursor: pointer; transition: background-color var(--ease) }
-#lawsTable thead button::after { content: ""; display: inline-block; width: .875em; height: .875em; margin-left: .25em; background: currentColor; opacity: .45; vertical-align: -.12em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat }
+#lawsTable thead button::after { content: ""; display: inline-block; width: .875em; height: .875em; margin-left: .25em; background: currentColor; opacity: .7; vertical-align: -.12em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.5l4-4 4 4M8 14.5l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat }
 #lawsTable th[aria-sort] button::after { opacity: 1 }
 #lawsTable th[aria-sort=ascending] button::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14.5l5-5 5 5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 14.5l5-5 5 5'/%3E%3C/svg%3E") }
 #lawsTable th[aria-sort=descending] button::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5 5 5-5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5 5 5-5'/%3E%3C/svg%3E") }
 #lawsTable thead button:hover { background: var(--tint-2) }
 #lawsTable thead button:focus-visible { outline-offset: -3px }
+/* a row reached with the keyboard is never left under the filters and headings that stay in place */
+#lawsTable tbody button { scroll-margin: calc(var(--barH, 3.5rem) + 3rem) 0 1rem }
 #lawsTable tbody tr { cursor: pointer; transition: background-color var(--ease) }
 #lawsTable tbody tr:hover { background: var(--tint) } #lawsTable tbody tr.current { background: var(--hi-soft) }
-#lawsTable td.law button { padding: 0; border: 0; background: none; color: var(--ink); font-weight: var(--bold); text-align: left; cursor: pointer }
-#lawsTable td.law small { display: block; margin-top: .125rem; color: var(--ink-3); font-size: var(--fs-1) }
+#lawsTable tbody th.law button { padding: 0; border: 0; background: none; color: var(--ink); font-weight: var(--bold); text-align: left; cursor: pointer }
+#lawsTable tbody th.law small { display: block; margin-top: .125rem; color: var(--ink-3); font-size: var(--fs-1) }
 #lawsTable td.clip > div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-2) }
 #lawsTable td.n { text-align: right; font-variant-numeric: tabular-nums }
 #lawsTable tr.empty { cursor: default } #lawsTable tr.empty:hover { background: none }
@@ -316,14 +326,20 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .zoomTools output { min-width: 3.2em; color: var(--ink-2); font-size: var(--fs-2); font-variant-numeric: tabular-nums; text-align: center }
 .zoomTools small { margin-right: .5rem; color: var(--ink-3); font-size: var(--fs-1) }
 .zoomTools :is(button, a) { white-space: nowrap }
-.zoomTools button:disabled { opacity: .4; pointer-events: none }
+.zoomTools button[aria-disabled=true] { opacity: .4; cursor: default }
 #iceSectors { margin: 0 }
 #iceSectors button { justify-content: center; min-width: 2.25rem }
-#iceName { color: var(--ink-2); font-size: var(--fs-2) }
+#iceName { color: var(--ink-2); font-size: var(--fs-2) } #iceName:empty { display: none }
+#iceKey { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .375rem 1.25rem; margin: 0; padding: .25rem 0; list-style: none; color: var(--ink-2); font-size: var(--fs-2) }
+#iceKey li { display: inline-flex; align-items: center; gap: .4rem } #iceKey .shades { color: var(--ink-3) }
+#iceKey .sw { display: inline-flex } #iceKey i { width: .8rem; height: .8rem }
 .figPort { flex: 1; min-height: 0; overflow: auto; background: #e6eae5; overscroll-behavior: contain; cursor: grab; scrollbar-color: #9caaa2 transparent }
 .figPort:focus-visible { outline-offset: -3px }
 .figPort.grabbing { cursor: grabbing }
 .figPage { position: relative; width: 100%; margin: 0 auto; background: #fff; user-select: none; box-shadow: 0 0 0 1px var(--line-2) }
+/* where an open record covers part of the figure: room to scroll its edge boxes into the part left free (app.js) */
+.figPage::before { content: ""; position: absolute; top: 100%; left: 0; width: 1px; height: var(--roomB, 0px) }
+.figPage::after { content: ""; position: absolute; top: 0; left: 100%; width: var(--roomR, 0px); height: 1px }
 .figPage svg { display: block; width: 100%; height: auto }
 .figPage .cellsLayer { position: absolute; inset: 0; pointer-events: none }
 .tile { display: block; position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none }
@@ -338,10 +354,10 @@ button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow
 .tile.current, .tile:focus-visible { z-index: 1; outline: 2px solid #112c27; outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--hi) }
 .stickyRow { position: sticky; top: 0; z-index: 4; height: 0; visibility: hidden }
 .stickyRow.on { visibility: visible }
-.stickyRow span { position: absolute; top: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-height: 2.9em; padding: .25em .3em; overflow: hidden; border-right: 1px solid rgb(255 255 255 / 18%); background: var(--brand); color: #fff; font-weight: var(--bold); line-height: 1.2; text-align: center }
+.stickyRow span { position: absolute; top: 0; min-height: var(--rowH, 0px); padding: .25em .3em; overflow: hidden; border-right: 1px solid rgb(255 255 255 / 18%); background: var(--brand); color: #fff; font-weight: var(--bold); line-height: 1.2; text-align: center }
 #notice { position: fixed; z-index: 60; left: 50%; bottom: 1.5rem; width: max-content; max-width: min(34rem, calc(100% - 2rem)); margin: 0; padding: .625rem 1rem; transform: translateX(-50%); border-radius: var(--r-md); background: #10221d; color: #fff; font-size: var(--fs-3); line-height: 1.45; box-shadow: var(--shadow-pop) }
 .view.fig.loading .figPort { cursor: progress }
-.view.fig.loading .figPort::before { content: "Loading the Governance Iceberg…"; position: sticky; top: 3rem; z-index: 5; display: block; width: max-content; margin: 3rem auto 0; padding: .75rem 1.25rem; border-radius: var(--r-md); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-pop) }
+.view.fig.loading .figPort::before { content: attr(data-loading); position: sticky; top: 3rem; z-index: 5; display: block; width: max-content; margin: 3rem auto 0; padding: .75rem 1.25rem; border-radius: var(--r-md); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-pop) }
 #failed h1 { font-size: var(--fs-7); line-height: 1.1 }
 #tip { position: fixed; z-index: 50; max-width: 22rem; padding: .5rem .75rem; border-radius: var(--r-sm); background: #10221d; color: #fff; font-size: var(--fs-2); line-height: 1.4; pointer-events: none; box-shadow: var(--shadow-pop) }
 #tip b { display: block; font-size: var(--fs-3) } #tip small { display: block; color: rgb(255 255 255 / 74%); font-size: var(--fs-1) }
@@ -388,7 +404,7 @@ ul.links { padding-left: 1.25rem; line-height: 2; overflow-wrap: anywhere }
 .pHead .crumbs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .375rem; color: var(--ink-3); font-size: var(--fs-2) }
 .pHead .crumbs button { padding: 0; border: 0; background: none; color: var(--accent); font-size: inherit; text-align: left; text-decoration: underline; text-underline-offset: .2em; cursor: pointer }
 .pHead > button { flex: none }
-.pBody { flex: 1; min-height: 0; overflow: auto; padding: 1.125rem clamp(1rem, 1.5vw, 1.375rem) 2.5rem; scroll-padding-top: 3.25rem; line-height: 1.55; scrollbar-color: var(--line-2) transparent }
+.pBody { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 1.125rem clamp(1rem, 1.5vw, 1.375rem) 2.5rem; scroll-padding-top: 3.25rem; line-height: 1.55; scrollbar-color: var(--line-2) transparent }
 .pBody h2 { margin: .625rem 0 .25rem; font-size: var(--fs-6); line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere }
 .pBody .refs { margin: 0 0 .75rem; color: var(--ink-2) }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: .875rem 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--line); overflow: hidden }
@@ -426,12 +442,13 @@ ul.mand > li { padding: .75rem 0; border-top: 1px solid var(--line) }
 .stack { display: grid; gap: .375rem; margin: .5rem 0 .75rem } .stack .pill { width: 100%; justify-content: flex-start }
 
 /* ---------- dialog ---------- */
-dialog { width: min(76rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0 1.5rem 1.5rem; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pop) }
+html:has(dialog[open]) { overflow: hidden }   /* the page stays still behind a dialog */
+dialog { width: min(76rem, calc(100% - 2rem)); overscroll-behavior: contain; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); padding: 0 1.5rem 1.5rem; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-pop) }
 dialog::backdrop { background: rgb(16 34 29 / 55%) }
 dialog > header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 -1.5rem 1.25rem; padding: .875rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--paper) }
 dialog h2 { font-size: var(--fs-5) }
 .chartScroll { overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff } .chartScroll img { display: block; width: 100%; height: auto }
-.chartScroll.actual { max-height: 65dvh } .chartScroll.actual img { width: auto; max-width: none }
+.chartScroll.actual { max-height: 65vh; max-height: 65dvh } .chartScroll.actual img { width: auto; max-width: none }
 
 /* ---------- wide main column: use the width with columns, never with longer lines ---------- */
 @container (min-width: 70rem) { #lawsTable thead button { white-space: nowrap } }
@@ -453,7 +470,10 @@ dialog h2 { font-size: var(--fs-5) }
   .finding .fRel { grid-column: 3; grid-row: 1 } .fRel > .lbl:first-child { margin-top: 0 }
 }
 /* ---------- narrower main column: drop table columns the panel already shows ---------- */
+@container (min-width: 34rem) { #lawsTable tbody th.law { min-width: 12rem } }
+@container (min-width: 56rem) and (max-width: 70rem) { #lawsTable tbody th.law { min-width: 9rem } }
 @container (max-width: 56rem) {
+  .hiddenCols { display: block }
   #lawsTable { min-width: 0 }
   #lawsTable :is(th, td):nth-child(4), #lawsTable :is(th, td):nth-child(5) { display: none }
 }
@@ -476,11 +496,14 @@ dialog h2 { font-size: var(--fs-5) }
   #views { order: 2; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent) }
   #searchBox { order: 3; flex-basis: 100%; max-width: none; margin-left: 0 }
   #qHint { display: none }
-  .filters, #iceSectors, .subnav { flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none }
+  /* a strip that goes on to the right fades there; the sector menu and the count stay outside it, always in sight */
+  .chips { display: flex; flex: 1 1 16rem; gap: .375rem }
+  .chips, #iceSectors, .subnav { flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding-right: 2rem; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent) }
+  .filters { flex: 1 1 100%; min-width: 0 }
   /* the sector and the number of entries come first, so a filtered list says so on the first screen */
-  .filters label { order: -2; margin-left: 0 } .filters select { max-width: 9.5rem } .filters output { order: -1; margin-right: .375rem }
+  .filters label { order: -2; margin-left: 0 } .filters select { max-width: 12rem } .filters output { order: -1; margin-right: .375rem }
   #chartFull table.data.num :is(th, td) { padding-inline: .5rem; white-space: normal }   /* words wrap, so the numbers stay on the screen */
-  .filters > *, #iceSectors > *, .subnav > *, #views a { flex: none; white-space: nowrap }
+  .chips > *, #iceSectors > *, .subnav > *, #views a { flex: none; white-space: nowrap }
   .credits { grid-template-columns: minmax(0, 1fr); gap: .125rem }
   .credits dd { margin-bottom: .75rem }
   .stats { grid-template-columns: minmax(0, 1fr) } .stats a, .stats a + a { padding: .875rem 0 1rem; border-left: 0 }
@@ -490,7 +513,7 @@ dialog h2 { font-size: var(--fs-5) }
   .intro .lead { font-size: var(--fs-3); line-height: 1.55 }
   .figBar .csv { margin-left: 0 }
   .facts { grid-template-columns: minmax(0, 1fr) }
-  #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 62dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
+  #panel { top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: 62vh; height: 62dvh; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -12px 40px rgb(20 43 37 / 20%); animation-name: slideUp }
 }
 @media (max-width: 760px), (max-height: 560px) { #v-laws .figBar, #lawsTable thead th, .subnav, .pNav { position: static } }
 /* small or short screens (phones, landscape, 200 to 400% zoom): the header scrolls away with the page too,
@@ -499,7 +522,7 @@ dialog h2 { font-size: var(--fs-5) }
   #stage { display: block; flex: none }
   #main { overflow: visible }
   #v-laws { overflow-x: auto }   /* a few pixels of table too wide for the narrowest phones scroll inside the view, not the page */
-  .view.fig { height: max(18rem, 100dvh) }
+  .view.fig { height: max(18rem, 100vh); height: max(18rem, 100dvh) }
   .rail { max-height: none }
   #panel { position: fixed; z-index: 40 }
 }
@@ -512,7 +535,7 @@ dialog h2 { font-size: var(--fs-5) }
 /* wide, tall screens: the details panel is a column beside the page that stays in sight while the page scrolls;
    a long record scrolls inside it */
 @media (min-width: 1100px) and (min-height: 561px) {
-  #panel { position: sticky; top: var(--headH); align-self: start; height: calc(100dvh - var(--headH) - .625rem) }
+  #panel { position: sticky; top: var(--headH); align-self: start; height: calc(100vh - var(--headH) - .625rem); height: calc(100dvh - var(--headH) - .625rem) }
 }
 @media (max-height: 560px) and (min-width: 761px) {
   #panel { top: 0; right: 0; bottom: 0; height: auto; width: min(100%, 30rem); border-radius: 0 }
@@ -524,9 +547,14 @@ dialog h2 { font-size: var(--fs-5) }
   #searchBox { flex-basis: 10rem }
 }
 @media (pointer: coarse) {
-  #views a { padding-block: .7rem } .pill { min-height: 2.5rem } .pNav button { padding: .5rem .8rem }
+  #views a { padding-block: .7rem } :is(.btn, .chip, .pill, .segs button, .keyBtn, .zoomTools a, .pNav button, .filters .clear, .linkBtn) { min-height: 2.75rem } .pNav button { padding: .5rem .8rem }
+  :is(.iconBtn, .zoomTools button, .langSwitch button) { min-width: 2.75rem; min-height: 2.75rem } #q, .filters select { height: 2.75rem }
+  .slideHint { display: block }
   .pHead > button { min-height: 2.75rem } .rail a, #results a { padding-block: .6rem } #qHint { display: none }
 }
+/* a browser too old for the guide's code never removes this message (app.js does); it shows only if the start takes long */
+#tooOld { visibility: hidden; max-width: 76ch; margin: 1rem 0; padding: .75rem 1rem; border-left: 3px solid var(--accent); background: var(--tint); position: absolute; animation: showLate 0s 12s forwards !important }
+@keyframes showLate { to { visibility: visible; position: static } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 @media (forced-colors: active) { .tile.match, .tile.current { outline: 2px solid Highlight } }
 
@@ -536,12 +564,13 @@ dialog h2 { font-size: var(--fs-5) }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
   body, #wrap, #stage, #main, .view { display: block; height: auto; overflow: visible }
   #wrap { max-width: none; padding: 0 } #main { border: 0 }
-  #bar, .figBar .filters, .figBar .segs, .figBar .csv, #iceName, .zoomTools, .stickyRow, .subnav, .rail, #tip, .tabs, .skip, .pHead, .pNav, .pActions, .linkBtn { display: none !important }
+  #bar, .figBar .filters, .figBar .segs, .figBar .csv, #iceName, .zoomTools, .stickyRow, .subnav, .rail, #tip, .tabs, .skip, .slideHint, .hiddenCols, .keyBtn, #tooOld, #tableSegs button[aria-pressed=false], .pHead, .pNav, .pActions, .linkBtn { display: none !important }
   .figBar { display: block; position: static !important; border: 0 }
   .finding, .note { content-visibility: visible; break-inside: avoid }
   .readGrid, .finding, #srcBody, #charts, .intro, #tableBody { display: block }
   .fig1 .hit, .qIcon { display: none }
   #lawsTable { min-width: 0; font-size: .7rem } #lawsTable thead th { position: static }
+  #lawsTable :is(th, td) { display: table-cell !important }   /* a sheet of paper gets every column, however narrow */
   .facts .v, #lawsTable td.clip > div { display: block; -webkit-line-clamp: none; overflow: visible }
   .view.fig, .figPort { display: block; overflow: visible } .figPage { width: 100% !important; box-shadow: none }
   #panel:not([hidden]) { display: block !important; position: static; width: auto; height: auto; border: 0; overflow: visible; box-shadow: none; animation: none }

@@ -41,6 +41,16 @@
       "body": 479
     },
     "laws": 171,
-    "mandates": 677
+    "mandates": 677,
+    "files": {
+      "ceps/Dataset_112026-Policy-overview.pdf": "a4a4d7300d1075fc69236adbc7ba25d2fbd535ccca8d77451e856af38c3408b3",
+      "ceps/Figure-2-Green-Wall.pdf": "fd1fd60c1fd83e35cf13c0a66d2aedfdbb4da48a8b72c7c73f8d490147fbceb5",
+      "ceps/Figure-3-Governance-Iceberg.pdf": "004ddf6405746f111da55e12526ca87b5ad2026e6a14f5b734069429fc232124",
+      "ceps/Dataset-of-EU-Digital-Laws-November-2026.xlsx": "bed7e833beb9570f534417517d383d5675ff79bb697033258fc4cb5fc0e8d607",
+      "source/data/cells.json": "72d2b06041ce01fa8903a40156e18a112e3acd5f29f08d844c6253b7db6c187f",
+      "source/data/iceberg.json": "8a71734a7361cd96dd8a079cb008c71e6e60ca9e8de62d2f254b23164897543a",
+      "source/data/policy.json": "92ec063acf1f84ed7efd7239b7c3e14e856907a7dd45cb4782fe0ebfcacf7db2",
+      "source/data/workbook.json": "df9000c95a5c4fc2eac09107b8814be5111fcb8aa222b7b799715117697fb391"
+    }
   }
 }

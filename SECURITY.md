@@ -14,4 +14,4 @@ Please include:
 
 ## Versions
 
-Only the latest version is maintained. The guide's main address always serves it: https://www.futureproofsolutions.fr/eu-digital-policy/guide
+Only the latest version is maintained. The guide's main address serves the maintained version: https://www.futureproofsolutions.fr/eu-digital-policy/guide

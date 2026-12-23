@@ -1,11 +1,18 @@
 // Builds ../index.html from the files in this folder.   Usage: node source/build.js
 // Everything is inlined (styles, fonts, figures, data, script) so the page works as one file
 // next to the ceps/ folder, online or opened from disk.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), { createHash } = require('crypto');
 const here = __dirname, root = path.join(here, '..');
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const meta = JSON.parse(read('meta.json'));
-for (const f of meta.companions) if (!fs.existsSync(path.join(root, f))) throw new Error('missing companion file ' + f);
+// the four CEPS files must be the ones CEPS published for this edition, byte for byte, and the data files the reviewed ones
+// (meta.json "expect.files"); after an intended change to a data file, enter the new SHA-256 the message gives
+for (const f of meta.companions) if (!meta.expect.files[f]) throw new Error('meta.json expect.files lacks ' + f);
+for (const [f, want] of Object.entries(meta.expect.files)) {
+  if (!fs.existsSync(path.join(root, f))) throw new Error('missing file ' + f);
+  const got = createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex');
+  if (got !== want) throw new Error(f + ' is not the recorded file: its SHA-256 is ' + got + ', meta.json has ' + want);
+}
 
 const data = f => {
   const t = read('data/' + f).trim();
@@ -40,6 +47,34 @@ const data = f => {
   }
   for (const s of P.sections) { for (const l of s.laws) say(isEntry(l), 'a finding names a missing entry ' + l); for (const b of s.bodies) say(ids.has(b), 'a finding names a missing box ' + b); }
   for (const n of P.comparisons) for (const l of n.laws || []) say(isEntry(l), 'a note names a missing entry ' + l);
+  // every other reference from one data file to another
+  const byBox = new Map(I.tiles.map(t => [t.id, t])), entryOf = t => I.joins[t.id]?.law;
+  for (const t of I.tiles) {
+    say(!!I.joins[t.id], t.id + ' has no join');
+    if (t.kind === 'group') say(I.tiles.some(l => l.kind === 'law' && entryOf(l) === entryOf(t)), t.id + ' has no law box');
+    if (t.kind === 'body') { const own = new Set((W.tiles[entryOf(byBox.get(t.group) || t)]?.governance || []).map(g => g.ref)); for (const r of I.joins[t.id]?.refs || []) say(own.has(r), t.id + ' joins ' + r + ', a record of another law'); }
+  }
+  for (const id of Object.keys(I.joins)) say(ids.has(id), 'a join for a missing box ' + id);
+  for (const f of I.flags) {
+    if (f.tile) say(ids.has(f.tile), 'a flag names a missing box ' + f.tile);
+    if (f.law != null) say(isEntry(f.law), 'a flag names a missing entry ' + f.law);
+    if (f.ref) say(govRefs.has(f.ref) || f.ref === 'K99', 'a flag names a missing record ' + f.ref);   // K99 is Table 4's cell of totals
+  }
+  for (const [k, list] of Object.entries(I.bodyMentions)) { say(isEntry(+k), 'bodyMentions names a missing entry ' + k); for (const b of list) say(ids.has(b), 'bodyMentions names a missing box ' + b); }
+  for (const n of P.comparisons) { for (const x of n.findings || []) say(P.sections.some(s => s.number === x), 'a note names a missing finding ' + x); for (const x of n.passages || []) say(P.sections[x] && !P.sections[x].number, 'a note names a missing passage ' + x); }
+  // the arithmetic of the figures and tables, and the three numbers written into the page
+  const F1 = P.charts['1'], rows = F1.tables[1].rows, num = v => String(v).split('+').reduce((a, x) => a + Number(x), 0), sum = (r, n) => r.reduce((a, x) => a + num(x[n]), 0);
+  say(rows.length === F1.series.years.length && rows.every((r, i) => parseInt(r[0], 10) === F1.series.years[i] && r[2] === F1.series.cumulative[i] && r[2] === (i ? rows[i - 1][2] : 0) + r[1]), 'Figure 1: a year does not add up');
+  say(F1.series.cumulative.at(-1) === e.laws, 'Figure 1 ends at ' + F1.series.cumulative.at(-1));
+  const revised = Number(P.tables[0].parts[0].rows[1][1]), pending = Number(P.tables[0].parts[0].rows[2][1]);
+  const totals = [e.laws, revised, pending, e.laws, revised];
+  P.charts['4'].tables.forEach((x, j) => say(sum(x.rows, 1) === totals[j], 'Figure 4, table ' + (j + 1) + ' adds to ' + sum(x.rows, 1) + ', expected ' + totals[j]));
+  [...P.tables[3].parts, ...P.tables[4].parts].forEach((x, j) => say(JSON.stringify(x.rows) === JSON.stringify(P.charts['4'].tables[j].rows), 'the overview table and Figure 4 differ: ' + x.title));
+  const T2 = P.tables[1].parts[0].rows, T3 = P.tables[2].parts[0].rows;
+  say(sum(T2.slice(0, -1), 1) === e.mandates && T2.at(-1)[1] === e.mandates, 'Table 2: the mandates add to ' + sum(T2.slice(0, -1), 1));
+  say(sum(T3.slice(0, -1), 1) === T3.at(-1)[1], 'the Commission functions add to ' + sum(T3.slice(0, -1), 1));
+  const shown = [...read('shell.html').matchAll(/<strong>(\d+)<\/strong>/g)].map(x => +x[1]);
+  say(shown.join() === [e.laws, revised, e.mandates].join(), 'the key figures on the opening page read ' + shown.join(', '));
   // shared links name laws and bodies (app.js): the names must be unique
   const slug = v => v.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
   const lawSlugs = entries.map(i => slug(W.tiles[i].law.text.split('\n')[0]));
@@ -204,7 +239,7 @@ ${read('styles.css')}
 <body>
 ${sprite}
 ${tShell(fill(read('shell.html'))).split('{{LOGO}}').join(inlineMark)}
-<div id="statusDefs">
+<div id="statusDefs" lang="en" hidden>
 ${read('figures/status-definitions.html')}
 </div>
 <template id="wallTpl">

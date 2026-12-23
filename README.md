@@ -4,7 +4,7 @@
 
 EU Digital Policy is an independent, interactive guide to the CEPS dataset of EU digital legislation (Zenner and Marcus, 2026, Fifth Edition). It shows which EU digital laws apply, which are marked for revision and which bodies govern them, each with its source: 171 applicable laws, the 677 governance mandates attached to them, and each law's impact-assessment and evaluation record.
 
-It is intended for lawyers, compliance officers, regulators, policy analysts, researchers and journalists, and is free to use: it opens in any browser, with no account or installation, in English, French and Simplified Chinese.
+It is intended for lawyers, compliance officers, regulators, policy analysts, researchers and journalists, and is free to use: it opens in any current browser, with no account or installation, in English, French and Simplified Chinese.
 
 **[Open the guide](https://www.futureproofsolutions.fr/eu-digital-policy/guide)** · [Ouvrir en français](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr) · [打开中文版](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh) · [Download for offline use](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [Cite or reuse](#citation-and-reuse)
 
@@ -50,7 +50,7 @@ The dataset sorts EU digital legislation into twelve sectors, from research and 
 - **Law records:** status as of 20 October 2026 in both CEPS wordings (Figure 2 and workbook Table 1), workbook entry, impact assessment, evaluation, governance records, Iceberg bodies, connected laws, the relevant passages of the policy overview, and any discrepancy between sources.
 - **Body records:** institutional type, shading and badge in the figure, law group, connected laws and the passages that mention the body.
 - **Search:** laws, bodies, findings and tables by name, acronym (GDPR) or act number (2016/679). Accents and case are ignored, and a misspelt query falls back to the closest match. The French and Chinese versions also match English names.
-- **Links and citations:** the view, filters, sort order and open record are part of the address, so any state of the page can be bookmarked or shared; a record's link carries the name of the law or body. **Copy citation** returns the dataset's citation with the record's exact place in it (workbook cell, figure or page), the data date and the link.
+- **Links and citations:** the view, filters, sort order and open record are part of the address, so a view can be bookmarked or shared as it stands; a record's link carries the name of the law or body. **Copy citation** returns the dataset's citation with the record's exact place in it (workbook cell, figure or page), the data date where it applies, and the link.
 - **CSV export:** the Laws table as displayed, with its filters and sort order and each row's workbook cell and links. The file is UTF-8 with a byte-order mark, so spreadsheets display French and Chinese text correctly, and cells that a spreadsheet could read as formulas are neutralised.
 - **Print:** a print layout headed by the record's link, the data date and the print date.
 
@@ -69,9 +69,9 @@ Download the offline archive from the [latest release](https://github.com/Bo-deb
 
 ## Data integrity
 
-- The workbook text shown in the guide was compared cell by cell with this edition of the CEPS workbook: 158 law, 150 impact-assessment, 133 evaluation and 637 governance records, with no differences. Status labels match both the workbook's colour coding and Figure 2.
-- Every build validates the edition's totals and every cross-reference between the data files.
-- Every published version passes 133 automated checks in a headless browser across the three languages, covering layout at phone, laptop and desktop widths, search, the language switch, CSV export, printing, and French and Chinese typography.
+- The workbook text shown in the guide was compared cell by cell with this edition of the CEPS workbook: 158 law, 150 impact-assessment, 133 evaluation and 637 governance records (131 law-group headings and 506 bodies), with no differences. Status labels match both the workbook's colour coding and Figure 2.
+- Every build validates the edition's totals, the arithmetic of the figures and tables and the cross-references between the data files, and confirms that the CEPS files are the published ones (SHA-256).
+- Every published version passes 141 automated checks in a headless browser across the three languages, covering layout at phone, laptop and desktop widths, keyboard and touch use, search, the language switch, CSV export, printing, and French and Chinese typography.
 - The page makes no external requests and works offline.
 
 ## Citation and reuse

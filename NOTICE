@@ -10,8 +10,8 @@ The rest of this repository is under other terms:
 - The guide's own text (the summaries of the policy overview, the discrepancy
   notes and the cross-references) is under CC BY 4.0.
 - The CEPS material (workbook records, figures, tables and the files in ceps/)
-  stays under the CEPS dataset terms. It is not produced, reviewed or endorsed
-  by CEPS.
+  stays under the CEPS dataset terms. EU Digital Policy is not produced,
+  reviewed or endorsed by CEPS.
 - The typefaces, Schibsted Grotesk (source/fonts/OFL-Schibsted-Grotesk.txt)
   and FP Display, Futureproof Solutions' cut of Bricolage Grotesque
   (source/fonts/OFL-Bricolage-Grotesque.txt), are under the SIL Open Font
@@ -19,4 +19,4 @@ The rest of this repository is under other terms:
 - The Futureproof Solutions marks (the FP mark and icons) are not covered by
   the licences above.
 
-README.md (Credits and licences) gives the terms for each part.
+README.md (Citation and reuse) gives the terms for each part.

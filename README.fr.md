@@ -4,7 +4,7 @@
 
 EU Digital Policy est un guide interactif et indépendant de l’ensemble de données du CEPS sur le droit numérique de l’UE (Zenner et Marcus, 2026, cinquième édition). Il indique, sources à l’appui, quels actes numériques de l’UE s’appliquent, lesquels sont signalés pour révision et quels organes en assurent la gouvernance : 171 actes applicables, les 677 mandats de gouvernance qui s’y rattachent et, pour chaque acte, son analyse d’impact et son évaluation.
 
-Il s’adresse aux avocats, aux juristes d’entreprise et aux responsables de la conformité, aux autorités de régulation, aux analystes des politiques publiques, aux chercheurs et aux journalistes. Son accès est gratuit : il s’ouvre dans tout navigateur, sans compte ni installation, en français, en anglais et en chinois simplifié.
+Il s’adresse aux avocats, aux juristes d’entreprise et aux responsables de la conformité, aux autorités de régulation, aux analystes des politiques publiques, aux chercheurs et aux journalistes. Son accès est gratuit : il s’ouvre dans tout navigateur à jour, sans compte ni installation, en français, en anglais et en chinois simplifié.
 
 **[Ouvrir le guide en français](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr)** · [Open in English](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=en) · [打开中文版](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=zh) · [Télécharger la version hors ligne](https://github.com/Bo-debug-netizen/eu-digital-policy/releases/latest) · [Citer ou réutiliser](#citation-et-réutilisation)
 
@@ -52,7 +52,7 @@ L’ensemble de données répartit la législation numérique de l’UE en douze
 - **Fiches des actes :** le statut au 20 octobre 2026 dans les deux libellés du CEPS (figure 2 et tableau 1 du classeur), le titre officiel publié sur EUR-Lex, l’entrée du classeur, l’analyse d’impact, l’évaluation, les fiches de gouvernance, les organes du Governance Iceberg, les actes liés, les passages de la présentation des politiques qui concernent l’acte et, le cas échéant, les écarts entre les sources.
 - **Fiches des organes :** le type institutionnel, la trame et la pastille dans la figure, le groupe d’actes, les actes liés et les passages qui mentionnent l’organe.
 - **Recherche :** actes, organes, constats et tableaux, par nom, sigle (RGPD) ou numéro d’acte (2016/679). La recherche ne tient compte ni des accents ni de la casse et, en cas de faute de frappe, retient la correspondance la plus proche. Elle porte aussi sur les noms anglais.
-- **Liens et citations :** la vue, les filtres, l’ordre de tri et la fiche ouverte figurent dans l’adresse, si bien que tout état de la page peut être mis en favori ou partagé ; le lien d’une fiche porte le nom de l’acte ou de l’organe. **Copier la citation** fournit la citation de l’ensemble de données, complétée par l’emplacement exact de la fiche (cellule du classeur, figure ou page), la date des données et le lien.
+- **Liens et citations :** la vue, les filtres, l’ordre de tri et la fiche ouverte figurent dans l’adresse, si bien qu’une vue peut être mise en favori ou partagée telle quelle ; le lien d’une fiche porte le nom de l’acte ou de l’organe. **Copier la citation** fournit la citation de l’ensemble de données, complétée par l’emplacement exact de la fiche (cellule du classeur, figure ou page), le cas échéant la date des données, et le lien.
 - **Export CSV :** le tableau des actes tel qu’il est affiché, avec ses filtres et son ordre de tri, ainsi que la cellule du classeur et les liens de chaque ligne. Le fichier est encodé en UTF-8 avec indicateur d’ordre des octets (BOM), de sorte que les tableurs affichent correctement les accents et le chinois, et les cellules qu’un tableur pourrait interpréter comme des formules sont neutralisées.
 - **Impression :** une mise en page d’impression dont l’en-tête indique le lien de la fiche, la date des données et la date d’impression.
 
@@ -71,9 +71,9 @@ Téléchargez l’archive hors ligne de la [dernière version publiée](https://
 
 ## Intégrité des données
 
-- Le texte du classeur affiché dans le guide a été comparé cellule par cellule au classeur du CEPS de la présente édition : 158 fiches d’actes, 150 d’analyses d’impact, 133 d’évaluations et 637 de gouvernance, sans aucune différence. Les libellés de statut correspondent à la fois au code couleur du classeur et à la figure 2.
-- Chaque compilation vérifie les totaux de l’édition et tous les renvois entre les fichiers de données.
-- Chaque version publiée passe 133 contrôles automatisés dans un navigateur sans interface, dans les trois langues : mise en page sur téléphone, ordinateur portable et grand écran, recherche, sélecteur de langue, export CSV, impression, typographie française et chinoise.
+- Le texte du classeur affiché dans le guide a été comparé cellule par cellule au classeur du CEPS de la présente édition : 158 fiches d’actes, 150 d’analyses d’impact, 133 d’évaluations et 637 de gouvernance (131 intitulés de groupes d’actes et 506 organes), sans aucune différence. Les libellés de statut correspondent à la fois au code couleur du classeur et à la figure 2.
+- Chaque compilation vérifie les totaux de l’édition, les calculs des figures et des tableaux et les renvois entre les fichiers de données, et confirme que les fichiers du CEPS sont ceux qu’il a publiés (SHA-256).
+- Chaque version publiée passe 141 contrôles automatisés dans un navigateur sans interface, dans les trois langues : mise en page sur téléphone, ordinateur portable et grand écran, utilisation au clavier et au toucher, recherche, sélecteur de langue, export CSV, impression, typographie française et chinoise.
 - La page n’adresse aucune requête à l’extérieur et fonctionne hors ligne.
 
 ## Citation et réutilisation
