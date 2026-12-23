@@ -10,13 +10,13 @@ Il s’adresse aux avocats, aux juristes d’entreprise et aux responsables de l
 
 [![EU Digital Policy, en anglais, en français et en chinois : 171 actes applicables, 89 signalés pour révision, 677 mandats de gouvernance](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide?lang=fr)
 
-**Date des données :** 20 octobre 2026 (ensemble de données du CEPS, cinquième édition) · **Dernière mise à jour du guide :** 19 décembre 2026
+**Date des données :** 20 octobre 2026 (ensemble de données du CEPS, cinquième édition) · **Dernière mise à jour du guide :** 23 décembre 2026
 
 *Version française du README. En cas de divergence, la [version anglaise](README.md) fait foi.*
 
 ## Objet et limites
 
-L’ensemble de données du CEPS recense la législation numérique de l’UE dans une présentation des politiques, un classeur et deux grandes figures, le Green Wall et le Governance Iceberg. EU Digital Policy les réunit sur une seule page, que l’on peut interroger, citer et consulter hors ligne. Chaque acte ouvre une fiche qui rassemble son statut, son entrée dans le classeur, son analyse d’impact, son évaluation, les organes chargés de sa gouvernance, les actes liés et les passages de la présentation des politiques qui le concernent.
+L’ensemble de données du CEPS recense la législation numérique de l’UE en plusieurs composantes. EU Digital Policy en réunit quatre, la présentation des politiques, le classeur et deux grandes figures (le Green Wall et le Governance Iceberg), sur une seule page, que l’on peut interroger, citer et consulter hors ligne. Chaque acte ouvre une fiche qui rassemble son statut, son entrée dans le classeur, son analyse d’impact, son évaluation, les organes chargés de sa gouvernance, les actes liés et les passages de la présentation des politiques qui le concernent. Le CEPS expose ses règles de comptage et de classement dans un [document méthodologique](https://cdn.ceps.eu/2026/11/Dataset_112026-Explaining-the-methodology.pdf) distinct, en anglais, qui n’est pas inclus ici.
 
 Ce guide indépendant n’est ni une publication du CEPS ou de l’Union européenne, ni un conseil juridique. Il présente les données au 20 octobre 2026 et ne suit pas les évolutions ultérieures. Il reproduit les contenus du CEPS tels qu’ils ont été publiés : lorsque la présentation des politiques, le classeur et les figures divergent, il donne les deux versions dans une note intitulée **Note du guide** et ne corrige jamais la source.
 
@@ -73,7 +73,7 @@ Téléchargez l’archive hors ligne de la [dernière version publiée](https://
 
 - Le texte du classeur affiché dans le guide a été comparé cellule par cellule au classeur du CEPS de la présente édition : 158 fiches d’actes, 150 d’analyses d’impact, 133 d’évaluations et 637 de gouvernance, sans aucune différence. Les libellés de statut correspondent à la fois au code couleur du classeur et à la figure 2.
 - Chaque compilation vérifie les totaux de l’édition et tous les renvois entre les fichiers de données.
-- Chaque version publiée passe 122 contrôles automatisés dans un navigateur sans interface, dans les trois langues : mise en page sur téléphone, ordinateur portable et grand écran, recherche, sélecteur de langue, export CSV, impression, typographie française et chinoise.
+- Chaque version publiée passe 133 contrôles automatisés dans un navigateur sans interface, dans les trois langues : mise en page sur téléphone, ordinateur portable et grand écran, recherche, sélecteur de langue, export CSV, impression, typographie française et chinoise.
 - La page n’adresse aucune requête à l’extérieur et fonctionne hors ligne.
 
 ## Citation et réutilisation

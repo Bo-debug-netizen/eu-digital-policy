@@ -276,6 +276,7 @@ table.data.num tr > :not(:first-child) { text-align: right; font-variant-numeric
 .filters .clear:hover { text-decoration: underline }
 .filters output { color: var(--ink-3); font-size: var(--fs-2); font-variant-numeric: tabular-nums }
 .filters output.none { color: var(--warn); font-weight: var(--bold) }
+.unitNote { flex-basis: 100%; margin: 0; color: var(--ink-3); font-size: var(--fs-1); line-height: 1.45 } #v-laws .unitNote { grid-column: 1 / -1 } #v-wall .unitNote { order: 1 }
 .figBar .csv { margin-left: auto }
 .lawsHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; min-width: 0 }
 #lawsTitle { font-size: var(--fs-5) }
@@ -330,9 +331,9 @@ button.tile { cursor: pointer; pointer-events: auto }
 button.tile:hover { outline: 1px solid #16362d; outline-offset: -1px; box-shadow: inset 0 0 0 2px #fff9e6 }
 /* One rule for "not selected": anything outside the current filter, sector or search goes grey.
    The item whose details are open (.current) and what belongs to it (.rel) never does. */
-.tile:is(.dim, .miss):not(.current, .rel) { background: rgb(255 255 255 / 80%) }
+.tile:is(.dim, .miss):not(.current, .rel) { background: rgb(228 228 228 / 88%) }   /* a neutral grey: a white wash turned them into the legend's pale green */
 .tile:is(.dim, .miss):not(.current, .rel):hover { background: rgb(255 255 255 / 45%) }
-.tile.rel { z-index: 1; outline: 1px solid #112c27; outline-offset: -1px; background: rgb(255 226 161 / 38%); box-shadow: inset 0 0 0 2px var(--hi) }
+.tile.rel { z-index: 1; outline: 1px solid #112c27; outline-offset: -1px; box-shadow: inset 0 0 0 2px var(--hi) }   /* a ring only: the colour under it says what type of body it is */
 .tile.match { background: rgb(255 214 110 / 28%); box-shadow: inset 0 0 0 2px #ffb92e }
 .tile.current, .tile:focus-visible { z-index: 1; outline: 2px solid #112c27; outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--hi) }
 .stickyRow { position: sticky; top: 0; z-index: 4; height: 0; visibility: hidden }
@@ -476,6 +477,9 @@ dialog h2 { font-size: var(--fs-5) }
   #searchBox { order: 3; flex-basis: 100%; max-width: none; margin-left: 0 }
   #qHint { display: none }
   .filters, #iceSectors, .subnav { flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none }
+  /* the sector and the number of entries come first, so a filtered list says so on the first screen */
+  .filters label { order: -2; margin-left: 0 } .filters select { max-width: 9.5rem } .filters output { order: -1; margin-right: .375rem }
+  #chartFull table.data.num :is(th, td) { padding-inline: .5rem; white-space: normal }   /* words wrap, so the numbers stay on the screen */
   .filters > *, #iceSectors > *, .subnav > *, #views a { flex: none; white-space: nowrap }
   .credits { grid-template-columns: minmax(0, 1fr); gap: .125rem }
   .credits dd { margin-bottom: .75rem }

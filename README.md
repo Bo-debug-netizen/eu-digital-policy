@@ -10,11 +10,11 @@ It is intended for lawyers, compliance officers, regulators, policy analysts, re
 
 [![EU Digital Policy, in English, French and Chinese: 171 applicable laws, 89 marked for revision, 677 governance mandates](social-card.png)](https://www.futureproofsolutions.fr/eu-digital-policy/guide)
 
-**Data as of:** 20 October 2026 (CEPS dataset, Fifth Edition) · **Guide last updated:** 19 December 2026
+**Data as of:** 20 October 2026 (CEPS dataset, Fifth Edition) · **Guide last updated:** 23 December 2026
 
 ## Scope and limitations
 
-The CEPS dataset maps EU digital legislation across a policy overview, a workbook and two large-format figures, the Green Wall and the Governance Iceberg. EU Digital Policy brings them together on a single page that can be searched, cited and used offline. Each law opens a record that combines its status, workbook entry, impact assessment, evaluation, governing bodies, connected laws and the passages of the policy overview that discuss it.
+The CEPS dataset maps EU digital legislation in several components. EU Digital Policy brings four of them, the policy overview, the workbook and two large-format figures (the Green Wall and the Governance Iceberg), together on a single page that can be searched, cited and used offline. Each law opens a record that combines its status, workbook entry, impact assessment, evaluation, governing bodies, connected laws and the passages of the policy overview that discuss it. CEPS sets out its counting and classification rules in a separate [Methodology Paper](https://cdn.ceps.eu/2026/11/Dataset_112026-Explaining-the-methodology.pdf), which is not included here.
 
 The guide is an independent companion. It is not a CEPS or EU publication and does not constitute legal advice. It reflects the data as of 20 October 2026 and does not track later developments. CEPS material is reproduced as published: where the policy overview, the workbook and the figures disagree, the guide shows both readings in a note labelled **Guide's note** and never corrects the source.
 
@@ -71,7 +71,7 @@ Download the offline archive from the [latest release](https://github.com/Bo-deb
 
 - The workbook text shown in the guide was compared cell by cell with this edition of the CEPS workbook: 158 law, 150 impact-assessment, 133 evaluation and 637 governance records, with no differences. Status labels match both the workbook's colour coding and Figure 2.
 - Every build validates the edition's totals and every cross-reference between the data files.
-- Every published version passes 122 automated checks in a headless browser across the three languages, covering layout at phone, laptop and desktop widths, search, the language switch, CSV export, printing, and French and Chinese typography.
+- Every published version passes 133 automated checks in a headless browser across the three languages, covering layout at phone, laptop and desktop widths, search, the language switch, CSV export, printing, and French and Chinese typography.
 - The page makes no external requests and works offline.
 
 ## Citation and reuse

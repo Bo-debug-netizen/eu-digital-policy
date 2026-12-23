@@ -104,7 +104,7 @@ async function run(wsUrl) {
       viewOverflow: view && !view.classList.contains('fig') ? view.scrollWidth - view.clientWidth : 0,
       panel: panel.hidden ? null : (document.querySelector('#pBody h2') || {}).textContent,
       panelText: panel.hidden ? '' : document.getElementById('pBody').innerText,
-      rows: document.querySelectorAll('#lawsTable tbody tr:not(.empty)').length,
+      rows: document.querySelectorAll('#lawsTable tbody tr:not(.empty)').length, intro: (document.querySelector('.stats') || {}).innerText || '',
       foot: document.getElementById('foot').innerText };
   })()`;
   const count = (status, sector) => cells.filter((c, i) => c.status && (!status || c.status === status) &&
@@ -136,12 +136,29 @@ async function run(wsUrl) {
       s.title === 'General Data Protection Regulation (GDPR) · Laws · EU Digital Policy' || 'tab title ' + s.title,
       /as of 20 October 2026/.test(s.panelText) || 'no status date in the record', /Guide’s note/.test(s.panelText) || 'no guide’s note in the record'],
       `(() => { const c = citeFor('law', 66);
-        return [c.startsWith(CITATION + ' Workbook Table 1, cell G7: General Data Protection Regulation (GDPR), (EU) 2016/679; status ‘Updated law’ as of 20 October 2026.') || 'citation: ' + c,
+        return [c.startsWith(CITATION + ' Workbook Table 1, cell G7: General Data Protection Regulation (GDPR), (EU) 2016/679; status ‘Updated law’ (Figure 2 label) as of 20 October 2026.') || 'citation: ' + c,
           c.includes(PUBLIC_URL) && c.includes('#laws~law/general-data-protection-regulation-gdpr') || 'citation lacks the named link',
           [...document.querySelectorAll('#ps-conn .conn b')].some(b => b.textContent === 'ePrivacy Directive') || 'connected laws lack the ePrivacy Directive',
           [...document.querySelectorAll('#ps-gov .type')].some(t => t.textContent === '❹ EU Body') || 'governance records lack their type'] })()`],
     ['#wall~law/122', s => [s.panel === 'AI Act' || 'panel ' + s.panel, /Finding 3 names the 2024 AI Act/.test(s.panelText) || 'AI Act note missing'],
       `[document.querySelectorAll('#v-wall button.tile').length === 170 || 'wall boxes ' + document.querySelectorAll('#v-wall button.tile').length]`],
+    // the last source review (December 2026): each of these was wrong or missing once
+    ['#overview', s => [/Held in 133 of the 158 Green Wall entries/.test(s.intro) || 'the 171 laws are not tied to 133 entries',
+      count('Applicable law') + count('Updated law') === 133 || 'the count of entries that hold applicable laws changed: ' + (count('Applicable law') + count('Updated law'))],
+      `(() => { const c = citeFor('finding', 0); openChart('1'); const one = document.getElementById('chartFull').innerText; document.getElementById('chartDetail').close(); openChart('4');
+        const four = document.getElementById('chartFull').innerText; document.getElementById('chartDetail').close();
+        const split = iceData.tiles.filter(x => x.kind === 'body' && /matched to workbook Table 4/.test(citeFor('body', x.id))).map(x => x.id).sort().join();
+        return [/Policy overview, Edition statement/i.test(c) && !/p\\. 0/.test(c) || 'the first passage cites ' + c.slice(120, 200), !/(^|\\n)null/.test(one + '\\n' + four) || 'the figure dialogs print null',
+          /footnote to the box on the 89 laws/.test(four) || 'Figure 4 lacks the note on its footnote', split === 'D-body-18,H-body-8,I-body-3,J-body-10' || 'bodies cited to both sources: ' + split,
+          connectedLaws(122).length === 23 && connectedLaws(51).length === 15 && connectedLaws(47).length === 16 || 'connected laws: ' + [122, 51, 47].map(i => connectedLaws(i).length)]; })()`],
+    ['#laws~law/47', s => [/file name in its link gives SWD\(2019\) 368/.test(s.panelText) || 'the note on the evaluation link is missing']],
+    ['#laws~law/31', s => [/Table 3 H3 cites COM\(2026\) 9/.test(s.panelText) || 'the note on COM(2016) 9 is missing']],
+    ['#laws~law/67', s => [/comment prints SWD\(2026\) 59\. /.test(s.panelText) || 'the note on SWD(2026) 59 is missing']],
+    ['#laws~law/14', s => [/names the 1987 GSM Directive/.test(s.panelText) || 'the note on the GSM Directive is missing']],
+    ['#iceberg~body/E-body-42', s => [/under two law groups/.test(s.panelText) || 'the note on the shared committee is missing']],
+    // a printout carries the address, count and date of the moment, also after a filter is changed on the page
+    ['#laws', s => [], `(() => { document.querySelector('#v-laws .chip[data-status="In process"]').click(); const h = document.getElementById('printHead').textContent;
+      return [/#laws\\/proc · 17 of 158 entries/.test(h) || 'print header: ' + h, /Counts are Green Wall entries/.test(document.querySelector('#v-laws .unitNote').textContent) || 'the chips do not say what they count']; })()`],
     ['#wall~law/91', s => [/Legislative Observatory, 2022\/0084\(COD\)/.test(s.panelText) || 'old-address note missing']],
     ['#iceberg~body/G-body-18', s => [s.panel === 'European Data Protection Board (EDPB)' || 'panel ' + s.panel,
       /Institutional type/.test(s.panelText) && /Figure shading/.test(s.panelText) || 'the body record lacks its type and shading'],
@@ -177,6 +194,10 @@ async function run(wsUrl) {
   const WIDTHS = [[375, 812], [1024, 768], [1440, 900], [1920, 1080]];
   // small and short screens: the page scrolls as a whole, so content keeps the screen
   const SMALL = [
+    // on a phone the numbers of Figure 1's table stay on the screen, and a filtered list says so first
+    ['#overview', 375, 812, `(() => { openChart('1'); const o = [...document.querySelectorAll('#chartFull .tableWrap')].map(w => w.scrollWidth - w.clientWidth); document.getElementById('chartDetail').close();
+      return [o.every(v => v < 2) || 'the figure tables are cut by ' + o + ' px']; })()`],
+    ['#laws/G', 375, 812, `(() => { const r = document.querySelector('#v-laws .filters output').getBoundingClientRect(); return [r.right <= innerWidth || 'the number of entries is off screen at ' + Math.round(r.right)]; })()`],
     ['#laws~law/66', 320, 256, `[getComputedStyle(document.querySelector('#v-laws')).height !== '0px' && document.scrollingElement.scrollHeight > 1000 || 'the page does not scroll as a whole',
       getComputedStyle(document.getElementById('panel')).position === 'fixed' || 'the details panel is not a sheet']`],
     ['#wall', 667, 375, `[document.querySelector('#v-wall .figPort').clientHeight >= 200 || 'figure area ' + document.querySelector('#v-wall .figPort').clientHeight + ' px high']`],
@@ -303,6 +324,14 @@ async function run(wsUrl) {
   let langChecks = 0;
   for (const l of LANGS.filter(x => x !== 'en')) {
     const L = ui(l);
+    // a word inside a Chinese name, and a word that only the French official title has, find the act
+    const inName = { zh: ["数据保护", "GDPR"], fr: ["secrets d’affaires", "2016/943"] }[l];
+    if (inName) try {
+      langChecks++;
+      await open("#overview", 1440, 900, l);
+      const got = await evaluate(`(() => { const q = document.getElementById("q"); q.value = ${JSON.stringify(inName[0])}; q.dispatchEvent(new Event("input", { bubbles: true })); return document.querySelector("#results a")?.innerText || ""; })()`);
+      if (!got.includes(inName[1])) fail(l + " search “" + inName[0] + "”", "the first result is " + JSON.stringify(got));
+    } catch (e) { fail(l + " search", e.message); }
     for (const [w, hgt] of [[375, 812], [1440, 900], [1920, 1080]]) for (const hash of OVERFLOW) {
       const where = l + ' ' + hash + ' at ' + w;
       langChecks++;
